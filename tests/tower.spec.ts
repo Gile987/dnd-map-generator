@@ -1,3 +1,4 @@
+import { openAppearance } from './settings';
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
@@ -269,6 +270,7 @@ test('new seeds vary the shared stairwell, portal endpoints and secret floor, in
   expect(destinations.size).toBeGreaterThan(1);
   expect(portals.size).toBeGreaterThan(1);
   const accepted = await snapshot(page, 'Accepted source eight');
+  await openAppearance(page);
   await page.getByRole('radio', { name: 'Sparse', exact: true }).check();
   await page.getByRole('button', { name: 'Generate tower', exact: true }).click();
   await settled(page);

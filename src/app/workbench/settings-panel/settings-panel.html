@@ -32,291 +32,325 @@
 <form (submit)="submit($event)" novalidate>
   <fieldset [disabled]="disabled()">
     <legend class="sr-only">Map generation settings</legend>
-    <div class="field seed-field">
-      <label for="seed">World seed <span>YOUR MAP'S FINGERPRINT</span></label>
-      <input
-        id="seed"
-        type="text"
-        [value]="activeDraft.seed"
-        (input)="editSeed($event)"
-        maxlength="64"
-        autocomplete="off"
-        spellcheck="false"
-        [attr.aria-invalid]="invalidSeed()"
-        aria-describedby="seed-hint settings-error"
-      />
-      <div class="field-bottom">
-        <span id="seed-hint">Same seed. Same adventure.</span
-        ><button class="text-button" type="button" (click)="randomizeRequested.emit()">
-          <forge-icon name="shuffle" />Randomize seed
-        </button>
-      </div>
-    </div>
-    @if (activeDraft.type === 'dungeon') {
-    <div class="field room-field">
-      <label for="rooms">Rooms <span>{{ roomMin }}–{{ roomMax }} CHAMBERS</span></label>
-      <div class="room-stepper">
-        <button
-          type="button"
-          aria-label="Fewer rooms"
-          (click)="stepRooms(-1)"
-          [disabled]="atMinRooms()"
-        >
-          <forge-icon name="minus" />
-        </button>
-        <input
-          id="rooms"
-          type="number"
-          [min]="roomMin"
-          [max]="roomMax"
-          step="1"
-          inputmode="numeric"
-          [value]="activeDraft.rooms"
-          (input)="editRooms($event)"
-          [attr.aria-invalid]="invalidRooms()"
-          aria-describedby="room-hint settings-error"
-        />
-        <button
-          type="button"
-          aria-label="More rooms"
-          (click)="stepRooms(1)"
-          [disabled]="atMaxRooms()"
-        >
-          <forge-icon name="plus" />
-        </button>
-      </div>
-      <p class="field-hint" id="room-hint">Connected chambers. Unexpected turns.</p>
-    </div>
-    } @if (activeDraft.type === 'tower') {
-    <div class="field tower-field">
-      <label for="tower-floors">Floors <span>3–8 CHAMBERS</span></label>
-      <select
-        id="tower-floors"
-        [value]="activeDraft.floors"
-        (change)="editFloors($event)"
-        aria-describedby="tower-floor-hint"
-      >
-        @for(count of floorCounts;track count){
-        <option [value]="count" [selected]="activeDraft.floors === count.toString()">
-          {{ count }} floors
-        </option>
-        }
-      </select>
-      <p class="field-hint" id="tower-floor-hint">
-        One sheet, numbered floors. Each chamber keeps the same playable scale.
-      </p>
-    </div>
-    <div class="field tower-field">
-      <label for="tower-stairs">Staircase style</label>
-      <select
-        id="tower-stairs"
-        (change)="editStairStyle($event)"
-        aria-describedby="tower-stair-hint"
-      >
-        @for(style of stairStyles;track style){
-        <option [value]="style" [selected]="(activeDraft.stairStyle ?? 'spiral')===style">
-          {{ stairLabels[style] }}
-        </option>
-        }
-      </select>
-      <p class="field-hint" id="tower-stair-hint">
-        Separate stairs use distinct up/down flights. Shared spiral uses one stairwell for both
-        directions. Positions vary with the seed. Generate to apply.
-      </p>
-    </div>
-    <div class="field tower-field">
-      <label for="tower-portal">Secret portal</label>
-      <select
-        id="tower-portal"
-        [value]="activeDraft.portalFloor"
-        (change)="editPortal($event)"
-        aria-describedby="tower-portal-hint"
-      >
-        <option value="none" [selected]="activeDraft.portalFloor === 'none'">
-          None — stairs connect every floor
-        </option>
-        @for(source of portalSources();track source){
-        <option [value]="source" [selected]="activeDraft.portalFloor === source.toString()">
-          Portal on floor {{ source }}
-        </option>
-        }
-      </select>
-      <p class="field-hint" id="tower-portal-hint">
-        Optional: the seed chooses a secret floor, excluding the entrance and portal source. One
-        portal pair is its only access. It counts toward your total. Generate to apply.
-      </p>
-    </div>
-    @if (laboratoryEnabled()) {
-    <div class="field tower-field">
-      <label for="tower-laboratory">Laboratory floor</label>
-      <select
-        id="tower-laboratory"
-        [value]="activeDraft.laboratoryFloor"
-        (change)="editLaboratory($event)"
-        aria-describedby="tower-laboratory-hint"
-      >
-        @for(source of additionFloors();track source){
-        <option
-          [value]="source"
-          [selected]="activeDraft.laboratoryFloor === source.toString()"
-          [disabled]="activeDraft.observatoryFloor === source.toString()"
-        >
-          Floor {{ source }}
-        </option>
-        }
-      </select>
-      <p class="field-hint" id="tower-laboratory-hint">
-        Cauldron, workbench, and bookshelf each block one square. The arrangement stays fixed when
-        you shuffle. Generate to apply.
-      </p>
-    </div>
-    } @if (observatoryEnabled()) {
-    <div class="field tower-field">
-      <label for="tower-observatory">Observatory floor</label>
-      <select
-        id="tower-observatory"
-        [value]="activeDraft.observatoryFloor"
-        (change)="editObservatory($event)"
-        aria-describedby="tower-observatory-hint"
-      >
-        @for (source of additionFloors(); track source) {
-        <option
-          [value]="source"
-          [selected]="activeDraft.observatoryFloor === source.toString()"
-          [disabled]="activeDraft.laboratoryFloor === source.toString()"
-        >
-          Floor {{ source }}
-        </option>
-        }
-      </select>
-      <p class="field-hint" id="tower-observatory-hint">
-        Telescope, chart table, and cabinet each block one square. Choose a different floor from the
-        laboratory. The instruments stay fixed when you shuffle. Generate to apply.
-      </p>
-    </div>
-    } } @if (selectedCharacter(); as choice) {
-    <fieldset class="preset-field">
-      <legend>Character <span>YOUR MAP'S IDENTITY</span></legend>
-      <button
-        class="choose-character"
-        type="button"
-        aria-label="Choose character"
-        aria-describedby="character-selection character-hint"
-        [disabled]="disabled()"
-        (click)="openCharacterPicker()"
-      >
-        <img [forgeCharacterPreview]="choice" width="96" height="60" alt="" />
-        <span class="character-selection" id="character-selection"
-          ><strong>{{ choice.label }}</strong> @if (characterPending()) {
-          <span class="character-pending">Pending</span> }
-          <span class="character-change">Change character <forge-icon name="arrow" /></span>
-        </span>
-      </button>
-      <p class="field-hint" id="character-hint">
-        {{ choice.description }} Choose a character, then Generate to apply.
-      </p>
-    </fieldset>
-    }
-    <fieldset class="additions-field" aria-describedby="additions-hint">
-      <legend>Add to this map</legend>
-      @if (selectedAdditions().length) {
-      <ul class="selected-additions" aria-label="Selected additions">
-        @for (addition of selectedAdditions(); track addition.id) {
-        <li>
-          <button
-            type="button"
-            [attr.aria-label]="'Remove ' + addition.label"
-            (click)="removeAddition(addition.change, chooseAdditions)"
+    <details #layoutSection class="settings-section" open>
+      <summary>
+        <span>Layout</span><small class="section-summary">{{ layoutSummary() }}</small
+        ><forge-icon class="section-arrow" name="arrow" />
+      </summary>
+      <div class="section-content">
+        <div class="field seed-field">
+          <label for="seed">World seed <span>YOUR MAP'S FINGERPRINT</span></label>
+          <input
+            id="seed"
+            type="text"
+            [value]="activeDraft.seed"
+            (input)="editSeed($event)"
+            maxlength="64"
+            autocomplete="off"
+            spellcheck="false"
+            [attr.aria-invalid]="invalidSeed()"
+            aria-describedby="seed-hint settings-error"
+          />
+          <div class="field-bottom">
+            <span id="seed-hint">Same seed. Same adventure.</span
+            ><button class="text-button" type="button" (click)="randomizeRequested.emit()">
+              <forge-icon name="shuffle" />Randomize seed
+            </button>
+          </div>
+        </div>
+        @if (activeDraft.type === 'dungeon') {
+        <div class="field room-field">
+          <label for="rooms">Rooms <span>{{ roomMin }}–{{ roomMax }} CHAMBERS</span></label>
+          <div class="room-stepper">
+            <button
+              type="button"
+              aria-label="Fewer rooms"
+              (click)="stepRooms(-1)"
+              [disabled]="atMinRooms()"
+            >
+              <forge-icon name="minus" />
+            </button>
+            <input
+              id="rooms"
+              type="number"
+              [min]="roomMin"
+              [max]="roomMax"
+              step="1"
+              inputmode="numeric"
+              [value]="activeDraft.rooms"
+              (input)="editRooms($event)"
+              [attr.aria-invalid]="invalidRooms()"
+              aria-describedby="room-hint settings-error"
+            />
+            <button
+              type="button"
+              aria-label="More rooms"
+              (click)="stepRooms(1)"
+              [disabled]="atMaxRooms()"
+            >
+              <forge-icon name="plus" />
+            </button>
+          </div>
+          <p class="field-hint" id="room-hint">Connected chambers. Unexpected turns.</p>
+        </div>
+        } @if (activeDraft.type === 'tower') {
+        <div class="field tower-field">
+          <label for="tower-floors">Floors <span>3–8 CHAMBERS</span></label>
+          <select
+            id="tower-floors"
+            [value]="activeDraft.floors"
+            (change)="editFloors($event)"
+            aria-describedby="tower-floor-hint"
           >
-            {{ addition.label }}<forge-icon name="plus" />
-          </button>
-        </li>
-        }
-      </ul>
-      } @else {
-      <p class="field-hint empty-additions">No additions selected.</p>
-      }
-      <button #chooseAdditions class="choose-additions" type="button" (click)="picker.show()">
-        <forge-icon name="plus" />Choose additions
-      </button>
-      <p class="field-hint" id="additions-hint">Choose any combination. Generate to apply.</p>
-    </fieldset>
-    @if (activeDraft.type === 'dungeon') {
-    <div class="field room-theme-field">
-      <label for="room-theme">Room use</label>
-      <select id="room-theme" (change)="editRoomTheme($event)" aria-describedby="room-theme-hint">
-        @for (theme of roomThemes; track theme) {
-        <option [value]="theme" [selected]="(activeDraft.roomTheme ?? 'General rooms') === theme">
-          {{ theme }}
-        </option>
-        }
-      </select>
-      <p class="field-hint" id="room-theme-hint">
-        Furnish suitable rooms for sleeping or storage. Character controls their look. Generate to
-        apply.
-      </p>
-      @if (furnishedRoomSummary()) {
-      <p class="field-hint" role="status">{{ furnishedRoomSummary() }}</p>
-      }
-    </div>
-    }
-    <fieldset class="density-field">
-      <legend>Decoration <span>THE FINISHING TOUCHES</span></legend>
-      @let selectedDensity = activeDraft.density;
-      <div class="density-options">
-        @for (density of densities; track density) {
-        <label [class.selected]="selectedDensity === density"
-          ><input
-            type="radio"
-            name="density"
-            [value]="density"
-            [checked]="selectedDensity === density"
-            (change)="draftChanged.emit({ type: activeDraft.type, changes: { density: density } })"
-          /><span>{{ density }}</span></label
-        >
-        }
-      </div>
-      <p class="field-hint">{{ densityDescription() }}</p>
-    </fieldset>
-    @if (pending()) {
-    <section class="pending-settings" aria-labelledby="pending-title">
-      <h3 id="pending-title">Pending changes</h3>
-      <dl>
-        @for (change of changes(); track change.label) {
-        <div class="pending-change">
-          <dt>{{ change.label }}</dt>
-          <dd>
-            <span class="previous-value">{{ change.before }}</span>
-            <forge-icon name="arrow" /><span class="sr-only">to</span>
-            <span class="next-value">{{ change.after }}</span>
-          </dd>
+            @for(count of floorCounts;track count){
+            <option [value]="count" [selected]="activeDraft.floors === count.toString()">
+              {{ count }} floors
+            </option>
+            }
+          </select>
+          <p class="field-hint" id="tower-floor-hint">
+            One sheet, numbered floors. Each chamber keeps the same playable scale.
+          </p>
+        </div>
+        <div class="field tower-field">
+          <label for="tower-stairs">Staircase style</label>
+          <select
+            id="tower-stairs"
+            (change)="editStairStyle($event)"
+            aria-describedby="tower-stair-hint"
+          >
+            @for(style of stairStyles;track style){
+            <option [value]="style" [selected]="(activeDraft.stairStyle ?? 'spiral')===style">
+              {{ stairLabels[style] }}
+            </option>
+            }
+          </select>
+          <p class="field-hint" id="tower-stair-hint">
+            Separate stairs use distinct up/down flights. Shared spiral uses one stairwell for both
+            directions. Positions vary with the seed. Generate to apply.
+          </p>
+        </div>
+        <div class="field tower-field">
+          <label for="tower-portal">Secret portal</label>
+          <select
+            id="tower-portal"
+            [value]="activeDraft.portalFloor"
+            (change)="editPortal($event)"
+            aria-describedby="tower-portal-hint"
+          >
+            <option value="none" [selected]="activeDraft.portalFloor === 'none'">
+              None — stairs connect every floor
+            </option>
+            @for(source of portalSources();track source){
+            <option [value]="source" [selected]="activeDraft.portalFloor === source.toString()">
+              Portal on floor {{ source }}
+            </option>
+            }
+          </select>
+          <p class="field-hint" id="tower-portal-hint">
+            Optional: the seed chooses a secret floor, excluding the entrance and portal source. One
+            portal pair is its only access. It counts toward your total. Generate to apply.
+          </p>
         </div>
         }
-      </dl>
-      <p id="pending-impact" class="pending-impact" aria-live="polite">
-        {{ generationMessages[generationEffect()] }} {{ customized() ? 'This replaces your object
-        customizations. Undo can restore the customized map.' : '' }}
-      </p>
-      <p class="pending-hint">Save and Export still use the displayed map.</p>
-      <button class="text-button" type="button" (click)="resetRequested.emit()">
-        Reset changes
+      </div>
+    </details>
+    <details #appearanceSection class="settings-section">
+      <summary>
+        <span>Appearance &amp; furnishings</span
+        ><small class="section-summary">{{ appearanceSummary() }}</small
+        ><forge-icon class="section-arrow" name="arrow" />
+      </summary>
+      <div class="section-content">
+        @if (selectedCharacter(); as choice) {
+        <fieldset class="preset-field">
+          <legend>Character <span>YOUR MAP'S IDENTITY</span></legend>
+          <button
+            class="choose-character"
+            type="button"
+            aria-label="Choose character"
+            aria-describedby="character-selection character-hint"
+            [disabled]="disabled()"
+            (click)="openCharacterPicker()"
+          >
+            <img [forgeCharacterPreview]="choice" width="96" height="60" alt="" />
+            <span class="character-selection" id="character-selection"
+              ><strong>{{ choice.label }}</strong> @if (characterPending()) {
+              <span class="character-pending">Pending</span> }
+              <span class="character-change">Change character <forge-icon name="arrow" /></span>
+            </span>
+          </button>
+          <p class="field-hint" id="character-hint">
+            {{ choice.description }} Choose a character, then Generate to apply.
+          </p>
+        </fieldset>
+        }
+        <fieldset class="additions-field" aria-describedby="additions-hint">
+          <legend>Add to this map</legend>
+          @if (selectedAdditions().length) {
+          <ul class="selected-additions" aria-label="Selected additions">
+            @for (addition of selectedAdditions(); track addition.id) {
+            <li>
+              <button
+                type="button"
+                [attr.aria-label]="'Remove ' + addition.label"
+                (click)="removeAddition(addition.change, chooseAdditions)"
+              >
+                {{ addition.label }}<forge-icon name="plus" />
+              </button>
+            </li>
+            }
+          </ul>
+          } @else {
+          <p class="field-hint empty-additions">No additions selected.</p>
+          }
+          <button #chooseAdditions class="choose-additions" type="button" (click)="picker.show()">
+            <forge-icon name="plus" />Choose additions
+          </button>
+          <p class="field-hint" id="additions-hint">Choose any combination. Generate to apply.</p>
+        </fieldset>
+        @if (activeDraft.type === 'tower') { @if (laboratoryEnabled()) {
+        <div class="field tower-field">
+          <label for="tower-laboratory">Laboratory floor</label>
+          <select
+            id="tower-laboratory"
+            [value]="activeDraft.laboratoryFloor"
+            (change)="editLaboratory($event)"
+            aria-describedby="tower-laboratory-hint"
+          >
+            @for(source of additionFloors();track source){
+            <option
+              [value]="source"
+              [selected]="activeDraft.laboratoryFloor === source.toString()"
+              [disabled]="activeDraft.observatoryFloor === source.toString()"
+            >
+              Floor {{ source }}
+            </option>
+            }
+          </select>
+          <p class="field-hint" id="tower-laboratory-hint">
+            Cauldron, workbench, and bookshelf each block one square. The arrangement stays fixed
+            when you shuffle. Generate to apply.
+          </p>
+        </div>
+        } @if (observatoryEnabled()) {
+        <div class="field tower-field">
+          <label for="tower-observatory">Observatory floor</label>
+          <select
+            id="tower-observatory"
+            [value]="activeDraft.observatoryFloor"
+            (change)="editObservatory($event)"
+            aria-describedby="tower-observatory-hint"
+          >
+            @for (source of additionFloors(); track source) {
+            <option
+              [value]="source"
+              [selected]="activeDraft.observatoryFloor === source.toString()"
+              [disabled]="activeDraft.laboratoryFloor === source.toString()"
+            >
+              Floor {{ source }}
+            </option>
+            }
+          </select>
+          <p class="field-hint" id="tower-observatory-hint">
+            Telescope, chart table, and cabinet each block one square. Choose a different floor from
+            the laboratory. The instruments stay fixed when you shuffle. Generate to apply.
+          </p>
+        </div>
+        } } @if (activeDraft.type === 'dungeon') {
+        <div class="field room-theme-field">
+          <label for="room-theme">Room use</label>
+          <select
+            id="room-theme"
+            (change)="editRoomTheme($event)"
+            aria-describedby="room-theme-hint"
+          >
+            @for (theme of roomThemes; track theme) {
+            <option
+              [value]="theme"
+              [selected]="(activeDraft.roomTheme ?? 'General rooms') === theme"
+            >
+              {{ theme }}
+            </option>
+            }
+          </select>
+          <p class="field-hint" id="room-theme-hint">
+            Furnish suitable rooms for sleeping or storage. Character controls their look. Generate
+            to apply.
+          </p>
+          @if (furnishedRoomSummary()) {
+          <p class="field-hint" role="status">{{ furnishedRoomSummary() }}</p>
+          }
+        </div>
+        }
+        <fieldset class="density-field">
+          <legend>Decoration <span>THE FINISHING TOUCHES</span></legend>
+          @let selectedDensity = activeDraft.density;
+          <div class="density-options">
+            @for (density of densities; track density) {
+            <label [class.selected]="selectedDensity === density"
+              ><input
+                type="radio"
+                name="density"
+                [value]="density"
+                [checked]="selectedDensity === density"
+                (change)="draftChanged.emit({ type: activeDraft.type, changes: { density: density } })"
+              /><span>{{ density }}</span></label
+            >
+            }
+          </div>
+          <p class="field-hint">{{ densityDescription() }}</p>
+        </fieldset>
+      </div>
+    </details>
+    <div class="generation-actions">
+      @if (pending()) {
+      <section class="pending-settings" aria-labelledby="pending-title">
+        <details>
+          <summary>
+            <h3 id="pending-title">Pending changes</h3>
+            <span class="pending-count">{{ changes().length }}</span>
+          </summary>
+          <div class="pending-review">
+            <dl>
+              @for (change of changes(); track change.label) {
+              <div class="pending-change">
+                <dt>{{ change.label }}</dt>
+                <dd>
+                  <span class="previous-value">{{ change.before }}</span>
+                  <forge-icon name="arrow" /><span class="sr-only">to</span>
+                  <span class="next-value">{{ change.after }}</span>
+                </dd>
+              </div>
+              }
+            </dl>
+            <p class="pending-hint">Save and Export still use the displayed map.</p>
+          </div>
+        </details>
+        <button class="text-button reset-pending" type="button" (click)="resetRequested.emit()">
+          Reset changes
+        </button>
+        <p id="pending-impact" class="pending-impact" aria-live="polite">
+          {{ generationMessages[generationEffect()] }} {{ customized() ? 'This replaces your object
+          customizations. Undo can restore the customized map.' : '' }}
+        </p>
+      </section>
+      }
+      <button
+        class="generate-button"
+        type="submit"
+        [disabled]="disabled() || !pending()"
+        [attr.aria-describedby]="pending() ? 'pending-impact' : null"
+      >
+        <forge-icon [name]="mapTypeIcons[map().type]" />{{ generateLabel() }}<forge-icon
+          class="generate-arrow"
+          name="arrow"
+        />
       </button>
-    </section>
-    }
-    <button
-      class="generate-button"
-      type="submit"
-      [disabled]="disabled() || !pending()"
-      [attr.aria-describedby]="pending() ? 'pending-impact' : null"
-    >
-      <forge-icon [name]="mapTypeIcons[map().type]" />{{ generateLabel() }}<forge-icon
-        class="generate-arrow"
-        name="arrow"
-      />
-    </button>
-    @if (!pending()) {
-    <p class="generate-note">Randomize the seed for a different map.</p>
-    }
+      @if (!pending()) {
+      <p class="generate-note">Randomize the seed for a different map.</p>
+      }
+    </div>
   </fieldset>
 </form>
 @if (selectedCharacter(); as choice) {
@@ -334,69 +368,3 @@
   [disabled]="disabled()"
   (changed)="draftChanged.emit($event)"
 />
-<div class="details-section">
-  @if (customized()) {
-  <p class="field-hint">
-    Shuffle is unavailable while this map has customizations. Reset customizations in Edit objects,
-    or Undo them, to shuffle.
-  </p>
-  }
-  <div class="panel-heading">
-    <span class="section-number">02</span>
-    <h2>Make it feel lived in</h2>
-  </div>
-  <p>
-    {{ map().type === 'tower' ? 'Keep every floor and connection. Rearrange the small details.' :
-    map().type === 'courtyard' ? 'Keep the broken walls. Rearrange the columns and scattered
-    details.' : map().type === 'dungeon' ? 'Love the layout? Give its rooms a different kind of
-    character.' : 'Love the clearing? Give it a different woodland character.' }}
-  </p>
-  <div class="detail-actions" role="group" aria-label="Detail actions">
-    <button
-      class="shuffle-button"
-      type="button"
-      (click)="!customized() && shuffleRequested.emit()"
-      [disabled]="disabled() || customized()"
-    >
-      <forge-icon name="shuffle" />Shuffle details
-    </button>
-    <button
-      class="history-button"
-      type="button"
-      aria-label="Undo change"
-      [title]="'Undo change (' + shuffleHistory().undo + ' available)'"
-      aria-describedby="shuffle-history-hint"
-      [attr.aria-disabled]="disabled() || shuffleHistory().undo === 0"
-      (click)="restoreShuffle('undo')"
-    >
-      <forge-icon name="undo" />
-    </button>
-    <button
-      class="history-button"
-      type="button"
-      aria-label="Redo change"
-      [title]="'Redo change (' + shuffleHistory().redo + ' available)'"
-      aria-describedby="shuffle-history-hint"
-      [attr.aria-disabled]="disabled() || shuffleHistory().redo === 0"
-      (click)="restoreShuffle('redo')"
-    >
-      <forge-icon name="redo" />
-    </button>
-  </div>
-  <p class="history-hint" id="shuffle-history-hint">
-    Up to {{ shuffleHistory().limit }} changes. Generate or Open usually starts over; replacing
-    object customizations or open-door states stays undoable.
-  </p>
-  <span class="preserve-note"
-    ><forge-icon name="lock" />{{ map().type === 'tower' ? 'Your floors and connections stay put.' :
-    map().type === 'courtyard' ? 'Your walls and approaches stay put.' : map().type === 'dungeon' ?
-    'Your rooms and paths stay put.' : 'Your clearing and path stay put.' }}</span
-  >
-</div>
-<div class="style-note">
-  <span class="style-swatch"></span>
-  <div>
-    <strong>{{ styleLabel() }}</strong>
-    <p>{{ styleDescription() }}</p>
-  </div>
-</div>

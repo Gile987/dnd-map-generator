@@ -1,3 +1,4 @@
+import { openAppearance } from './settings';
 import { selectedAddition, setAddition } from './additions';
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
@@ -66,6 +67,7 @@ test('statue drafts preserve accepted maps, combine with studies and export the 
     revision: 1,
   });
   await page.getByRole('radio', { name: 'Forest', exact: true }).check();
+  await openAppearance(page);
   await expect(page.getByRole('button', { name: 'Choose additions', exact: true })).toBeVisible();
   await expect(landmark).toHaveCount(0);
   await page.getByRole('radio', { name: 'Dungeon', exact: true }).check();
@@ -191,6 +193,7 @@ test('an imported dungeon with insufficient statue space stays intact and permit
   expect(await snapshot(page, 'After rejected statue')).toEqual(map);
   await expect(selectedAddition(page, 'Weathered statue')).toBeVisible();
   await page.getByLabel('World seed').fill('statue-recovery');
+  await openAppearance(page);
   await page.getByRole('radio', { name: 'Balanced', exact: true }).check();
   await page.getByRole('button', { name: 'Generate dungeon' }).click();
   await expect(page.locator('#settings-error')).toBeEmpty();

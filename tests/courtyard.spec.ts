@@ -1,3 +1,4 @@
+import { openAppearance } from './settings';
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
@@ -62,6 +63,7 @@ test('courtyard additions, drafts, shuffle history and type switching preserve a
   const shuffled = await snapshot(page, 'Shuffled courtyard');
   expect(shuffled.map.layout).toEqual(accepted.map.layout);
   await page.getByLabel('World seed').fill('pending-ruin');
+  await openAppearance(page);
   await page.getByRole('radio', { name: 'Cluttered', exact: true }).check();
   await page.getByRole('button', { name: /^Undo (shuffle|change)$/, exact: true }).click();
   await expect(page.locator('#map-summary')).toContainText('r0');
@@ -85,6 +87,7 @@ test('courtyard additions, drafts, shuffle history and type switching preserve a
   }
   await selectCourtyard(page);
   await expect(page.getByLabel('World seed')).toHaveValue('pending-ruin');
+  await openAppearance(page);
   await expect(page.getByRole('radio', { name: 'Cluttered', exact: true })).toBeChecked();
   await expect(page.locator('#map-summary')).toContainText('r1');
   await page.getByLabel('World seed').fill(' ');
@@ -180,6 +183,7 @@ test('courtyard controls recover from an export failure without accepting drafts
   await page.getByRole('button', { name: 'Quick export PNG', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('data-courtyard-export-held', 'true');
   await expect(page.getByRole('radio', { name: 'Courtyard', exact: true })).toBeDisabled();
+  await openAppearance(page);
   await expect(page.getByRole('button', { name: 'Choose additions', exact: true })).toBeDisabled();
   const undo = page.getByRole('button', { name: /^Undo (shuffle|change)$/, exact: true });
   await expect(undo).toBeDisabled();
@@ -226,6 +230,7 @@ for (const width of [1440, 768, 320])
       width === 320 ? 568 : 1100,
     );
     await page.keyboard.press('Escape');
+    await openAppearance(page);
     await expect(page.getByRole('button', { name: 'Choose additions', exact: true })).toBeFocused();
     await page.getByRole('button', { name: 'Generate courtyard', exact: true }).click();
     await expect(page.locator('#map-summary')).toContainText('Dry fountain');

@@ -1,3 +1,4 @@
+import { openAppearance } from './settings';
 import { openCharacters } from './characters';
 import { openAdditions, selectedAddition, setAddition } from './additions';
 import { expect, test } from '@playwright/test';
@@ -6,6 +7,7 @@ test('the additions picker keeps independent drafts, supports the keyboard, and 
   page,
 }) => {
   await page.goto('/');
+  await openAppearance(page);
   const settings = page.getByRole('complementary', { name: 'Map settings' });
   const opener = settings.getByRole('button', { name: 'Choose additions', exact: true });
   const summary = await page.locator('#map-summary').textContent();
@@ -79,6 +81,7 @@ test('searching the visual catalog keeps selections through filtering, empty res
   page,
 }) => {
   await page.goto('/');
+  await openAppearance(page);
   const picker = await openAdditions(page);
   const search = picker.getByRole('searchbox', { name: 'Find an addition' });
   await expect(picker.locator('img')).toHaveCount(4);
@@ -135,6 +138,7 @@ test('the visual picker fits desktop, mobile, and short viewports for both map t
   page,
 }) => {
   await page.goto('/');
+  await openAppearance(page);
   for (const [width, height] of [
     [1440, 1000],
     [768, 1000],
@@ -182,6 +186,7 @@ test('panel landmarks retain descriptions and native keyboard submission applies
   page,
 }) => {
   await page.goto('/');
+  await openAppearance(page);
   const settings = page.getByRole('complementary', { name: 'Map settings' });
   const map = page.getByRole('region', { name: 'Stone Dungeon', exact: true });
   const seed = settings.getByRole('textbox', { name: 'World seed' });
@@ -227,6 +232,7 @@ test('an export in progress disables both panels and preserves the pending draft
   page,
 }) => {
   await page.goto('/');
+  await openAppearance(page);
   await page.locator('#save-name').fill('Rename during export');
   await page.getByRole('button', { name: 'Save map', exact: true }).click();
   await expect(page.locator('.saved-name')).toHaveText('Rename during export');
@@ -303,6 +309,7 @@ test('native panel hosts retain desktop columns and tablet and mobile flow for b
   page,
 }) => {
   await page.goto('/');
+  await openAppearance(page);
   for (const width of [1440, 800, 390, 320]) {
     await page.setViewportSize({ width, height: 1100 });
     for (const type of ['Dungeon', 'Forest']) {

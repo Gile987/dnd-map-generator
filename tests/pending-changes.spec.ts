@@ -1,3 +1,4 @@
+import { openAppearance } from './settings';
 import { selectCharacter } from './characters';
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
@@ -36,6 +37,7 @@ for (const type of ['Dungeon', 'Forest', 'Courtyard'] as const) {
     await selectType(page, type);
     const accepted = await page.locator('#map-summary').textContent();
     await expect(summary(page)).toBeHidden();
+    await openAppearance(page);
     await page.getByRole('radio', { name: 'Sparse', exact: true }).check();
     if (type === 'Dungeon') await selectCharacter(page, 'Crypt');
     else if (type === 'Forest') await selectCharacter(page, 'Fey glade');
@@ -68,11 +70,13 @@ for (const type of ['Dungeon', 'Forest', 'Courtyard'] as const) {
     await generate.click();
     await expect(page.locator('.seed-summary')).toHaveText(`${type.toLowerCase()}-new-layout`);
     await expect(summary(page)).toBeHidden();
+    await openAppearance(page);
     await page.getByRole('radio', { name: 'Balanced', exact: true }).check();
     await summary(page).getByRole('button', { name: 'Reset changes', exact: true }).focus();
     await page.keyboard.press('Enter');
     await expect(summary(page)).toBeHidden();
     await expect(generate).toBeDisabled();
+    await openAppearance(page);
     await expect(page.getByRole('radio', { name: 'Sparse', exact: true })).toBeChecked();
   });
 }
@@ -154,6 +158,7 @@ for (const width of [320, 390, 768, 1440]) {
     await selectCharacter(page, 'Crypt');
     for (const addition of ['Forgotten study', 'Weathered statue', 'Dining table'])
       await setAddition(page, addition);
+    await openAppearance(page);
     await page.getByRole('radio', { name: 'Cluttered', exact: true }).check();
     await expect(summary(page).locator('dt')).toHaveText([
       'World seed',

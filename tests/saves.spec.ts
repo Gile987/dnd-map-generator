@@ -1,3 +1,4 @@
+import { openAppearance } from './settings';
 import { selectCharacter, characterLabel } from './characters';
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
@@ -81,6 +82,7 @@ test('imports a v3 library, reopens its original settings, and exports current-f
   await expect(page.locator('#character-selection strong')).toHaveText(
     characterLabel('Verdant woodland'),
   );
+  await openAppearance(page);
   await expect(page.getByRole('radio', { name: 'Cluttered', exact: true })).toBeChecked();
   await expect(page.locator('#map-summary')).toContainText('Verdant · Cluttered r2');
   await expect(page.getByRole('button', { name: 'Generate forest' })).toBeDisabled();

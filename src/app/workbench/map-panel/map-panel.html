@@ -13,6 +13,37 @@
     </div>
   </div>
   <div class="map-actions">
+    <div class="map-history" role="group" aria-label="Map history">
+      <button
+        class="shuffle-button"
+        type="button"
+        (click)="!disabled() && !shuffleBlocked() && shuffleRequested.emit()"
+        [disabled]="disabled() || shuffleBlocked()"
+        [attr.aria-describedby]="shuffleBlocked() ? 'map-shuffle-hint' : null"
+      >
+        <forge-icon name="shuffle" />Shuffle details
+      </button>
+      <button
+        class="history-button"
+        type="button"
+        [attr.aria-label]="objectEditing() ? 'Undo map change' : 'Undo change'"
+        [title]="'Undo change (' + history().undo + ' available)'"
+        [attr.aria-disabled]="disabled() || history().undo === 0"
+        (click)="!disabled() && history().undo > 0 && historyRequested.emit('undo')"
+      >
+        <forge-icon name="undo" />
+      </button>
+      <button
+        class="history-button"
+        type="button"
+        [attr.aria-label]="objectEditing() ? 'Redo map change' : 'Redo change'"
+        [title]="'Redo change (' + history().redo + ' available)'"
+        [attr.aria-disabled]="disabled() || history().redo === 0"
+        (click)="!disabled() && history().redo > 0 && historyRequested.emit('redo')"
+      >
+        <forge-icon name="redo" />
+      </button>
+    </div>
     <label class="grid-toggle"
       ><input
         #gridToggle
@@ -58,7 +89,12 @@
     </button>
   </div>
 </div>
-@if (hasPin()) {
+@if (shuffleBlocked()) {
+<p class="map-history-hint" id="map-shuffle-hint">
+  Shuffle is unavailable while Current has customizations. Undo them, or reset customizations in
+  Edit objects, to shuffle.
+</p>
+} @if (hasPin()) {
 <div
   class="comparison-bar"
   role="group"
@@ -93,7 +129,7 @@
   </button>
   <p>
     Viewing {{ candidate() === 'pinned' ? 'Pinned' : 'Current' }}. Save and Export use this
-    candidate.
+    candidate. Shuffle and history always operate on Current.
   </p>
 </div>
 } @if(tower();as towerMap){

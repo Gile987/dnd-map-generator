@@ -1,3 +1,4 @@
+import { openAppearance } from './settings';
 import { selectCharacter, characterLabel } from './characters';
 import { expect, test } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
@@ -27,6 +28,7 @@ test('initial preview, draft settings, detail revision and full-map PNG', async 
   await expect(page.locator('#map-summary')).toContainText('r1');
   await expect(page.locator('#map-summary')).toContainText('mosslit-sanctum');
   await expect(page.locator('#map-summary')).not.toContainText('unapplied-seed');
+  await openAppearance(page);
   await page.getByRole('radio', { name: 'Cluttered' }).check();
   await expect(page.locator('#map-summary')).toContainText('Balanced');
   await expect(page.locator('#map-summary')).toContainText('r1');
@@ -190,6 +192,7 @@ test('preset and density drafts wait for Generate and exports use the displayed 
   await page.getByRole('button', { name: 'Shuffle details' }).click();
   await expect(page.locator('#map-summary')).toContainText('r1');
   await selectCharacter(page, 'Storehouse');
+  await openAppearance(page);
   await page.getByRole('radio', { name: 'Cluttered' }).check();
   await expect(page.locator('#map-summary')).toContainText('Mosslit · Balanced r1');
   const downloadPromise = page.waitForEvent('download');

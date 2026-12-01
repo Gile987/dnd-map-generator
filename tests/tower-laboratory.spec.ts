@@ -1,3 +1,4 @@
+import { openAppearance } from './settings';
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
@@ -186,6 +187,7 @@ test('laboratory controls retain floor choices, support mobile keyboard use and 
   });
   await page.getByRole('button', { name: 'Quick export PNG', exact: true }).click();
   await expect(floor).toBeDisabled();
+  await openAppearance(page);
   await expect(page.getByRole('button', { name: 'Choose additions', exact: true })).toBeDisabled();
   await page.screenshot({ path: 'artifacts/laboratory/disabled.png', fullPage: true });
   await expect(page.locator('#settings-error')).toContainText('could not create a PNG');

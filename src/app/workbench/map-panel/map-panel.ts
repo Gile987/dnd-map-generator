@@ -54,6 +54,8 @@ export class MapPanel {
   readonly objectEditing = computed(
     () => this.editorMode() && isEditableMap(this.map()) && this.candidate() === 'current',
   );
+  readonly shuffleBlocked = input(false);
+  readonly shuffleRequested = output<void>();
   readonly history = input({ undo: 0, redo: 0, limit: 20 });
   readonly historyRequested = output<'undo' | 'redo'>();
   readonly roomPurposeRequested = output<RoomPurposeRequest>();

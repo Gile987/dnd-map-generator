@@ -1,3 +1,4 @@
+import { openAppearance } from './settings';
 import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
@@ -77,6 +78,7 @@ for (const type of ['Dungeon', 'Forest'] as const) {
     await shuffle(page, 2);
     const shuffled = await snapshot(page, 'Two shuffles');
     await page.getByLabel('World seed').fill('unapplied-history-seed');
+    await openAppearance(page);
     await page.getByRole('radio', { name: 'Cluttered', exact: true }).check();
     await undo.focus();
     await page.keyboard.press('Enter');
@@ -86,7 +88,7 @@ for (const type of ['Dungeon', 'Forest'] as const) {
     await expect(redo).toBeEnabled();
     expect(await undo.evaluate((element) => element.matches(':focus-visible'))).toBe(true);
     await page
-      .locator('.details-section')
+      .locator('.map-history')
       .screenshot({ path: `artifacts/f13/${type.toLowerCase()}-focus.png` });
     await page.keyboard.press('Enter');
     await expect(page.locator('#map-summary')).toContainText('r0');
@@ -95,12 +97,13 @@ for (const type of ['Dungeon', 'Forest'] as const) {
     await expect(redo).toBeEnabled();
     await expect(undo).toBeFocused();
     await page
-      .locator('.details-section')
+      .locator('.map-history')
       .screenshot({ path: `artifacts/f13/${type.toLowerCase()}-boundary.png` });
     await page.keyboard.press('Enter');
     await settled(page);
     await expect(page.locator('#map-summary')).toContainText('r0');
     await expect(page.getByLabel('World seed')).toHaveValue('unapplied-history-seed');
+    await openAppearance(page);
     await expect(page.getByRole('radio', { name: 'Cluttered', exact: true })).toBeChecked();
     await expect(page.getByRole('region', { name: 'Pending changes', exact: true })).toBeVisible();
     expect(await snapshot(page, 'Restored original')).toEqual(original);
@@ -120,7 +123,7 @@ for (const type of ['Dungeon', 'Forest'] as const) {
         false,
       );
       await page
-        .locator('.details-section')
+        .locator('.map-history')
         .screenshot({ path: `artifacts/f13/${type.toLowerCase()}-${width}.png` });
     }
   });
@@ -239,7 +242,7 @@ test('export disables both history directions and recovers without losing histor
   await redo.focus();
   await page.keyboard.press('Space');
   await expect(page.locator('#map-summary')).toContainText('r1');
-  await page.locator('.details-section').screenshot({ path: 'artifacts/f13/disabled.png' });
+  await page.locator('.map-history').screenshot({ path: 'artifacts/f13/disabled.png' });
   await page.evaluate(() => document.dispatchEvent(new Event('fail-history-export')));
   await expect(page.locator('#settings-error')).toContainText('could not create a PNG');
   await expect(undo).toBeEnabled();

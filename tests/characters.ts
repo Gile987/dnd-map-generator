@@ -1,3 +1,4 @@
+import { openAppearance } from './settings';
 import { expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { COURTYARD_CHARACTER_LABELS, PRESET_LABELS } from '../src/app/workbench/presentation';
@@ -10,6 +11,7 @@ export function characterLabel(name: string): string {
 }
 
 export async function openCharacters(page: Page) {
+  await openAppearance(page);
   await page.getByRole('button', { name: 'Choose character', exact: true }).click();
   const picker = page.getByRole('dialog', { name: 'Choose character', exact: true });
   await expect(picker).toBeVisible();

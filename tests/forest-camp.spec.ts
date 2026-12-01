@@ -1,3 +1,4 @@
+import { openAppearance } from './settings';
 import { selectCharacter } from './characters';
 import { selectedAddition, setAddition } from './additions';
 import { readFileSync } from 'node:fs';
@@ -53,6 +54,7 @@ test('camp drafts preserve accepted maps and apply without rebuilding the cleari
   await page.getByRole('button', { name: 'Reset changes' }).click();
   await expect(selectedAddition(page, 'Abandoned camp')).toBeVisible();
   await selectCharacter(page, 'Fey glade');
+  await openAppearance(page);
   await page.getByRole('radio', { name: 'Sparse', exact: true }).check();
   await page.getByRole('button', { name: 'Generate forest' }).click();
   const fey = await snapshot(page, 'Fey camp');
