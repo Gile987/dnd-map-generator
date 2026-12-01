@@ -139,6 +139,7 @@
   [disabled]="disabled()"
   [readOnly]="candidate() === 'pinned'"
   (changed)="objectEditRequested.emit($event)"
+  (roomPurposeRequested)="roomPurposeRequested.emit($event)"
   (doorToggleRequested)="doorToggleRequested.emit($event)"
 />
 } @loading {

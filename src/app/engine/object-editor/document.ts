@@ -9,6 +9,13 @@ import type { ReservedArea } from '../feature-reservation';
 import type { DungeonGroup } from './dungeon-groups';
 import type { Dungeon, GeneratedMap, Point, Prop, QuarterTurn } from '../model';
 
+export const ROOM_PURPOSE_CHOICES = ['General', 'Barracks', 'Storeroom'] as const;
+export type RoomPurposeChoice = (typeof ROOM_PURPOSE_CHOICES)[number];
+export interface RoomPurposeEdit {
+  readonly roomId: number;
+  readonly purpose: RoomPurposeChoice;
+}
+
 export interface ObjectMove extends Point {
   readonly rotation?: QuarterTurn;
   readonly id: string;
@@ -19,6 +26,7 @@ export interface AddedObject {
   readonly prop: Prop;
 }
 export interface ObjectEditsV4 {
+  readonly roomPurposes?: readonly RoomPurposeEdit[];
   readonly version: 4;
   readonly nextId: number;
   readonly removed: readonly string[];

@@ -120,6 +120,32 @@ removal does not reassign the generated room's purpose. Saving, reopening, backu
 Undo/Redo, thumbnails and PNG exports preserve the result. Saved summaries and PNG
 filenames include the accepted room-use theme. Only current-format saves are supported.
 
+### Choose the purpose of one room
+
+In Dungeon maps, choose **Edit rooms** beside Explore and Edit objects. Click or
+tap inside a room, or use **Dungeon room** to select it with the keyboard. A gold
+outline marks the selected room. Choose **General**, **Barracks** or **Storeroom**,
+then **Apply room purpose** to commit one undoable change. Applying affects only
+that room; the layout, floor texture, open doors, accepted character, other rooms
+and pending settings stay intact. The map-wide Room use setting still describes
+the generated base; the room picker shows individual overrides.
+
+Entrance/objective rooms and rooms occupied by selected additions explain why
+their roles are protected. Protected wall attachments remain in place. If a room
+has object customizations, explicitly check **Replace this room’s object
+customizations** before applying a different purpose. Earlier room-purpose edits
+also count as customizations. An object crossing the room boundary must be moved
+fully into or out of the room first. A purpose that cannot fit safely reports a
+reason and leaves the map unchanged.
+
+Use **Undo/Redo** to restore the exact previous arrangement. Saves, backups,
+thumbnails and PNGs preserve the chosen furnishings and per-room assignments;
+selection outlines and pending purpose choices are preview controls only. Room
+assignments are object customizations: **Reset customizations** in Edit objects
+removes them, and Shuffle remains unavailable until customizations are reset or
+undone. Generate requires explicit replacement of customizations. Reapplying the
+current purpose is a no-op; rerolling one room and locking rooms are future work.
+
 ## Object list
 
 Availability below includes both **Add object** choices and objects used in
@@ -196,7 +222,7 @@ physical objects and protected routes/connections; Tower benches stay on one flo
 The catalog image, placement ghost and accepted bench share the original Canvas
 artwork and accepted character palette. Invalid placements stay staged for
 correction. Movement, removal, Undo/Redo, current-format saves/backups, thumbnails
-and PNG exports preserve its footprint and facing. Save format **40.0.0** records
+and PNG exports preserve its footprint and facing. Save format **41.0.0** records
 the expanded authored vocabulary; earlier formats are unsupported under the
 current-only policy. The bench itself remains manual-only; room-purpose generation is described below.
 
@@ -222,8 +248,8 @@ Dungeon, Forest, Courtyard or Tower maps. It is manual-only, blocks **one square
 and follows the accepted map's character palette. Rotate left/right or Q/E turns
 the artwork without changing its one-square footprint. Placement, movement,
 removal, Undo/Redo, current saves/backups, thumbnails and PNG exports use the
-existing shared-object path. Save format **40.0.0** adds its authored vocabulary;
-format 39 and earlier are unsupported under the current-only policy. Small tables remain manual-only.
+existing shared-object path. Save format **41.0.0** adds its authored vocabulary;
+format 40 and earlier are unsupported under the current-only policy. Small tables remain manual-only.
 
 ## Ruined shrine
 
@@ -236,7 +262,7 @@ Catalog artwork, placement ghosts, thumbnails and exports use the same palette.
 The shrine is manual-only and blocks movement under each map's existing physical
 collision, wall, access and density rules. Rotate left/right or Q/E turns its
 artwork within the same square. Movement, removal, Undo/Redo and current saves
-and backups use the shared-object path. Save format **40.0.0** expands its map
+and backups use the shared-object path. Save format **41.0.0** expands its map
 availability; earlier formats are unsupported under the current-only policy.
 Shrines remain manual-only.
 
@@ -269,7 +295,7 @@ be rotated independently. Chosen artwork orientations use the optional
 `artRotation` field in authored move records and added props; the bench and bed instead
 store their defined footprint and quarter-turn `rotation`; generated bases,
 existing addition footprints and rendering anchors are unchanged.
-Save format **40.0.0** records this authored extension; earlier formats are
+Save format **41.0.0** records this authored extension; earlier formats are
 unsupported under the current-only policy.
 
 ## Shared placeable props
@@ -305,7 +331,7 @@ Shared names, categories, blocking and map availability live in
 `rendering/portable-props.ts` draws portable storage and furniture through the existing
 shared prop dispatch, which keeps maps, placement previews, catalog illustrations,
 thumbnails and PNG exports consistent. Editing, undo, saves and backup imports
-use the existing per-map document adapters. Save format **40.0.0** records the
+use the existing per-map document adapters. Save format **41.0.0** records the
 expanded authored vocabulary and room-use metadata. Dungeon generator 5 adds room
 furnishings; Forest, Courtyard and Tower generation are unchanged.
 
@@ -361,8 +387,8 @@ The seeded engine uses unsigned 32-bit **FNV-1a over UTF-16 code units** for sta
 Dungeon, Forest, and Courtyard use `gridDistances` in `engine/grid-traversal.ts` for four-neighbor shortest paths, preserving left/right/up/down discovery order. The existing `distances` and `forestDistances` names are aliases to that function. Dungeon thresholds/landmarks and forest route rules remain in their domain modules. `shuffleInPlace` in `engine/random.ts` implements Fisher–Yates for locally owned candidate arrays of non-null values; it consumes one inclusive `int(0, i)` draw per descending index, including self-swaps, and none for empty or singleton arrays. Generated maps and caller-owned layouts remain immutable. Connectivity tests retain separate test-only searches, and shuffled-order/next-draw fixtures pin RNG consumption independently of production constants.
 
 **Supported saves and generator versions.** The app supports only the current
-save format, **40.0.0**, and the current generator for each map type. This is an
-intentional development-time break: formats 1–39, older generator snapshots,
+save format, **41.0.0**, and the current generator for each map type. This is an
+intentional development-time break: formats 1–40, older generator snapshots,
 and Dungeon editing versions 1–3 are unsupported. There are no migrations,
 character defaults for imported maps, or landmark alias conversions. Regenerate
 maps with this build and save them again; changing an old file's version number
@@ -375,7 +401,7 @@ does not convert its contents.
 | Forest generator `4.0.0`    | Current Forest layout and decoration rules.         |
 | Courtyard generator `5.0.0` | Current rules, including spawned ordinary braziers. |
 | Tower generator `3.0.0`     | Current separate and spiral staircase rules.        |
-| Save format `40.0.0`        | Current record, backup, and editing vocabulary.     |
+| Save format `41.0.0`        | Current record, backup, and editing vocabulary.     |
 
 Backup headers and records must contain the exact current save-format string.
 Unsupported headers reject the file; unsupported records inside a current bundle
@@ -451,8 +477,18 @@ transform. Additions protect architecture, movement, and usable adjacent floor.
 **Object editing.** Canonical generated fields remain immutable. Optional sidecars
 store stable `base-N` and `added-N` identities, bounded counters, removals, position
 overrides, whole-group transforms, and drawing order. Dungeon placement uses edit
-version 4; reordering uses version 5 and retains that version on subsequent edits.
+version 4; reordering and room-purpose assignments use version 5 and retain that
+version on subsequent edits.
 Both are current outputs. Older Dungeon edit schemas and placement rules are removed.
+Optional `objectEdits.roomPurposes` entries store a room ID and General/Barracks/
+Storeroom override. The room command replaces only editable instances in that room,
+keeps the canonical base and unrelated IDs/edits, and commits one accepted snapshot.
+Parsing rejects duplicate or unknown room IDs, protected base-room assignments,
+unsupported purposes and malformed records. It validates the resolved arrangement
+without regenerating it. Room-created objects use the same fixed artwork variation
+as manually inserted objects. The session loads the command on demand and rechecks
+the source/current-candidate identity after loading.
+
 Dungeon edits support rugs beneath objects, whole-addition rotation, strict physical
 collisions, free-floor access, and usable additions. Added objects are capped at 120.
 
@@ -654,3 +690,10 @@ settings, in-place generation and shuffle/undo. `tests/room-purpose.spec.ts` cov
 keyboard selection, generation, editing, saved reopen and PNG parity at desktop and
 320 px widths. `scripts/room-purpose-review.spec.ts` renders all three furnishing
 themes to `artifacts/room-purpose/` for visual review.
+
+Individual-room verification covers outside-room preservation, explicit replacement,
+protected rooms, boundary crossings, failed fits, assignment parsing, exact save and
+backup round-trips, no-op/reset behavior and stale/pinned session requests.
+`tests/room-choice.spec.ts` checks pointer room selection, keyboard purpose choice,
+confirmation, Undo/Redo and PNG parity after reopening at desktop and 320 px widths;
+review screenshots are in `artifacts/room-choice/`.

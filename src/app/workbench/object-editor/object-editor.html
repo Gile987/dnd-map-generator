@@ -2,7 +2,7 @@
   <div class="mode-switch" role="group" aria-label="Interaction mode">
     <button
       type="button"
-      [attr.aria-pressed]="!editing()"
+      [attr.aria-pressed]="!editing() && !roomEditing()"
       (click)="setEditing(false)"
       [disabled]="disabled() || readOnly()"
     >
@@ -17,8 +17,18 @@
     >
       Edit objects
     </button>
+    @if (map().type === 'dungeon') {
+    <button
+      type="button"
+      [attr.aria-pressed]="roomEditing()"
+      (click)="editRooms()"
+      [disabled]="disabled() || readOnly()"
+    >
+      Edit rooms
+    </button>
+    }
   </div>
-  @if (editing() && !readOnly()) {
+  @if ((editing() || roomEditing()) && !readOnly()) {
   <button
     type="button"
     aria-label="Undo map change"
@@ -42,7 +52,15 @@
     keep changes' : 'Generate a map, then make it yours.' }}</span
   >
 </div>
-@if (editing() && !readOnly() && towerFloor(); as floor) {
+@if (roomEditing() && !readOnly()) { @if (roomMap(); as dungeon) {
+<forge-room-purpose-editor
+  [map]="dungeon"
+  [disabled]="disabled()"
+  [selectedRoomId]="selectedRoomId()"
+  (selectedRoomChanged)="selectedRoomId.set($event)"
+  (requested)="roomPurposeRequested.emit($event)"
+/>
+} } @if (editing() && !readOnly() && towerFloor(); as floor) {
 <div class="tower-edit-floor position-controls">
   <label
     >Editing floor
@@ -174,12 +192,12 @@
   [editingBounds]="floorBounds()"
   [focused]="focused() && !editing()"
   [editMode]="active()"
-  [exploreHint]="map().type === 'dungeon' && !editing() && !disabled() && !readOnly() ? 'Click or tap a door to open or close it. Door controls below the map provide keyboard access.' : ''"
+  [exploreHint]="roomEditing() ? 'Click or tap inside a room to select it, or use the Dungeon room list above the map.' : map().type === 'dungeon' && !editing() && !disabled() && !readOnly() ? 'Click or tap a door to open or close it. Door controls below the map provide keyboard access.' : ''"
   [exploreTarget]="doorTarget()"
   [exploreClickable]="map().type === 'dungeon' && !editing() && !disabled() && !readOnly()"
   (exploreHover)="doorHover($event)"
   (exploreClick)="doorClick($event)"
-  [selectedBounds]="revealedBounds() ?? (editing() ? selection()?.area : undefined)"
+  [selectedBounds]="roomEditing() ? selectedRoom() : revealedBounds() ?? (editing() ? selection()?.area : undefined)"
   [selectedFootprint]="editing() && !revealedBounds() ? selection()?.footprint : undefined"
   [layerBadges]="layerBadges()"
   [activeLayer]="layerId()"
@@ -355,7 +373,7 @@
   </p>
   <p class="editor-message" role="status" aria-live="polite">{{message()}}</p>
 </div>
-} @if (!editing() && map().type === 'dungeon') {
+} @if (!editing() && !roomEditing() && map().type === 'dungeon') {
 <details class="door-controls">
   <summary>Doors · {{openDoorCount()}} open / {{doors().length}} total</summary>
   <p id="door-hint">

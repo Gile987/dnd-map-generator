@@ -73,6 +73,7 @@
       (clearPinRequested)="clearPin()"
       (gridChanged)="grid.set($event)"
       (objectEditRequested)="editObjects($event)"
+      (roomPurposeRequested)="assignRoomPurpose($event)"
       (doorToggleRequested)="toggleDoor($event)"
       [history]="shuffleHistory()"
       (historyRequested)="restoreShuffle($event)"

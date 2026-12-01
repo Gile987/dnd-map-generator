@@ -1,3 +1,4 @@
+import type { RoomPurposeRequest } from './engine/object-editor/room-purpose-command';
 import { doorIsOpen } from './engine/dungeon-doors';
 import type { DoorToggleRequest } from './engine/dungeon-doors';
 import type { ObjectEditRequest } from './workbench/object-editor/object-editor';
@@ -158,6 +159,16 @@ export class App {
     this.attempted.set(false);
     this.error.set('');
     this.status.set('Pending settings reset. Your displayed map is unchanged.');
+  }
+
+  protected async assignRoomPurpose(request: RoomPurposeRequest): Promise<void> {
+    await this.run('details', async () => {
+      const result = await this.session.assignRoomPurpose(request);
+      if (!result.ok) throw new Error(result.error);
+      this.status.set(
+        `Room ${request.roomId + 1} purpose applied. Undo restores the previous arrangement. Save to keep your changes.`,
+      );
+    });
   }
 
   protected editObjects(request: ObjectEditRequest): void {
