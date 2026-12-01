@@ -1,3 +1,4 @@
+import { openAppearance } from './settings';
 import { selectCharacter } from './characters';
 import { selectedAddition, setAddition } from './additions';
 import { readFileSync } from 'node:fs';
@@ -63,6 +64,7 @@ test('study settings preserve layouts and drafts through shuffle, switching and 
   await page.getByRole('button', { name: 'Reset changes' }).click();
   await expect(selectedAddition(page, 'Forgotten study')).toBeVisible();
   await selectCharacter(page, 'Crypt');
+  await openAppearance(page);
   await page.getByRole('radio', { name: 'Cluttered', exact: true }).check();
   await page.getByRole('button', { name: 'Generate dungeon' }).click();
   const crypt = await snapshot(page, 'Crypt study');
@@ -172,6 +174,7 @@ test('an imported dungeon with insufficient study space stays intact and permits
   expect(await snapshot(page, 'After rejected study')).toEqual(map);
   await expect(selectedAddition(page, 'Forgotten study')).toBeVisible();
   await page.getByLabel('World seed').fill('study-recovery');
+  await openAppearance(page);
   await page.getByRole('radio', { name: 'Balanced', exact: true }).check();
   await page.getByRole('button', { name: 'Generate dungeon' }).click();
   await expect(page.locator('#settings-error')).toBeEmpty();

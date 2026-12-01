@@ -1,3 +1,4 @@
+import { openAppearance } from './settings';
 import { selectCharacter } from './characters';
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
@@ -95,6 +96,7 @@ test('ritual picker is illustrated and searchable, drafts stay pending, and hist
   expect(await snapshot(page, 'Redone ritual')).toEqual(shuffled);
   await page.getByRole('button', { name: 'Reset changes', exact: true }).click();
   await selectCharacter(page, 'Crypt');
+  await openAppearance(page);
   await page.getByRole('radio', { name: 'Cluttered', exact: true }).check();
   await page.getByRole('button', { name: 'Generate dungeon', exact: true }).click();
   const crypt = await snapshot(page, 'Crypt ritual');
@@ -237,6 +239,7 @@ test('a ritual that cannot fit preserves the imported map and pending choice, th
   await expect(selectedAddition(page, 'Ritual site')).toBeVisible();
   expect(await snapshot(page, 'After refusal')).toEqual(tiny);
   await page.getByLabel('World seed').fill('ritual-recovery');
+  await openAppearance(page);
   await page.getByRole('radio', { name: 'Balanced', exact: true }).check();
   await page.getByRole('button', { name: 'Generate dungeon', exact: true }).click();
   await expect(page.locator('#settings-error')).toBeEmpty();

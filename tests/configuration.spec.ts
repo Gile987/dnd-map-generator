@@ -1,3 +1,4 @@
+import { openAppearance } from './settings';
 import { selectCharacter, characterLabel } from './characters';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
@@ -25,6 +26,7 @@ test('all settings remain drafts until Generate applies them together', async ({
   await page.getByLabel('World seed').fill('configured-crypt');
   await page.getByRole('spinbutton', { name: 'Rooms' }).fill('4');
   await selectCharacter(page, 'Crypt');
+  await openAppearance(page);
   await page.getByRole('radio', { name: 'Cluttered', exact: true }).check();
   await expect(page.locator('#map-summary')).toContainText('mosslit-sanctum');
   await expect(page.locator('#map-summary')).toContainText('6 connected');
@@ -45,6 +47,7 @@ test('applying appearance preserves layout, surface, and the shuffled revision',
   await page.goto('/');
   const original = await saveSnapshot(page, 'Layout');
   await selectCharacter(page, 'Crypt');
+  await openAppearance(page);
   await page.getByRole('radio', { name: 'Cluttered', exact: true }).check();
   await page.getByRole('button', { name: 'Shuffle details' }).click();
   await expect(page.locator('#map-summary')).toContainText('Mosslit · Balanced r1');
@@ -67,6 +70,7 @@ test('Reset changes restores every setting and clears validation without changin
   await page.getByLabel('World seed').fill('');
   await page.getByRole('spinbutton', { name: 'Rooms' }).fill('4.5');
   await selectCharacter(page, 'Sanctuary');
+  await openAppearance(page);
   await page.getByRole('radio', { name: 'Sparse', exact: true }).check();
   await page.getByRole('button', { name: 'Generate dungeon' }).click();
   await expect(page.locator('#settings-error')).not.toBeEmpty();
@@ -74,6 +78,7 @@ test('Reset changes restores every setting and clears validation without changin
   await expect(page.getByLabel('World seed')).toHaveValue('mosslit-sanctum');
   await expect(page.getByRole('spinbutton', { name: 'Rooms' })).toHaveValue('6');
   await expect(page.locator('#character-selection strong')).toHaveText(characterLabel('Mosslit'));
+  await openAppearance(page);
   await expect(page.getByRole('radio', { name: 'Balanced', exact: true })).toBeChecked();
   await expect(page.locator('#settings-error')).toBeEmpty();
   await expect(page.getByRole('button', { name: 'Generate dungeon' })).toBeDisabled();
@@ -88,18 +93,22 @@ test('map types retain independent drafts and opening a saved map restores accep
   await page.getByLabel('World seed').fill('dungeon-draft');
   await page.getByRole('spinbutton', { name: 'Rooms' }).fill('4.5');
   await selectCharacter(page, 'Crypt');
+  await openAppearance(page);
   await page.getByRole('radio', { name: 'Sparse', exact: true }).check();
   await page.getByRole('radio', { name: 'Forest', exact: true }).check();
   await expect(page.getByLabel('World seed')).toHaveValue('mosslit-sanctum');
+  await openAppearance(page);
   await expect(page.getByRole('radio', { name: 'Balanced', exact: true })).toBeChecked();
   await expect(page.getByRole('button', { name: 'Generate forest' })).toBeDisabled();
   const forest = await saveSnapshot(page, 'Forest original');
   await page.getByLabel('World seed').fill('forest-draft');
+  await openAppearance(page);
   await page.getByRole('radio', { name: 'Cluttered', exact: true }).check();
   await page.getByRole('radio', { name: 'Dungeon', exact: true }).check();
   await expect(page.getByLabel('World seed')).toHaveValue('dungeon-draft');
   await expect(page.getByRole('spinbutton', { name: 'Rooms' })).toHaveValue('4.5');
   await expect(page.locator('#character-selection strong')).toHaveText(characterLabel('Crypt'));
+  await openAppearance(page);
   await expect(page.getByRole('radio', { name: 'Sparse', exact: true })).toBeChecked();
   await page
     .locator('.saved-item')
@@ -111,10 +120,13 @@ test('map types retain independent drafts and opening a saved map restores accep
   await expect(page.getByRole('button', { name: 'Generate dungeon' })).toBeDisabled();
   await page.getByRole('radio', { name: 'Forest', exact: true }).check();
   await expect(page.getByLabel('World seed')).toHaveValue('forest-draft');
+  await openAppearance(page);
   await expect(page.getByRole('radio', { name: 'Cluttered', exact: true })).toBeChecked();
   expect(await saveSnapshot(page, 'Forest pending')).toEqual(forest);
   await page.getByRole('button', { name: 'Reset changes' }).click();
+  await openAppearance(page);
   await expect(page.getByRole('radio', { name: 'Balanced', exact: true })).toBeChecked();
+  await openAppearance(page);
   await page.getByRole('radio', { name: 'Cluttered', exact: true }).check();
   await page.getByRole('button', { name: 'Generate forest' }).click();
   await expect(page.locator('#map-summary')).toContainText('Cluttered r0');

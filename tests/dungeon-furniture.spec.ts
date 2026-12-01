@@ -1,3 +1,4 @@
+import { openAppearance } from './settings';
 import { selectedAddition, setAddition } from './additions';
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
@@ -198,6 +199,7 @@ test('an imported dungeon with insufficient table budget stays intact and permit
   expect(await snapshot(page, 'After rejected table')).toEqual(map);
   await expect(selectedAddition(page, 'Dining table')).toBeVisible();
   await page.getByLabel('World seed').fill('table-0');
+  await openAppearance(page);
   await page.getByRole('radio', { name: 'Balanced', exact: true }).check();
   await page.getByRole('button', { name: 'Generate dungeon' }).click();
   await expect(page.locator('#settings-error')).toBeEmpty();

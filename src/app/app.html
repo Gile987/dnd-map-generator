@@ -44,7 +44,6 @@
       [draft]="draft()"
       [pending]="pending()"
       [generationEffect]="generationEffect()"
-      [shuffleHistory]="shuffleHistory()"
       [disabled]="busy() !== null"
       [generating]="busy() === 'generation'"
       [attempted]="attempted()"
@@ -53,9 +52,6 @@
       (generateRequested)="generate()"
       (randomizeRequested)="randomizeSeed()"
       (resetRequested)="resetChanges()"
-      (shuffleRequested)="shuffle()"
-      (undoShuffleRequested)="restoreShuffle('undo')"
-      (redoShuffleRequested)="restoreShuffle('redo')"
     ></aside>
 
     <section
@@ -75,6 +71,8 @@
       (objectEditRequested)="editObjects($event)"
       (roomPurposeRequested)="assignRoomPurpose($event)"
       (doorToggleRequested)="toggleDoor($event)"
+      [shuffleBlocked]="!!currentMap().objectEdits"
+      (shuffleRequested)="shuffle()"
       [history]="shuffleHistory()"
       (historyRequested)="restoreShuffle($event)"
       (focusChanged)="setFocused($event)"

@@ -1,3 +1,4 @@
+import { openAppearance } from './settings';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { SAVE_STORAGE_KEY } from '../src/app/save/save-format';
@@ -72,6 +73,7 @@ test('keyboard jumps focus headings, continue into controls, and respect the add
   await jump(page, 'Settings', true);
   await page.keyboard.press('Tab');
   await expect(page.getByRole('radio', { name: 'Dungeon', exact: true })).toBeFocused();
+  await openAppearance(page);
   await page.getByRole('button', { name: 'Choose additions', exact: true }).click();
   const picker = page.getByRole('dialog', { name: 'Choose additions', exact: true });
   await expect(

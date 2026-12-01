@@ -1,3 +1,4 @@
+import { openAppearance } from './settings';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
@@ -41,6 +42,7 @@ for (const width of [1440, 320])
     await page.goto('/');
     await ready(page);
     const original = await save(page, 'Before furnishing');
+    await openAppearance(page);
     const control = page.getByRole('combobox', { name: 'Room use', exact: true });
     await control.focus();
     await page.keyboard.press('ArrowDown'); // General rooms -> Mixed rooms.

@@ -1,3 +1,4 @@
+import { openAppearance } from './settings';
 import { writeFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
@@ -117,6 +118,7 @@ for (const width of [1440, 768, 320]) {
     await page.setViewportSize({ width, height: 1100 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
+    await openAppearance(page);
     if (width <= 800) {
       const shortcuts = page.getByRole('navigation', { name: 'Workbench sections' });
       await checkContrast(shortcuts.getByRole('link'), 'section shortcuts', readings);
@@ -207,10 +209,9 @@ for (const width of [1440, 768, 320]) {
             '.field-bottom > span',
             '.field-hint',
             '.generate-note',
-            '.details-section > p',
-            '.preserve-note',
-            '.style-note p',
-            '.style-note strong',
+            '.settings-section > summary',
+            '.section-summary',
+            '.map-history-hint',
             '#seed',
             '#rooms',
             '.map-type-options label > span',
@@ -295,6 +296,7 @@ for (const width of [1440, 768, 320]) {
         await input.uncheck();
       }
       await picker.getByRole('button', { name: 'Done', exact: true }).click();
+      await page.locator('.pending-settings details > summary').click();
       await checkContrast(
         page.locator(
           '.pending-settings h3, .pending-settings dt, .previous-value, .next-value, .pending-impact, .pending-hint',
@@ -325,7 +327,7 @@ for (const width of [1440, 768, 320]) {
       await expect(page.locator('.workbench')).toHaveAttribute('aria-busy', 'false');
       await expect(generate).toBeDisabled();
       await checkContrast(
-        page.locator('.status, .generate-note, .style-note p, .style-note strong'),
+        page.locator('.status, .generate-note, .section-summary'),
         `${type} applied settings`,
         readings,
       );
@@ -464,6 +466,7 @@ test('contrast sampling waits for the accepted map type when the change event is
   page,
 }) => {
   await page.goto('/');
+  await openAppearance(page);
   await expect(
     page.getByRole('heading', { name: 'Shape your dungeon', exact: true }),
   ).toBeVisible();
@@ -509,7 +512,7 @@ test('contrast sampling waits for the accepted map type when the change event is
   ).toBeVisible();
   await expect(page.locator('#rooms')).toHaveCount(0);
   await checkContrast(
-    page.locator('#seed, .style-note p'),
+    page.locator('#seed, .section-summary'),
     'accepted forest after delayed change',
     [],
   );

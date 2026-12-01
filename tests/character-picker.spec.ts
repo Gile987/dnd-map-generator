@@ -1,3 +1,4 @@
+import { openAppearance } from './settings';
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
@@ -31,6 +32,7 @@ for (const type of ['Dungeon', 'Forest'] as const) {
     page,
   }) => {
     await page.goto('/');
+    await openAppearance(page);
     await page.getByRole('radio', { name: type, exact: true }).check();
     const original = await snapshot(page, 'Original');
     const before = await png(page);
@@ -101,6 +103,7 @@ test('native radio keyboard selection closes predictably and never submits the g
   page,
 }) => {
   await page.goto('/');
+  await openAppearance(page);
   const chooser = page.getByRole('button', { name: 'Choose character', exact: true });
   await chooser.focus();
   await page.keyboard.press('Enter');
@@ -146,6 +149,7 @@ test('native radio keyboard selection closes predictably and never submits the g
 
 test('each map type keeps its character draft across map switches', async ({ page }) => {
   await page.goto('/');
+  await openAppearance(page);
   await selectCharacter(page, 'Crypt');
   await page.getByRole('radio', { name: 'Forest', exact: true }).check();
   await selectCharacter(page, 'Fey glade');
@@ -167,6 +171,7 @@ test('each map type keeps its character draft across map switches', async ({ pag
 
 test('courtyard offers its four ruin characters and applies a pending choice', async ({ page }) => {
   await page.goto('/');
+  await openAppearance(page);
   await page.getByRole('radio', { name: 'Courtyard', exact: true }).check();
   await expect(page.locator('.style-note')).toContainText('Overgrown ruin');
   const chooser = page.getByRole('button', { name: 'Choose character', exact: true });
@@ -210,6 +215,7 @@ test('illustrated cards and fixed footer fit desktop, mobile and short viewports
   page,
 }) => {
   await page.goto('/');
+  await openAppearance(page);
   for (const [width, height] of [
     [1440, 1000],
     [768, 1024],
@@ -262,6 +268,7 @@ test('busy export disables the character opener, preserves its pending choice, a
   page,
 }) => {
   await page.goto('/');
+  await openAppearance(page);
   await selectCharacter(page, 'Sanctuary');
   await page.evaluate(() => {
     const original = HTMLCanvasElement.prototype.toBlob;

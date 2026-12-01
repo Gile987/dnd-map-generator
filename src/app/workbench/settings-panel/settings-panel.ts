@@ -4,6 +4,7 @@ import { LANDMARK_CATALOG, landmarkIdsFor } from '../../engine/landmark-catalog'
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   computed,
   input,
   output,
@@ -13,23 +14,17 @@ import { ALL_DENSITIES, ALL_ROOM_THEMES, ROOM_MAX, ROOM_MIN } from '../../engine
 import type { MapDocument, MapType } from '../../engine/model';
 import { Icon } from '../../icon';
 import {
-  CHARACTER_DESCRIPTIONS,
-  CHARACTER_LABELS,
   DENSITY_DESCRIPTIONS,
-  PRESET_DESCRIPTIONS,
-  PRESET_LABELS,
   MAP_TYPE_LABELS,
   MAP_TYPE_ICONS,
   MAP_HEADINGS,
-  COURTYARD_CHARACTER_DESCRIPTIONS,
-  COURTYARD_CHARACTER_LABELS,
   TOWER_STAIR_LABELS,
 } from '../presentation';
 import { normalizeRoomCount, stepRoomCount } from '../room-count';
 import type { DraftChange, SettingsDraft } from '../settings-draft';
 import { AdditionPicker } from '../addition-picker/addition-picker';
 import type { MapAddition } from '../addition-picker/addition-picker';
-import type { GenerationEffect, ShuffleHistoryStatus } from '../workbench-session';
+import type { GenerationEffect } from '../workbench-session';
 import { pendingSettingChanges } from '../pending-changes';
 import { CharacterPicker } from '../character-picker/character-picker';
 import { CharacterPreview } from '../character-picker/character-preview';
@@ -66,7 +61,6 @@ export class SettingsPanel {
   readonly draft = input.required<SettingsDraft>();
   readonly pending = input.required<boolean>();
   readonly generationEffect = input.required<GenerationEffect>();
-  readonly shuffleHistory = input.required<ShuffleHistoryStatus>();
   readonly disabled = input(false);
   readonly viewingPinned = input(false);
   readonly generating = input(false);
@@ -76,9 +70,6 @@ export class SettingsPanel {
   readonly generateRequested = output<void>();
   readonly randomizeRequested = output<void>();
   readonly resetRequested = output<void>();
-  readonly shuffleRequested = output<void>();
-  readonly undoShuffleRequested = output<void>();
-  readonly redoShuffleRequested = output<void>();
 
   private readonly characterPicker = viewChild(CharacterPicker);
 
@@ -324,21 +315,29 @@ export class SettingsPanel {
       return choice.id !== map.decoration.character;
     return false;
   });
-  protected readonly styleDescription = computed(() => {
-    const map = this.map();
-    if (map.type === 'tower')
-      return 'Connected stone chambers, arcane details, and a clear route between floors.';
-    if (map.type === 'courtyard') return COURTYARD_CHARACTER_DESCRIPTIONS[map.decoration.character];
-    return map.type === 'dungeon'
-      ? PRESET_DESCRIPTIONS[map.decoration.preset]
-      : CHARACTER_DESCRIPTIONS[map.decoration.character];
+  private readonly layoutSection =
+    viewChild.required<ElementRef<HTMLDetailsElement>>('layoutSection');
+  private readonly appearanceSection =
+    viewChild.required<ElementRef<HTMLDetailsElement>>('appearanceSection');
+  protected readonly layoutSummary = computed(() => {
+    const draft = this.draft();
+    return draft.type === 'dungeon'
+      ? `${draft.rooms || '—'} rooms · ${draft.seed || 'Seed not set'}`
+      : draft.type === 'tower'
+        ? `${draft.floors} floors · ${this.stairLabels[draft.stairStyle ?? 'spiral']}`
+        : draft.seed || 'Seed not set';
   });
-  protected readonly styleLabel = computed(() => {
-    const map = this.map();
-    if (map.type === 'tower') return 'Ruined wizard’s tower';
-    if (map.type === 'courtyard') return COURTYARD_CHARACTER_LABELS[map.decoration.character];
-    if (map.type === 'forest') return CHARACTER_LABELS[map.decoration.character];
-    return PRESET_LABELS[map.decoration.preset];
+  protected readonly appearanceSummary = computed(() => {
+    const draft = this.draft(),
+      count = this.selectedAdditions().length;
+    return [
+      this.selectedCharacter()?.label ?? 'Weathered stone',
+      draft.density,
+      draft.type === 'dungeon' ? (draft.roomTheme ?? 'General rooms') : '',
+      `${count} ${count === 1 ? 'addition' : 'additions'}`,
+    ]
+      .filter(Boolean)
+      .join(' · ');
   });
 
   protected editSeed(event: Event): void {
@@ -349,13 +348,6 @@ export class SettingsPanel {
   protected removeAddition(change: DraftChange, chooser: HTMLButtonElement): void {
     this.draftChanged.emit(change);
     chooser.focus();
-  }
-
-  protected restoreShuffle(direction: 'undo' | 'redo'): void {
-    // Keep these controls focusable at the history boundary and during the busy state.
-    if (this.disabled() || this.shuffleHistory()[direction] === 0) return;
-    if (direction === 'undo') this.undoShuffleRequested.emit();
-    else this.redoShuffleRequested.emit();
   }
 
   protected editRooms(event: Event): void {
@@ -453,6 +445,10 @@ export class SettingsPanel {
 
   protected submit(event: SubmitEvent): void {
     event.preventDefault();
+    if (this.generationEffect() === 'invalid') {
+      this.layoutSection().nativeElement.open = true;
+      this.appearanceSection().nativeElement.open = true;
+    }
     this.generateRequested.emit();
   }
 }
