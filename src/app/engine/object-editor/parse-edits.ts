@@ -1,9 +1,11 @@
+import { ROOM_PURPOSE_CHOICES } from './document';
+import type { RoomPurposeEdit } from './document';
 import { validStoredRotation, authoredOrientation } from './object-rotation';
 import type { QuarterTurn } from '../model';
 import { dungeonInstances } from './document';
 import { orderedDungeonObjects } from './dungeon-drawing-order';
 import { individualObjectLock } from './dungeon-authoring-rules';
-import { dungeonGroups } from './dungeon-groups';
+import { dungeonGroups, fixedRoomRole } from './dungeon-groups';
 import { QUARTER_TURNS } from '../prop-footprint';
 import type { GroupTransform } from './group-rotation';
 import { isBlockingProp, isTilePosition } from '../model';
@@ -39,6 +41,7 @@ export function parseDungeonEdits(base: Dungeon, value: unknown): AuthoredDungeo
       'added',
       'removed',
       'groups',
+      'roomPurposes',
       ...(value['version'] === 5 ? ['order'] : []),
     ]) ||
     (value['version'] !== 4 && value['version'] !== 5) ||
@@ -180,9 +183,44 @@ export function parseDungeonEdits(base: Dungeon, value: unknown): AuthoredDungeo
       order.some((id) => !availableIds.includes(id)))
   )
     return undefined;
-  if (!moves.length && !added.length && !removed.length && !transforms.length && !order.length)
+  const roomPurposes: RoomPurposeEdit[] = [];
+  if (value['roomPurposes'] !== undefined) {
+    if (
+      !Array.isArray(value['roomPurposes']) ||
+      value['roomPurposes'].length === 0 ||
+      value['roomPurposes'].length > base.layout.rooms.length
+    )
+      return undefined;
+    for (const entry of value['roomPurposes']) {
+      if (!object(entry) || !keys(entry, ['roomId', 'purpose'])) return undefined;
+      const room = base.layout.rooms.find((room) => room.id === entry['roomId']);
+      const purpose = ROOM_PURPOSE_CHOICES.find((purpose) => purpose === entry['purpose']);
+      if (
+        !room ||
+        !purpose ||
+        fixedRoomRole(base, room) ||
+        roomPurposes.some((item) => item.roomId === room.id)
+      )
+        return undefined;
+      roomPurposes.push({ roomId: room.id, purpose });
+    }
+  }
+  if (
+    !moves.length &&
+    !added.length &&
+    !removed.length &&
+    !transforms.length &&
+    !order.length &&
+    !roomPurposes.length
+  )
     return undefined;
-  const common = { nextId: value['nextId'], moves, added, removed };
+  const common = {
+    nextId: value['nextId'],
+    moves,
+    added,
+    removed,
+    ...(roomPurposes.length ? { roomPurposes } : {}),
+  };
   const edits: ObjectEdits =
     value['version'] === 5
       ? { ...common, version: 5, groups: transforms, order }

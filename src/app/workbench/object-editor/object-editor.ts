@@ -1,3 +1,6 @@
+import { RoomPurposeEditor } from '../room-purpose-editor/room-purpose-editor';
+import type { RoomPurposeRequest } from '../../engine/object-editor/room-purpose-command';
+import { contains } from '../../engine/model';
 import {
   withObjectRotation,
   objectRotation,
@@ -66,7 +69,7 @@ interface Placement {
 
 @Component({
   selector: 'forge-object-editor',
-  imports: [Preview, ObjectArtwork],
+  imports: [Preview, ObjectArtwork, RoomPurposeEditor],
   templateUrl: './object-editor.html',
   styleUrl: './object-editor.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -82,6 +85,21 @@ export class ObjectEditor {
   readonly map = input.required<EditableMapDocument>();
   readonly grid = input(true);
   readonly showSecrets = input(false);
+  readonly roomPurposeRequested = output<RoomPurposeRequest>();
+  protected readonly roomEditing = signal(false);
+  protected readonly selectedRoomId = signal(-1);
+  protected readonly roomMap = computed(() => {
+    const map = this.map();
+    return map.type === 'dungeon' ? map : undefined;
+  });
+  protected readonly selectedRoom = computed(() =>
+    this.roomMap()?.layout.rooms.find((room) => room.id === this.selectedRoomId()),
+  );
+  protected editRooms(): void {
+    if (this.disabled() || this.readOnly() || this.map().type !== 'dungeon') return;
+    this.setEditing(false);
+    this.roomEditing.set(true);
+  }
   protected readonly dimensions = computed(() => mapDimensions(this.map()));
   protected readonly towerHiddenConnections = computed(() => {
     const map = this.map();
@@ -151,6 +169,7 @@ export class ObjectEditor {
     if (
       !map ||
       this.editing() ||
+      this.roomEditing() ||
       this.disabled() ||
       this.readOnly() ||
       !hover ||
@@ -173,6 +192,7 @@ export class ObjectEditor {
     const id =
       map &&
       !this.editing() &&
+      !this.roomEditing() &&
       !this.disabled() &&
       !this.readOnly() &&
       event.source === map &&
@@ -183,6 +203,13 @@ export class ObjectEditor {
   }
   protected doorClick(event: ExploreClick): void {
     const map = this.doorMap();
+    if (map && this.roomEditing() && !this.disabled() && !this.readOnly() && event.source === map) {
+      const room = map.layout.rooms.find(
+        (room) => contains(room, event.point) && contains(room, event.start),
+      );
+      if (room) this.selectedRoomId.set(room.id);
+      return;
+    }
     if (!map || this.editing() || this.disabled() || this.readOnly() || event.source !== map)
       return;
     const id = dungeonDoorAt(map.layout, event.point, event.padding);
@@ -196,6 +223,7 @@ export class ObjectEditor {
       map &&
       door &&
       !this.editing() &&
+      !this.roomEditing() &&
       !this.disabled() &&
       !this.readOnly() &&
       !this.towerHiddenConnections()
@@ -208,7 +236,8 @@ export class ObjectEditor {
   }
   protected readonly editing = signal(false);
   readonly isEditing = computed(
-    () => this.editing() && !this.readOnly() && !this.towerHiddenConnections(),
+    () =>
+      (this.editing() || this.roomEditing()) && !this.readOnly() && !this.towerHiddenConnections(),
   );
   protected readonly active = computed(
     () => this.editing() && !this.disabled() && !this.readOnly(),
@@ -498,7 +527,11 @@ export class ObjectEditor {
           this.paletteOpen.set(false);
         }
         this.previousSecrets = secrets;
-        if (this.previousMap?.layout !== map.layout) this.layerId.set('');
+        if (this.previousMap?.layout !== map.layout) {
+          this.layerId.set('');
+          this.selectedRoomId.set(-1);
+          this.roomEditing.set(false);
+        }
         if (this.previousMap && this.previousMap.type !== map.type) {
           this.editing.set(false);
           this.paletteOpen.set(false);
@@ -523,6 +556,7 @@ export class ObjectEditor {
   protected setEditing(value: boolean): void {
     if (this.disabled() || this.readOnly() || (value && this.towerHiddenConnections())) return;
     this.cancel();
+    this.roomEditing.set(false);
     this.editing.set(value);
     this.paletteOpen.set(false);
     this.message.set('');

@@ -1,3 +1,4 @@
+import type { RoomPurposeRequest } from '../../engine/object-editor/room-purpose-command';
 import { isEditableMap } from '../../engine/object-editor/editor-view';
 import type { DoorToggleRequest } from '../../engine/dungeon-doors';
 import { ObjectEditor } from '../object-editor/object-editor';
@@ -55,6 +56,7 @@ export class MapPanel {
   );
   readonly history = input({ undo: 0, redo: 0, limit: 20 });
   readonly historyRequested = output<'undo' | 'redo'>();
+  readonly roomPurposeRequested = output<RoomPurposeRequest>();
   readonly objectEditRequested = output<ObjectEditRequest>();
   readonly doorToggleRequested = output<DoorToggleRequest>();
   protected readonly editable = computed(() => {

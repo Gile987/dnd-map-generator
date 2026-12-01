@@ -1,3 +1,4 @@
+import type { RoomPurposeRequest } from '../engine/object-editor/room-purpose-command';
 import { towerBase } from '../engine/object-editor/tower-document';
 import type { TowerDocument } from '../engine/object-editor/tower-document';
 import { forestBase } from '../engine/object-editor/forest-document';
@@ -386,6 +387,25 @@ export class WorkbenchSession {
     if (!isEditableMap(current) || current !== source || this.comparison().selected !== 'current')
       return { ok: false, error: 'The displayed map changed. Select the object again.' };
     const result = applyEditorCommand(current, command);
+    if (result.ok && result.document !== current) this.accept(result.document, false);
+    return result;
+  }
+
+  async assignRoomPurpose(request: RoomPurposeRequest): Promise<EditResult> {
+    const { applyRoomPurpose } = await import('../engine/object-editor/room-purpose-command');
+    const current = this.currentMap();
+    if (
+      current.type !== 'dungeon' ||
+      current !== request.source ||
+      this.comparison().selected !== 'current'
+    )
+      return { ok: false, error: 'The displayed map changed. Select the room again.' };
+    const result = applyRoomPurpose(
+      current,
+      request.roomId,
+      request.purpose,
+      request.replaceCustomizations,
+    );
     if (result.ok && result.document !== current) this.accept(result.document, false);
     return result;
   }

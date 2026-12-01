@@ -1,6 +1,6 @@
 import { contains } from '../model';
-import type { Dungeon } from '../model';
-import { areaAround } from '../feature-reservation';
+import type { Dungeon, Room } from '../model';
+import { areaAround, areasOverlap } from '../feature-reservation';
 import type { ReservedArea } from '../feature-reservation';
 import { propBounds } from '../prop-footprint';
 import { ritualCenter } from '../dungeon-ritual';
@@ -67,4 +67,14 @@ export function dungeonGroups(base: Dungeon): readonly DungeonGroup[] {
       });
   }
   return groups;
+}
+
+/** Shared base-room policy for editing and save validation, independent of UI state. */
+export function fixedRoomRole(
+  base: Dungeon,
+  room: Room,
+): 'Entrance' | 'Objective' | DungeonGroup | undefined {
+  if (contains(room, base.layout.entrance)) return 'Entrance';
+  if (contains(room, base.layout.objective)) return 'Objective';
+  return dungeonGroups(base).find((group) => areasOverlap(room, group.area));
 }

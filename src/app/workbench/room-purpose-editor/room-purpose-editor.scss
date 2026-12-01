@@ -1,0 +1,75 @@
+:host {
+  display: block;
+  background: #1b3131;
+  border-bottom: 1px solid #40554d;
+  color: #d6dfd1;
+  padding: 12px 16px;
+}
+.room-controls {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.room-controls label {
+  display: grid;
+  gap: 6px;
+  flex: 1 1 180px;
+  font-size: 12px;
+}
+select,
+button {
+  min-height: 44px;
+  border: 1px solid #718d7e;
+  border-radius: 5px;
+  background: #263e39;
+  color: #e1e7d7;
+  font: inherit;
+  padding: 8px 12px;
+}
+select {
+  width: 100%;
+  min-width: 0;
+}
+button {
+  cursor: pointer;
+}
+select:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid #e7d694;
+  outline-offset: 3px;
+}
+:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.room-hint,
+.room-problem {
+  margin: 8px 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.room-problem {
+  color: #f1c5a5;
+}
+.replace-confirmation {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 13px;
+}
+.replace-confirmation input {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+@media (max-width: 480px) {
+  .room-controls {
+    display: grid;
+  }
+  .room-controls button {
+    width: 100%;
+  }
+}

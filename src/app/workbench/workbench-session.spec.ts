@@ -655,3 +655,37 @@ test('room-use drafts apply in place, survive shuffle/undo and restore on map sw
   expect(session.generate().ok).toBe(true);
   expect(session.map()).toEqual(initial);
 });
+
+test('individual room assignment is one undoable action, preserves drafts and rejects stale or pinned requests', async () => {
+  const session = new WorkbenchSession(),
+    source = session.currentMap();
+  if (source.type !== 'dungeon') throw Error('Missing Dungeon');
+  const room = source.layout.rooms.find(
+    (room) =>
+      room.id !== source.layout.entrance.roomId && room.id !== source.layout.objective.roomId,
+  );
+  if (!room) throw Error('Missing ordinary room');
+  session.updateDraft({ type: 'dungeon', changes: { seed: 'pending-room-seed' } });
+  const draft = session.draft(),
+    request = {
+      source,
+      roomId: room.id,
+      purpose: 'Barracks' as const,
+      replaceCustomizations: false,
+    };
+  expect((await session.assignRoomPurpose(request)).ok).toBe(true);
+  const changed = session.currentMap();
+  expect(changed).not.toBe(source);
+  expect(session.draft()).toBe(draft);
+  expect((await session.assignRoomPurpose(request)).ok).toBe(false);
+  session.undoShuffle();
+  expect(session.currentMap()).toBe(source);
+  session.redoShuffle();
+  expect(session.currentMap()).toBe(changed);
+  session.pinCurrent();
+  session.selectCandidate('pinned');
+  expect((await session.assignRoomPurpose({ ...request, source: changed })).ok).toBe(false);
+  session.selectCandidate('current');
+  session.openSaved(changed);
+  expect(session.currentMap()).toBe(changed);
+});

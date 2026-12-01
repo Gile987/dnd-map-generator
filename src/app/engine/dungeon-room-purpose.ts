@@ -42,17 +42,24 @@ function blockedCells(props: readonly Prop[]): Set<number> {
   );
 }
 
-/** Purpose is independent of character. Only suitable ordinary rooms are refurnished. */
+/** Purpose is independent of character. Only suitable ordinary rooms are refurnished.
+ * Selected-room mode retains protected wall attachments for authored editing.
+ */
 export function furnishRooms(
   layout: Layout,
   seed: string,
   base: Decoration,
   theme: DungeonRoomTheme,
+  selectedRoom?: number,
 ): Decoration {
   if (theme === 'General rooms') return base;
   let props = [...base.props];
   const purposes: RoomPurpose[] = [],
-    rooms = layout.rooms.filter((room) => eligibleRoom(layout, base.props, room));
+    rooms = layout.rooms.filter(
+      (room) =>
+        (selectedRoom === undefined || room.id === selectedRoom) &&
+        eligibleRoom(layout, base.props, room),
+    );
   const random = new Random(streamSeed(seed, 'room-purpose', theme, base.density, base.revision));
   shuffleInPlace(rooms, random);
   const reserved = reservedTiles(layout);
@@ -122,8 +129,7 @@ export function furnishRooms(
                   (p) =>
                     p.kind !== 'moss' &&
                     p.kind !== 'rug' &&
-                    p.kind !== 'sconce' &&
-                    p.kind !== 'vine',
+                    (selectedRoom !== undefined || (p.kind !== 'sconce' && p.kind !== 'vine')),
                 )
                 .flatMap(propCells)
                 .map((p) => indexOf(p.x, p.y)),
@@ -157,6 +163,7 @@ export function furnishRooms(
           // Furniture replaces a wall accent at its occupied tile, rather than creating an overlap.
           props = proposed.filter(
             (other) =>
+              selectedRoom !== undefined ||
               !['sconce', 'vine'].includes(other.kind) ||
               !cells.some((cell) => cell.x === other.x && cell.y === other.y),
           );
