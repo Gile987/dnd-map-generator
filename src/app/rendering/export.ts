@@ -1,6 +1,7 @@
 import { renderMap } from './render-map';
 import { PIXELS_PER_TILE } from './resolution';
 import { exportBounds } from './export-bounds';
+import { assertNever } from '../engine/model';
 import type { MapDocument } from '../engine/model';
 import { EXPORT_PRESETS, exportDimensions } from './export-presets';
 import type { ExportPreset } from './export-presets';
@@ -44,8 +45,11 @@ export function exportFilename(map: MapDocument, showSecrets = false, towerFloor
     const scene = map.decoration.scene === 'Forgotten study' ? '-forgotten-study' : '';
     return `encounter-${seed}-${preset}${map.decoration.roomTheme ? '-' + map.decoration.roomTheme.toLowerCase().replaceAll(' ', '-') : ''}${map.decoration.ritual ? '-ritual-site' : ''}${map.decoration.furniture === 'dining-table' ? '-dining-table' : ''}${map.decoration.landmark && map.decoration.landmark !== 'None' ? '-' + map.decoration.landmark : ''}${scene}${map.objectEdits ? '-customized' : ''}-${map.decoration.density.toLowerCase()}-r${map.decoration.revision}-v${map.version}.png`;
   }
-  const scene = map.decoration.scene === 'Abandoned camp' ? '-abandoned-camp' : '';
-  return `encounter-${seed}-forest-${map.decoration.character.toLowerCase()}${map.decoration.landmark && map.decoration.landmark !== 'None' ? '-' + map.decoration.landmark : ''}${scene}${map.decoration.fallenTree ? '-fallen-ancient-tree' : ''}${map.objectEdits ? '-customized' : ''}-${map.decoration.density.toLowerCase()}-r${map.decoration.revision}-v${map.version}.png`;
+  if (type === 'forest') {
+    const scene = map.decoration.scene === 'Abandoned camp' ? '-abandoned-camp' : '';
+    return `encounter-${seed}-forest-${map.decoration.character.toLowerCase()}${map.decoration.landmark && map.decoration.landmark !== 'None' ? '-' + map.decoration.landmark : ''}${scene}${map.decoration.fallenTree ? '-fallen-ancient-tree' : ''}${map.objectEdits ? '-customized' : ''}-${map.decoration.density.toLowerCase()}-r${map.decoration.revision}-v${map.version}.png`;
+  }
+  return assertNever(map);
 }
 
 export function configuredExportFilename(

@@ -1,6 +1,7 @@
 import { towerStairStyle, TOWER_STAIR_LABELS } from '../engine/tower';
 import { LANDMARK_CATALOG } from '../engine/landmark-catalog';
 import type { MapDocument } from '../engine/model';
+import { assertNever } from '../engine/model';
 import { parseSavedMapBody } from './map-schema';
 import type { SaveVocabulary } from './map-schema';
 
@@ -224,14 +225,20 @@ export function duplicateName(name: string): string {
 }
 
 export function defaultMapName(map: MapDocument): string {
-  const suffix =
-    map.type === 'tower'
-      ? ' tower'
-      : map.type === 'courtyard'
-        ? ' courtyard'
-        : map.type === 'dungeon'
-          ? ' dungeon'
-          : ' clearing';
+  const suffix = (() => {
+    switch (map.type) {
+      case 'tower':
+        return ' tower';
+      case 'courtyard':
+        return ' courtyard';
+      case 'dungeon':
+        return ' dungeon';
+      case 'forest':
+        return ' clearing';
+      default:
+        return assertNever(map);
+    }
+  })();
   return `${map.seed.slice(0, NAME_MAX - suffix.length)}${suffix}`;
 }
 
@@ -263,6 +270,7 @@ export function mapSummary(map: MapDocument): string {
     const scene = map.decoration.scene === 'Forgotten study' ? ' · Forgotten study' : '';
     return `${map.objectEdits ? 'Customized · ' : ''}${map.layout.rooms.length} rooms · ${map.decoration.preset}${map.decoration.roomTheme ? ' · ' + map.decoration.roomTheme : ''}${map.decoration.ritual ? ' · Ritual site' : ''}${map.decoration.furniture === 'dining-table' ? ' · Dining table' : ''}${map.decoration.landmark && map.decoration.landmark !== 'None' ? ' · ' + LANDMARK_CATALOG[map.decoration.landmark].label : ''}${scene} · ${map.decoration.density} r${map.decoration.revision}`;
   }
+  if (map.type !== 'forest') return assertNever(map);
   const scene = map.decoration.scene === 'Abandoned camp' ? ' · Abandoned camp' : '';
   return `${map.objectEdits ? 'Customized · ' : ''}${map.decoration.character}${map.decoration.landmark && map.decoration.landmark !== 'None' ? ' · ' + LANDMARK_CATALOG[map.decoration.landmark].label : ''}${scene}${map.decoration.fallenTree ? ' · Fallen ancient tree' : ''} · ${map.decoration.density} r${map.decoration.revision}`;
 }

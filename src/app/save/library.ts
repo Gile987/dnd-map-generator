@@ -11,6 +11,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { ALL_MAP_TYPES } from '../engine/model';
 import type { MapDocument, MapType } from '../engine/model';
 import { downloadBlob } from '../browser/download';
 import { Icon } from '../icon';
@@ -59,7 +60,7 @@ export class Library {
   });
   protected readonly view = signal<LibraryView>(DEFAULT_LIBRARY_VIEW);
   protected readonly visibleMaps = computed(() => viewSavedMaps(this.saved(), this.view()));
-  protected readonly mapTypes: readonly MapType[] = ['dungeon', 'forest', 'courtyard', 'tower'];
+  protected readonly mapTypes: readonly MapType[] = ALL_MAP_TYPES;
   protected readonly sortOptions = LIBRARY_SORT_OPTIONS;
   protected readonly hasFilters = computed(() => {
     const view = this.view();

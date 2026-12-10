@@ -16,6 +16,7 @@ import { courtyardSelections } from './courtyard-rules';
 import { dungeonCapability, DUNGEON_PALETTE } from './catalog';
 import { dungeonInstances, resolveDungeon } from './document';
 import type { EditableMapDocument } from './document';
+import { assertNever } from '../model';
 import type { MapDocument, PropKind } from '../model';
 import { dungeonSelections } from './dungeon-selection';
 import type { ObjectSelection } from './object-selection';
@@ -35,23 +36,34 @@ export function isEditableMap(map: MapDocument): map is EditableMapDocument {
   );
 }
 export function editorInstances(map: EditableMapDocument) {
-  return map.type === 'dungeon'
-    ? dungeonInstances(map)
-    : map.type === 'forest'
-      ? forestInstances(map)
-      : map.type === 'tower'
-        ? towerInstances(map)
-        : courtyardInstances(map);
+  switch (map.type) {
+    case 'dungeon':
+      return dungeonInstances(map);
+    case 'forest':
+      return forestInstances(map);
+    case 'tower':
+      return towerInstances(map);
+    case 'courtyard':
+      return courtyardInstances(map);
+    default:
+      return assertNever(map);
+  }
 }
 export function editorSelections(map: EditableMapDocument): readonly EditorSelection[] {
-  const selections =
-    map.type === 'dungeon'
-      ? dungeonSelections(map)
-      : map.type === 'forest'
-        ? forestSelections(map)
-        : map.type === 'tower'
-          ? towerSelections(map)
-          : courtyardSelections(map);
+  const selections = (() => {
+    switch (map.type) {
+      case 'dungeon':
+        return dungeonSelections(map);
+      case 'forest':
+        return forestSelections(map);
+      case 'tower':
+        return towerSelections(map);
+      case 'courtyard':
+        return courtyardSelections(map);
+      default:
+        return assertNever(map);
+    }
+  })();
   return selections.map((item) => ({
     ...item,
     rotatable:
@@ -62,37 +74,49 @@ export function editorSelections(map: EditableMapDocument): readonly EditorSelec
   }));
 }
 export function editorPalette(map: EditableMapDocument) {
-  return map.type === 'dungeon'
-    ? DUNGEON_PALETTE
-    : map.type === 'forest'
-      ? FOREST_PALETTE
-      : map.type === 'tower'
-        ? TOWER_PALETTE
-        : COURTYARD_PALETTE;
+  switch (map.type) {
+    case 'dungeon':
+      return DUNGEON_PALETTE;
+    case 'forest':
+      return FOREST_PALETTE;
+    case 'tower':
+      return TOWER_PALETTE;
+    case 'courtyard':
+      return COURTYARD_PALETTE;
+    default:
+      return assertNever(map);
+  }
 }
 export function editorObjectLabel(map: EditableMapDocument, kind: PropKind): string {
-  return (
-    (map.type === 'dungeon'
-      ? dungeonCapability(kind)
-      : map.type === 'forest'
-        ? forestCapability(kind)
-        : map.type === 'tower'
-          ? towerCapability(kind)
-          : courtyardCapability(kind)
-    )?.label ?? kind
-  );
+  switch (map.type) {
+    case 'dungeon':
+      return dungeonCapability(kind)?.label ?? kind;
+    case 'forest':
+      return forestCapability(kind)?.label ?? kind;
+    case 'tower':
+      return towerCapability(kind)?.label ?? kind;
+    case 'courtyard':
+      return courtyardCapability(kind)?.label ?? kind;
+    default:
+      return assertNever(map);
+  }
 }
 export function editorOrderedObjects(map: EditableMapDocument) {
-  return map.type === 'dungeon'
-    ? orderedDungeonObjects(
+  switch (map.type) {
+    case 'dungeon':
+      return orderedDungeonObjects(
         dungeonInstances(map),
         map.objectEdits?.version === 5 ? map.objectEdits.order : [],
-      )
-    : map.type === 'forest'
-      ? orderedForestObjects(map)
-      : map.type === 'tower'
-        ? orderedTowerObjects(map)
-        : orderedCourtyardObjects(map);
+      );
+    case 'forest':
+      return orderedForestObjects(map);
+    case 'tower':
+      return orderedTowerObjects(map);
+    case 'courtyard':
+      return orderedCourtyardObjects(map);
+    default:
+      return assertNever(map);
+  }
 }
 export function editorOverlaps(map: EditableMapDocument, showSecrets = false) {
   return objectOverlaps(
@@ -108,13 +132,18 @@ export function editorOrderStep(
   return stepObjectOrder(editorOrderedObjects(map), editorSelections(map), id, direction);
 }
 export function resolveEditorMap(map: EditableMapDocument) {
-  return map.type === 'dungeon'
-    ? resolveDungeon(map)
-    : map.type === 'forest'
-      ? resolveForest(map)
-      : map.type === 'tower'
-        ? resolveTower(map)
-        : resolveCourtyard(map);
+  switch (map.type) {
+    case 'dungeon':
+      return resolveDungeon(map);
+    case 'forest':
+      return resolveForest(map);
+    case 'tower':
+      return resolveTower(map);
+    case 'courtyard':
+      return resolveCourtyard(map);
+    default:
+      return assertNever(map);
+  }
 }
 
 /** Visibility is applied to both artwork and every discovery path, including layers. */
