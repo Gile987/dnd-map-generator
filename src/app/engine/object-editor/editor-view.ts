@@ -1,26 +1,10 @@
 import { objectRotation } from './object-rotation';
 import { towerFloorAt } from '../tower';
-import { towerCapability, TOWER_PALETTE } from './tower-catalog';
-import { towerInstances, resolveTower, orderedTowerObjects } from './tower-document';
-import { towerSelections } from './tower-rules';
-import { forestCapability, FOREST_PALETTE } from './forest-catalog';
-import { forestInstances, resolveForest, orderedForestObjects } from './forest-document';
-import { forestSelections } from './forest-rules';
-import { courtyardCapability, COURTYARD_PALETTE } from './courtyard-catalog';
-import {
-  courtyardInstances,
-  resolveCourtyard,
-  orderedCourtyardObjects,
-} from './courtyard-document';
-import { courtyardSelections } from './courtyard-rules';
-import { dungeonCapability, DUNGEON_PALETTE } from './catalog';
-import { dungeonInstances, resolveDungeon } from './document';
+import { MAP_EDITORS } from './map-editors';
 import type { EditableMapDocument } from './document';
 import { assertNever } from '../model';
 import type { MapDocument, PropKind } from '../model';
-import { dungeonSelections } from './dungeon-selection';
 import type { ObjectSelection } from './object-selection';
-import { orderedDungeonObjects } from './dungeon-drawing-order';
 import { objectOverlaps, stepObjectOrder } from './drawing-order';
 
 export interface EditorSelection extends ObjectSelection {
@@ -38,13 +22,13 @@ export function isEditableMap(map: MapDocument): map is EditableMapDocument {
 export function editorInstances(map: EditableMapDocument) {
   switch (map.type) {
     case 'dungeon':
-      return dungeonInstances(map);
+      return MAP_EDITORS.dungeon.instances(map);
     case 'forest':
-      return forestInstances(map);
+      return MAP_EDITORS.forest.instances(map);
     case 'tower':
-      return towerInstances(map);
+      return MAP_EDITORS.tower.instances(map);
     case 'courtyard':
-      return courtyardInstances(map);
+      return MAP_EDITORS.courtyard.instances(map);
     default:
       return assertNever(map);
   }
@@ -53,13 +37,13 @@ export function editorSelections(map: EditableMapDocument): readonly EditorSelec
   const selections = (() => {
     switch (map.type) {
       case 'dungeon':
-        return dungeonSelections(map);
+        return MAP_EDITORS.dungeon.selections(map);
       case 'forest':
-        return forestSelections(map);
+        return MAP_EDITORS.forest.selections(map);
       case 'tower':
-        return towerSelections(map);
+        return MAP_EDITORS.tower.selections(map);
       case 'courtyard':
-        return courtyardSelections(map);
+        return MAP_EDITORS.courtyard.selections(map);
       default:
         return assertNever(map);
     }
@@ -76,13 +60,13 @@ export function editorSelections(map: EditableMapDocument): readonly EditorSelec
 export function editorPalette(map: EditableMapDocument) {
   switch (map.type) {
     case 'dungeon':
-      return DUNGEON_PALETTE;
+      return MAP_EDITORS.dungeon.palette;
     case 'forest':
-      return FOREST_PALETTE;
+      return MAP_EDITORS.forest.palette;
     case 'tower':
-      return TOWER_PALETTE;
+      return MAP_EDITORS.tower.palette;
     case 'courtyard':
-      return COURTYARD_PALETTE;
+      return MAP_EDITORS.courtyard.palette;
     default:
       return assertNever(map);
   }
@@ -90,13 +74,13 @@ export function editorPalette(map: EditableMapDocument) {
 export function editorObjectLabel(map: EditableMapDocument, kind: PropKind): string {
   switch (map.type) {
     case 'dungeon':
-      return dungeonCapability(kind)?.label ?? kind;
+      return MAP_EDITORS.dungeon.capability(kind)?.label ?? kind;
     case 'forest':
-      return forestCapability(kind)?.label ?? kind;
+      return MAP_EDITORS.forest.capability(kind)?.label ?? kind;
     case 'tower':
-      return towerCapability(kind)?.label ?? kind;
+      return MAP_EDITORS.tower.capability(kind)?.label ?? kind;
     case 'courtyard':
-      return courtyardCapability(kind)?.label ?? kind;
+      return MAP_EDITORS.courtyard.capability(kind)?.label ?? kind;
     default:
       return assertNever(map);
   }
@@ -104,16 +88,13 @@ export function editorObjectLabel(map: EditableMapDocument, kind: PropKind): str
 export function editorOrderedObjects(map: EditableMapDocument) {
   switch (map.type) {
     case 'dungeon':
-      return orderedDungeonObjects(
-        dungeonInstances(map),
-        map.objectEdits?.version === 5 ? map.objectEdits.order : [],
-      );
+      return MAP_EDITORS.dungeon.ordered(map);
     case 'forest':
-      return orderedForestObjects(map);
+      return MAP_EDITORS.forest.ordered(map);
     case 'tower':
-      return orderedTowerObjects(map);
+      return MAP_EDITORS.tower.ordered(map);
     case 'courtyard':
-      return orderedCourtyardObjects(map);
+      return MAP_EDITORS.courtyard.ordered(map);
     default:
       return assertNever(map);
   }
@@ -134,13 +115,13 @@ export function editorOrderStep(
 export function resolveEditorMap(map: EditableMapDocument) {
   switch (map.type) {
     case 'dungeon':
-      return resolveDungeon(map);
+      return MAP_EDITORS.dungeon.resolve(map);
     case 'forest':
-      return resolveForest(map);
+      return MAP_EDITORS.forest.resolve(map);
     case 'tower':
-      return resolveTower(map);
+      return MAP_EDITORS.tower.resolve(map);
     case 'courtyard':
-      return resolveCourtyard(map);
+      return MAP_EDITORS.courtyard.resolve(map);
     default:
       return assertNever(map);
   }
