@@ -405,6 +405,7 @@ export class WorkbenchSession {
       request.roomId,
       request.purpose,
       request.replaceCustomizations,
+      request.reroll,
     );
     if (result.ok && result.document !== current) this.accept(result.document, false);
     return result;
