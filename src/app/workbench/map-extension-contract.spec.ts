@@ -1,6 +1,6 @@
 import { createCanvas } from '@napi-rs/canvas';
 import { expect, test } from 'vitest';
-import { ALL_MAP_TYPES, mapDimensions } from '../engine/model';
+import { ALL_MAP_TYPES, assertNever, mapDimensions } from '../engine/model';
 import { editorPalette, isEditableMap } from '../engine/object-editor/editor-view';
 import { renderMap } from '../rendering/render-map';
 import { exportFilename } from '../rendering/export';
@@ -37,4 +37,26 @@ test.each(ALL_MAP_TYPES)('%s participates in the shared map lifecycle', (type) =
   session.openSaved(saved.map);
   expect(session.currentMap()).toEqual(original);
   expect(session.draft().type).toBe(type);
+  const seed = `contract-${type}-next`;
+  switch (type) {
+    case 'dungeon':
+      session.updateDraft({ type, changes: { seed } });
+      break;
+    case 'forest':
+      session.updateDraft({ type, changes: { seed } });
+      break;
+    case 'courtyard':
+      session.updateDraft({ type, changes: { seed } });
+      break;
+    case 'tower':
+      session.updateDraft({ type, changes: { seed } });
+      break;
+    default:
+      assertNever(type);
+  }
+  expect(session.pending()).toBe(true);
+  expect(session.generationEffect()).toBe('layout');
+  expect(session.generate()).toEqual({ ok: true, layoutChanged: true });
+  expect(session.currentMap().seed).toBe(seed);
+  expect(session.currentMap().type).toBe(type);
 });

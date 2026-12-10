@@ -16,7 +16,9 @@ conditional; use an exhaustive switch and `assertNever` from `engine/model.ts`.
    settings validation, map validation, and dimensions. Use separate seeded
    streams for independent choices; check access, protected areas, and blocking
    budgets. A generated map should reproduce from its seed, accepted settings,
-   revision, and generator version.
+   revision, and generator version. Add its typed generation and fit-check
+   definition to `workbench/map-generation.ts`; the session commits only a
+   successful result.
 3. Add a renderer and an explicit branch in `rendering/render-map.ts`. Preview,
    thumbnails, and PNGs use this entry point. Check export bounds and filenames.
 
@@ -29,8 +31,9 @@ conditional; use an exhaustive switch and `assertNever` from `engine/model.ts`.
    `pending-changes.ts`. Add settings controls in `settings-panel/`, and the
    labels, icon, and heading in `workbench/presentation.ts`.
 5. Extend `WorkbenchSession` for initial generation, map storage, drafts,
-   generation, shuffle, Undo/Redo, pins, and opening a save. The shared session
-   owns history and candidate selection; new map rules stay in the engine.
+   shuffle, Undo/Redo, pins, and opening a save. The shared session owns
+   history and candidate selection; generation choices and fit messages live
+   in `map-generation.ts`, while map rules stay in the engine.
 6. If object editing is supported, add a map-specific catalog, validation rules,
    command adapter, and document resolver under `engine/object-editor/`. Connect
    them in `editor-commands.ts` and `editor-view.ts`. Reuse shared object metadata
@@ -59,8 +62,8 @@ conditional; use an exhaustive switch and `assertNever` from `engine/model.ts`.
 ## Extension target
 
 Adding a fifth type currently requires edits in several explicit dispatches.
-`map-settings.ts` is the first typed map-definition seam. The remaining target
-is typed definitions for generation, rendering, and editing, with map-specific
+`map-settings.ts` and `map-generation.ts` are typed map-definition seams. The
+remaining target is typed definitions for rendering and editing, with map-specific
 generators, renderers, validation, and editor rules behind them. Continue
 incrementally and use a fifth-type implementation to measure which integrations
 remain; do not claim automatic feature inheritance until that exercise and its
