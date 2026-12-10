@@ -10,7 +10,13 @@ import {
   output,
   viewChild,
 } from '@angular/core';
-import { ALL_DENSITIES, ALL_ROOM_THEMES, ROOM_MAX, ROOM_MIN } from '../../engine/model';
+import {
+  ALL_DENSITIES,
+  ALL_MAP_TYPES,
+  ALL_ROOM_THEMES,
+  ROOM_MAX,
+  ROOM_MIN,
+} from '../../engine/model';
 import type { MapDocument, MapType } from '../../engine/model';
 import { Icon } from '../../icon';
 import {
@@ -228,7 +234,7 @@ export class SettingsPanel {
     this.additions().filter((item) => item.checked),
   );
   protected readonly densities = ALL_DENSITIES;
-  protected readonly mapTypes: readonly MapType[] = ['dungeon', 'forest', 'courtyard', 'tower'];
+  protected readonly mapTypes: readonly MapType[] = ALL_MAP_TYPES;
   protected readonly mapTypeLabels = MAP_TYPE_LABELS;
   protected readonly mapTypeIcons = MAP_TYPE_ICONS;
   protected readonly mapHeadings = MAP_HEADINGS;

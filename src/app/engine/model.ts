@@ -19,7 +19,12 @@ export const DUNGEON_GENERATOR_VERSION = '5.0.0';
  */
 export const COURTYARD_GENERATOR_VERSION = '5.0.0';
 
-export type MapType = 'dungeon' | 'forest' | 'courtyard' | 'tower';
+export const ALL_MAP_TYPES = ['dungeon', 'forest', 'courtyard', 'tower'] as const;
+export type MapType = (typeof ALL_MAP_TYPES)[number];
+
+export function assertNever(value: never): never {
+  throw new Error(`Unsupported map type: ${String(value)}`);
+}
 
 export interface Point {
   readonly x: number;
@@ -434,7 +439,14 @@ export function center(room: Room): Point {
 }
 
 export function mapDimensions(map: MapDocument): { width: number; height: number } {
-  return map.type === 'tower'
-    ? { width: map.layout.width, height: map.layout.height }
-    : { width: WIDTH, height: HEIGHT };
+  switch (map.type) {
+    case 'tower':
+      return { width: map.layout.width, height: map.layout.height };
+    case 'dungeon':
+    case 'forest':
+    case 'courtyard':
+      return { width: WIDTH, height: HEIGHT };
+    default:
+      return assertNever(map);
+  }
 }

@@ -1,4 +1,5 @@
 import type { MapDocument } from '../engine/model';
+import { assertNever } from '../engine/model';
 import { LANDMARK_CATALOG } from '../engine/landmark-catalog';
 import {
   CHARACTER_LABELS,
@@ -54,14 +55,20 @@ export function pendingSettingChanges(
   map: MapDocument,
   draft: SettingsDraft,
 ): readonly PendingChange[] {
-  const accepted =
-    map.type === 'tower'
-      ? towerDraftForMap(map)
-      : map.type === 'dungeon'
-        ? dungeonDraftForMap(map)
-        : map.type === 'forest'
-          ? forestDraftForMap(map)
-          : courtyardDraftForMap(map);
+  const accepted = (() => {
+    switch (map.type) {
+      case 'tower':
+        return towerDraftForMap(map);
+      case 'dungeon':
+        return dungeonDraftForMap(map);
+      case 'forest':
+        return forestDraftForMap(map);
+      case 'courtyard':
+        return courtyardDraftForMap(map);
+      default:
+        return assertNever(map);
+    }
+  })();
   if (accepted.type !== draft.type) return [];
   const changes: PendingChange[] = [];
   const add = (label: string, before: string, after: string) => {

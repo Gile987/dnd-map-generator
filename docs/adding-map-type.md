@@ -1,0 +1,64 @@
+# Adding a map type
+
+The four current map types share a workbench, object editor, save library, preview,
+and export path. They do not use a plug-in system: a new type needs a domain model
+and explicit integration. This guide names the integration points so the work is
+discoverable and reviewable. Do not make a new type the default branch of a
+conditional; use an exhaustive switch and `assertNever` from `engine/model.ts`.
+
+## Define the map
+
+1. Add the map type to `ALL_MAP_TYPES` in `engine/model.ts`. Define its settings,
+   generated model, generator version, and document type. Add it to `GeneratedMap`
+   and `MapDocument`. Keep the map's unique layout and decoration rules in its
+   engine module.
+2. Implement deterministic generation, appearance changes, detail shuffle,
+   settings validation, map validation, and dimensions. Use separate seeded
+   streams for independent choices; check access, protected areas, and blocking
+   budgets. A generated map should reproduce from its seed, accepted settings,
+   revision, and generator version.
+3. Add a renderer and an explicit branch in `rendering/render-map.ts`. Preview,
+   thumbnails, and PNGs use this entry point. Check export bounds and filenames.
+
+## Connect the workbench
+
+4. Add a typed draft and conversion in `workbench/settings-draft.ts`; handle
+   accepted-versus-pending changes in `pending-changes.ts` and
+   `workbench-session.ts`. Add settings controls in `settings-panel/`, and the
+   labels, icon, and heading in `workbench/presentation.ts`.
+5. Extend `WorkbenchSession` for initial generation, map storage, drafts,
+   generation, shuffle, Undo/Redo, pins, and opening a save. The shared session
+   owns history and candidate selection; new map rules stay in the engine.
+6. If object editing is supported, add a map-specific catalog, validation rules,
+   command adapter, and document resolver under `engine/object-editor/`. Connect
+   them in `editor-commands.ts` and `editor-view.ts`. Reuse shared object metadata
+   and arrangement helpers where their collision and layering semantics match.
+   If editing is unavailable, make that capability explicit in the UI.
+
+## Save and verify
+
+7. Decide the save-format policy before adding stored fields. This private build
+   currently accepts only format 41.0.0; it has no historical migrations.
+   Update the explicit vocabulary in `save/save-format.ts`, shape and semantic
+   parsing in `save/map-schema.ts`, and current-format fixtures when changing
+   the stored contract. Never infer supported saved kinds from the live engine
+   catalog alone.
+8. Add focused tests for deterministic generation, validation failures,
+   edit/Undo behavior if supported, save and backup round trips, and rendering.
+   Exercise preview and PNG export in a browser. Verify the new map can be
+   selected, generated, saved, reopened, and exported without changing the
+   other four maps. `workbench/map-extension-contract.spec.ts` runs a shared
+   lifecycle check for every entry in `ALL_MAP_TYPES`; it must include the new
+   type. Review generated artwork visually.
+9. Run `npm run typecheck:tests`, focused `npm test` files, `npm run build`, and
+   the relevant Playwright tests. Use a Node version accepted by `package.json`.
+   Update the README and this guide when integration points change.
+
+## Extension target
+
+Adding a fifth type currently requires edits in several explicit dispatches.
+The desired direction is one typed map definition for shared lifecycle
+operations, with map-specific generators, renderers, validation, and editor
+rules behind it. Do this incrementally and use a fifth-type implementation to
+measure which integrations remain; do not claim automatic feature inheritance
+until that exercise and its contract tests pass.
