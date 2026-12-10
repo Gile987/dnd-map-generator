@@ -11,13 +11,7 @@ import type { MapEditResult } from '../engine/object-editor/editor-commands';
 import { toggleDungeonDoor, withDoorStates } from '../engine/dungeon-doors';
 import type { ObjectCommand, EditResult } from '../engine/object-editor/commands';
 import { dungeonBase } from '../engine/object-editor/document';
-import {
-  generateTower,
-  changeTowerAppearance,
-  shuffleTowerDetails,
-  towerStairStyle,
-  DEFAULT_TOWER_STAIR_STYLE,
-} from '../engine/tower';
+import { generateTower, changeTowerAppearance, shuffleTowerDetails } from '../engine/tower';
 import { Injectable, computed, signal } from '@angular/core';
 import {
   changeDensity,
@@ -53,6 +47,8 @@ import {
   parseDraft,
 } from './settings-draft';
 import type { DraftChange, SettingsDrafts } from './settings-draft';
+import { mapSettingsState } from './map-settings';
+import type { MapCollection } from './map-settings';
 
 const SHUFFLE_HISTORY_LIMIT = 20;
 
@@ -84,12 +80,7 @@ function showCurrent(comparisons: Comparisons, type: MapType): Comparisons {
 interface SessionState {
   readonly comparisons: Comparisons;
   readonly type: MapType;
-  readonly maps: {
-    readonly dungeon: DungeonDocument;
-    readonly forest: ForestDocument;
-    readonly courtyard: CourtyardDocument;
-    readonly tower: TowerDocument;
-  };
+  readonly maps: MapCollection;
   readonly drafts: SettingsDrafts;
   readonly histories: {
     readonly dungeon: ShuffleHistory<DungeonDocument>;
@@ -276,87 +267,12 @@ export class WorkbenchSession {
     const history = state.histories[state.type];
     return { undo: history.past.length, redo: history.future.length, limit: SHUFFLE_HISTORY_LIMIT };
   });
-  private readonly layoutPending = computed(() => {
+  private readonly settingsState = computed(() => {
     const state = this.state();
-    if (state.type === 'tower') {
-      const draft = state.drafts.tower,
-        map = state.maps.tower;
-      return (
-        (draft.stairStyle ?? DEFAULT_TOWER_STAIR_STYLE) !== towerStairStyle(map) ||
-        draft.seed.trim() !== map.seed ||
-        !/^\d+$/.test(draft.floors) ||
-        Number(draft.floors) !== map.layout.floors.length ||
-        (draft.portalFloor === 'none' ? null : Number(draft.portalFloor)) !== map.layout.portalFloor
-      );
-    }
-    if (state.type === 'courtyard')
-      return state.drafts.courtyard.seed.trim() !== state.maps.courtyard.seed;
-    if (state.type === 'forest') return state.drafts.forest.seed.trim() !== state.maps.forest.seed;
-    const draft = state.drafts.dungeon;
-    const map = state.maps.dungeon;
-    return (
-      draft.seed.trim() !== map.seed ||
-      !/^\d+$/.test(draft.rooms) ||
-      Number(draft.rooms) !== map.layout.rooms.length
-    );
+    return mapSettingsState(state.type, state.drafts, state.maps);
   });
-  readonly pending = computed(() => {
-    const state = this.state();
-    if (state.type === 'tower') {
-      const draft = state.drafts.tower,
-        decoration = state.maps.tower.decoration;
-      return (
-        this.layoutPending() ||
-        draft.density !== decoration.density ||
-        (draft.laboratoryFloor === 'none'
-          ? null
-          : /^\d+$/.test(draft.laboratoryFloor)
-            ? Number(draft.laboratoryFloor)
-            : NaN) !== (decoration.laboratoryFloor ?? null) ||
-        (draft.observatoryFloor === 'none'
-          ? null
-          : /^\d+$/.test(draft.observatoryFloor)
-            ? Number(draft.observatoryFloor)
-            : NaN) !== (decoration.observatoryFloor ?? null)
-      );
-    }
-    if (state.type === 'courtyard') {
-      const draft = state.drafts.courtyard;
-      const decoration = state.maps.courtyard.decoration;
-      return (
-        this.layoutPending() ||
-        draft.density !== decoration.density ||
-        draft.character !== decoration.character ||
-        draft.fountain !== decoration.fountain ||
-        Boolean(draft.wagon) !== Boolean(decoration.wagon) ||
-        Boolean(draft.well) !== Boolean(decoration.well)
-      );
-    }
-    if (state.type === 'forest') {
-      const draft = state.drafts.forest;
-      const decoration = state.maps.forest.decoration;
-      return (
-        this.layoutPending() ||
-        draft.density !== decoration.density ||
-        draft.character !== decoration.character ||
-        (draft.landmark ?? 'None') !== (decoration.landmark ?? 'None') ||
-        (draft.scene ?? 'None') !== (decoration.scene ?? 'None') ||
-        Boolean(draft.fallenTree) !== Boolean(decoration.fallenTree)
-      );
-    }
-    const draft = state.drafts.dungeon;
-    const decoration = state.maps.dungeon.decoration;
-    return (
-      this.layoutPending() ||
-      draft.density !== decoration.density ||
-      draft.preset !== decoration.preset ||
-      (draft.roomTheme ?? 'General rooms') !== (decoration.roomTheme ?? 'General rooms') ||
-      Boolean(draft.ritual) !== Boolean(decoration.ritual) ||
-      (draft.furniture ?? 'None') !== (decoration.furniture ?? 'None') ||
-      (draft.landmark ?? 'None') !== (decoration.landmark ?? 'None') ||
-      (draft.scene ?? 'None') !== (decoration.scene ?? 'None')
-    );
-  });
+  private readonly layoutPending = computed(() => this.settingsState().layoutPending);
+  readonly pending = computed(() => this.settingsState().pending);
   private readonly parsedDraft = computed(() => parseDraft(this.draft()));
   readonly validationError = computed(() => {
     const result = this.parsedDraft();
