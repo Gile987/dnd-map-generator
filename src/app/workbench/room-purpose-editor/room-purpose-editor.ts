@@ -111,4 +111,15 @@ export class RoomPurposeEditor {
       return;
     this.requested.emit(this.draft());
   }
+  protected reroll(): void {
+    if (
+      this.disabled() ||
+      !this.selected() ||
+      this.protection() ||
+      this.changed() ||
+      (this.customized() && !this.draft().replaceCustomizations)
+    )
+      return;
+    this.requested.emit({ ...this.draft(), reroll: true });
+  }
 }

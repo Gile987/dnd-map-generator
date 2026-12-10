@@ -72,6 +72,34 @@ test('one-room purpose changes preserve the base, unrelated objects and exact sa
   expect(applyObjectCommand(map, { kind: 'reset' })).toEqual({ ok: true, document: base });
 });
 
+test('reroll changes only the selected room, can repeat, and survives saving', () => {
+  const base = fixture({ roomTheme: 'Barracks' });
+  const room = roomFor(base);
+  const purpose = currentRoomPurpose(base, room.id);
+  const outside = dungeonInstances(base).filter((item) => !contains(room, item.prop));
+  const first = applyRoomPurpose(base, room.id, purpose, false, true);
+  if (!first.ok) throw Error(first.error);
+  expect(first.document).not.toEqual(base);
+  expect(first.document.layout).toBe(base.layout);
+  expect(first.document.decoration).toBe(base.decoration);
+  expect(dungeonInstances(first.document).filter((item) => !contains(room, item.prop))).toEqual(
+    outside,
+  );
+  expect(parseSavedMap(saved(first.document))?.map).toEqual(first.document);
+  expect(applyRoomPurpose(base, room.id, purpose, false, true)).toEqual(first);
+  expect(applyRoomPurpose(first.document, room.id, purpose, false, true)).toMatchObject({
+    ok: false,
+    error: expect.stringContaining('Confirm Replace'),
+  });
+  const second = applyRoomPurpose(first.document, room.id, purpose, true, true);
+  if (!second.ok) throw Error(second.error);
+  expect(second.document).not.toEqual(first.document);
+  expect(dungeonInstances(second.document).filter((item) => !contains(room, item.prop))).toEqual(
+    outside,
+  );
+  expect(parseSavedMap(saved(second.document))?.map).toEqual(second.document);
+});
+
 test('room customizations require confirmation and outside edits remain untouched', () => {
   const base = fixture(),
     room = roomFor(base),

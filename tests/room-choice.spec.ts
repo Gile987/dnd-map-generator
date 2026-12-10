@@ -115,3 +115,41 @@ for (const width of [1440, 320])
       .locator('forge-room-purpose-editor')
       .screenshot({ path: `artifacts/room-choice/${width}-controls.png` });
   });
+
+test('reroll one room, confirm a second reroll, undo, and reopen the saved result', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await ready(page);
+  const base = await save(page, 'Before reroll');
+  const room = base.layout.rooms.find((item) => !roomProtection(base, item));
+  if (!room) throw Error('Missing ordinary room');
+  await page.getByRole('button', { name: 'Edit rooms', exact: true }).click();
+  await page
+    .getByRole('combobox', { name: 'Dungeon room', exact: true })
+    .selectOption(String(room.id));
+  const reroll = page.getByRole('button', { name: 'Reroll this room', exact: true });
+  await reroll.click();
+  await ready(page);
+  const first = await save(page, 'First reroll');
+  const expected = applyRoomPurpose(base, room.id, 'General', false, true);
+  if (!expected.ok) throw Error(expected.error);
+  expect(first).toEqual(expected.document);
+  await expect(reroll).toBeDisabled();
+  await page
+    .getByRole('checkbox', { name: 'Replace this room’s object customizations', exact: true })
+    .check();
+  await reroll.click();
+  await ready(page);
+  const second = await save(page, 'Second reroll');
+  expect(second).not.toEqual(first);
+  await page.getByRole('button', { name: 'Undo map change', exact: true }).click();
+  expect(await save(page, 'Undo second reroll')).toEqual(first);
+  await page.reload();
+  await page
+    .locator('.saved-item')
+    .filter({ has: page.getByText('Second reroll', { exact: true }) })
+    .getByRole('button', { name: 'Open', exact: true })
+    .click();
+  expect(await save(page, 'Reopened reroll')).toEqual(second);
+});

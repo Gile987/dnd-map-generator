@@ -23,6 +23,7 @@ export interface RoomPurposeRequest {
   readonly roomId: number;
   readonly purpose: RoomPurposeChoice;
   readonly replaceCustomizations: boolean;
+  readonly reroll?: boolean;
 }
 
 /** One atomic customization; base indices and unrelated edits retain their identities. */
@@ -31,13 +32,15 @@ export function applyRoomPurpose(
   roomId: number,
   purpose: RoomPurposeChoice,
   replaceCustomizations = false,
+  reroll = false,
+  attempt = 0,
 ): EditResult {
   const room = map.layout.rooms.find((room) => room.id === roomId);
   if (!room || !ROOM_PURPOSE_CHOICES.includes(purpose))
     return { ok: false, error: 'Choose a room and a supported purpose.' };
   const protection = roomProtection(map, room);
   if (protection) return { ok: false, error: protection };
-  if (currentRoomPurpose(map, roomId) === purpose) return { ok: true, document: map };
+  if (currentRoomPurpose(map, roomId) === purpose && !reroll) return { ok: true, document: map };
   if (roomHasCustomizations(map, room) && replaceCustomizations !== true)
     return {
       ok: false,
@@ -45,6 +48,9 @@ export function applyRoomPurpose(
     };
   const base = dungeonBase(map),
     items = dungeonInstances(map);
+  const rerollSeed = reroll
+    ? `${base.seed}:room-reroll:${roomId}:${map.objectEdits?.nextId ?? 1}:${attempt}`
+    : base.seed;
   const touching = items.filter((item) => areasOverlap(room, authoredObjectArea(item.prop)));
   if (touching.some((item) => !objectFitsRoom(room, item.prop)))
     return {
@@ -59,7 +65,7 @@ export function applyRoomPurpose(
   if (purpose === 'General') {
     const general = decorate(
       base.layout,
-      base.seed,
+      rerollSeed,
       base.decoration.density,
       base.decoration.preset,
       base.decoration.revision,
@@ -72,7 +78,7 @@ export function applyRoomPurpose(
       sourceSet = new Set(sourceProps);
     const furnished = furnishRooms(
       base.layout,
-      base.seed,
+      rerollSeed,
       { ...base.decoration, props: sourceProps },
       purpose === 'Barracks' ? 'Barracks' : 'Storerooms',
       roomId,
@@ -83,6 +89,16 @@ export function applyRoomPurpose(
   }
   if (props.some((prop) => !objectFitsRoom(room, prop)))
     return { ok: false, error: 'That arrangement cannot fit entirely inside this room.' };
+  if (reroll) {
+    const current = touching
+      .filter((item) => affected.has(item.id))
+      .map((item) => ({ ...item.prop, variation: 0.5 }));
+    const proposed = props.map((prop) => ({ ...prop, variation: 0.5 }));
+    if (JSON.stringify(current) === JSON.stringify(proposed))
+      return attempt < 7
+        ? applyRoomPurpose(map, roomId, purpose, replaceCustomizations, true, attempt + 1)
+        : { ok: false, error: 'No different arrangement fits this room. Your map is unchanged.' };
+  }
   const previous = map.objectEdits,
     nextId = previous?.nextId ?? 1;
   const added = [
@@ -92,7 +108,8 @@ export function applyRoomPurpose(
       prop: { ...prop, variation: 0.5 },
     })),
   ];
-  if (added.length > MAX_AUTHORED_OBJECTS || nextId + props.length >= Number.MAX_SAFE_INTEGER)
+  const nextSequence = nextId + (reroll ? Math.max(1, props.length) : props.length);
+  if (added.length > MAX_AUTHORED_OBJECTS || nextSequence >= Number.MAX_SAFE_INTEGER)
     return {
       ok: false,
       error: 'The custom object limit has been reached. Remove an object first.',
@@ -106,7 +123,7 @@ export function applyRoomPurpose(
   const inserted = added.filter((item) => !retained.some((other) => other.id === item.id));
   const edits: ObjectEditsV5 = {
     version: 5,
-    nextId: nextId + props.length,
+    nextId: nextSequence,
     moves: (previous?.moves ?? []).filter((move) => !affected.has(move.id)),
     removed: [
       ...new Set([

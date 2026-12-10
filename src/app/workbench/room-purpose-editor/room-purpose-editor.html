@@ -36,15 +36,22 @@
     >
       Apply room purpose
     </button>
+    <button
+      type="button"
+      (click)="reroll()"
+      [disabled]="disabled() || !selected() || !!protection() || changed() || (customized() && !draft().replaceCustomizations)"
+    >
+      Reroll this room
+    </button>
   </div>
   @if (protection(); as reason) {
   <p class="room-hint" role="status">{{ reason }}</p>
   } @else if (selected()) {
   <p class="room-hint">
-    Changes only the selected room. Other rooms and pending settings stay intact. Undo restores the
-    previous arrangement.
+    Change its purpose or reroll its furnishings. Other rooms and pending settings stay intact. Undo
+    restores the previous arrangement.
   </p>
-  @if (customized() && changed()) {
+  @if (customized()) {
   <label class="replace-confirmation"
     ><input
       type="checkbox"
