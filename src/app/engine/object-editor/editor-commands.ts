@@ -1,7 +1,4 @@
-import { applyTowerCommand, proposeTowerCommand } from './tower-commands';
-import { applyForestCommand, proposeForestCommand } from './forest-commands';
-import { applyObjectCommand, proposeObjectCommand } from './commands';
-import { applyCourtyardCommand, proposeCourtyardCommand } from './courtyard-commands';
+import { MAP_EDITORS } from './map-editors';
 import type { ObjectCommand, ObjectEditResult } from './object-command';
 import type { EditableMapDocument } from './document';
 import { assertNever } from '../model';
@@ -13,13 +10,13 @@ export function applyEditorCommand(
 ): MapEditResult {
   switch (map.type) {
     case 'dungeon':
-      return applyObjectCommand(map, command);
+      return MAP_EDITORS.dungeon.apply(map, command);
     case 'forest':
-      return applyForestCommand(map, command);
+      return MAP_EDITORS.forest.apply(map, command);
     case 'tower':
-      return applyTowerCommand(map, command);
+      return MAP_EDITORS.tower.apply(map, command);
     case 'courtyard':
-      return applyCourtyardCommand(map, command);
+      return MAP_EDITORS.courtyard.apply(map, command);
     default:
       return assertNever(map);
   }
@@ -30,13 +27,13 @@ export function proposeEditorCommand(
 ): MapEditResult {
   switch (map.type) {
     case 'dungeon':
-      return proposeObjectCommand(map, command);
+      return MAP_EDITORS.dungeon.propose(map, command);
     case 'forest':
-      return proposeForestCommand(map, command);
+      return MAP_EDITORS.forest.propose(map, command);
     case 'tower':
-      return proposeTowerCommand(map, command);
+      return MAP_EDITORS.tower.propose(map, command);
     case 'courtyard':
-      return proposeCourtyardCommand(map, command);
+      return MAP_EDITORS.courtyard.propose(map, command);
     default:
       return assertNever(map);
   }

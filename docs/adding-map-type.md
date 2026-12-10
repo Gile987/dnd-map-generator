@@ -19,8 +19,10 @@ conditional; use an exhaustive switch and `assertNever` from `engine/model.ts`.
    revision, and generator version. Add its typed generation and fit-check
    definition to `workbench/map-generation.ts`; the session commits only a
    successful result.
-3. Add a renderer and an explicit branch in `rendering/render-map.ts`. Preview,
-   thumbnails, and PNGs use this entry point. Check export bounds and filenames.
+3. Add a renderer and register its typed resolver/renderer pair in
+   `rendering/map-renderers.ts`; `render-map.ts` dispatches through that table.
+   Preview, thumbnails, and PNGs use this entry point. Check export bounds and
+   filenames.
 
 ## Connect the workbench
 
@@ -34,11 +36,12 @@ conditional; use an exhaustive switch and `assertNever` from `engine/model.ts`.
    shuffle, Undo/Redo, pins, and opening a save. The shared session owns
    history and candidate selection; generation choices and fit messages live
    in `map-generation.ts`, while map rules stay in the engine.
-6. If object editing is supported, add a map-specific catalog, validation rules,
-   command adapter, and document resolver under `engine/object-editor/`. Connect
-   them in `editor-commands.ts` and `editor-view.ts`. Reuse shared object metadata
-   and arrangement helpers where their collision and layering semantics match.
-   If editing is unavailable, make that capability explicit in the UI.
+6. Add a map-specific catalog, validation rules, command adapter, and document
+   resolver under `engine/object-editor/`. Register
+   its typed operations in `map-editors.ts`; shared command and view dispatchers
+   use that table. Reuse shared object metadata and arrangement helpers where
+   their collision and layering semantics match. All current map types support
+   editing; changing that contract needs an explicit capability design.
 
 ## Save and verify
 
@@ -62,9 +65,8 @@ conditional; use an exhaustive switch and `assertNever` from `engine/model.ts`.
 ## Extension target
 
 Adding a fifth type currently requires edits in several explicit dispatches.
-`map-settings.ts` and `map-generation.ts` are typed map-definition seams. The
-remaining target is typed definitions for rendering and editing, with map-specific
-generators, renderers, validation, and editor rules behind them. Continue
-incrementally and use a fifth-type implementation to measure which integrations
-remain; do not claim automatic feature inheritance until that exercise and its
-contract tests pass.
+Typed definitions now cover settings, generation, rendering, and editing. The
+runtime still has explicit dispatch in the session, renderer, and editor view;
+save parsing and map-specific rules also need integration. Use a fifth-type
+implementation to measure which steps remain. Do not claim automatic feature
+inheritance until that exercise and its contract tests pass.
