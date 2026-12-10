@@ -97,7 +97,7 @@ export type DraftChange =
   | { readonly type: 'forest'; readonly changes: Partial<Omit<ForestDraft, 'type'>> }
   | { readonly type: 'courtyard'; readonly changes: Partial<Omit<CourtyardDraft, 'type'>> };
 
-type ParsedDraft =
+export type ParsedDraft =
   | { readonly ok: true; readonly type: 'tower'; readonly settings: TowerSettings }
   | { readonly ok: true; readonly type: 'dungeon'; readonly settings: DungeonSettings }
   | { readonly ok: true; readonly type: 'forest'; readonly settings: ForestSettings }

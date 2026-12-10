@@ -11,27 +11,12 @@ import type { MapEditResult } from '../engine/object-editor/editor-commands';
 import { toggleDungeonDoor, withDoorStates } from '../engine/dungeon-doors';
 import type { ObjectCommand, EditResult } from '../engine/object-editor/commands';
 import { dungeonBase } from '../engine/object-editor/document';
-import { generateTower, changeTowerAppearance, shuffleTowerDetails } from '../engine/tower';
+import { generateTower, shuffleTowerDetails } from '../engine/tower';
 import { Injectable, computed, signal } from '@angular/core';
-import {
-  changeDensity,
-  changePreset,
-  changeDungeonAppearance,
-  shuffleDetails,
-} from '../engine/decoration';
-import {
-  changeForestCharacter,
-  changeForestAppearance,
-  changeForestDensity,
-  generateForestClearing,
-  shuffleForestDetails,
-} from '../engine/forest-generate';
+import { shuffleDetails } from '../engine/decoration';
+import { generateForestClearing, shuffleForestDetails } from '../engine/forest-generate';
 import { generateDungeon } from '../engine/generate';
-import {
-  generateCourtyard,
-  changeCourtyardAppearance,
-  shuffleCourtyardDetails,
-} from '../engine/courtyard-generate';
+import { generateCourtyard, shuffleCourtyardDetails } from '../engine/courtyard-generate';
 import {
   assertNever,
   DEFAULT_COURTYARD_CHARACTER,
@@ -49,6 +34,7 @@ import {
 import type { DraftChange, SettingsDrafts } from './settings-draft';
 import { mapSettingsState } from './map-settings';
 import type { MapCollection } from './map-settings';
+import { generateForDraft } from './map-generation';
 
 const SHUFFLE_HISTORY_LIMIT = 20;
 
@@ -487,205 +473,9 @@ export class WorkbenchSession {
     if (!parsed.ok) return parsed;
     const state = this.state();
     const layoutChanged = this.layoutPending();
-    let next: MapDocument;
-    if (parsed.type === 'tower') {
-      if (layoutChanged) {
-        const result = generateTower(parsed.settings);
-        if (!result.ok) return result;
-        next = result.map;
-      } else next = changeTowerAppearance(towerBase(state.maps.tower), parsed.settings);
-    } else if (parsed.type === 'courtyard') {
-      if (layoutChanged) {
-        const result = generateCourtyard(parsed.settings);
-        if (!result.ok) return result;
-        next = result.map;
-      } else {
-        next = changeCourtyardAppearance(courtyardBase(state.maps.courtyard), parsed.settings);
-      }
-      if (
-        next.decoration.fountain !== parsed.settings.fountain ||
-        Boolean(next.decoration.wagon) !== Boolean(parsed.settings.wagon) ||
-        Boolean(next.decoration.well) !== Boolean(parsed.settings.well) ||
-        next.decoration.density !== parsed.settings.density
-      )
-        return {
-          ok: false,
-          error: 'Those courtyard additions could not fit. Try another seed or remove an addition.',
-        };
-    } else if (parsed.type === 'forest') {
-      const settings = parsed.settings;
-      let forest = forestBase(state.maps.forest);
-      if (layoutChanged) {
-        const result = generateForestClearing(settings);
-        if (!result.ok) return result;
-        forest = result.map;
-      } else if (
-        (settings.landmark ?? 'None') !== 'None' ||
-        (forest.decoration.landmark ?? 'None') !== 'None' ||
-        settings.fallenTree ||
-        forest.decoration.fallenTree ||
-        settings.scene === 'Abandoned camp' ||
-        forest.decoration.scene === 'Abandoned camp'
-      ) {
-        forest = changeForestAppearance(forest, settings);
-      } else {
-        if (settings.density !== forest.decoration.density)
-          forest = changeForestDensity(forest, settings.density);
-        if (settings.character !== forest.decoration.character)
-          forest = changeForestCharacter(forest, settings.character);
-      }
-      next = forest;
-    } else if (parsed.type === 'dungeon') {
-      const settings = parsed.settings;
-      let dungeon = dungeonBase(state.maps.dungeon);
-      if (layoutChanged) {
-        const result = generateDungeon(settings);
-        if (!result.ok) return result;
-        dungeon = result.map;
-      } else if (
-        (settings.roomTheme ?? 'General rooms') !== 'General rooms' ||
-        (dungeon.decoration.roomTheme ?? 'General rooms') !== 'General rooms' ||
-        settings.ritual ||
-        dungeon.decoration.ritual ||
-        (settings.furniture ?? 'None') !== 'None' ||
-        (dungeon.decoration.furniture ?? 'None') !== 'None' ||
-        (settings.landmark ?? 'None') !== 'None' ||
-        (dungeon.decoration.landmark ?? 'None') !== 'None' ||
-        settings.scene === 'Forgotten study' ||
-        dungeon.decoration.scene === 'Forgotten study'
-      ) {
-        dungeon = changeDungeonAppearance(dungeon, settings);
-      } else {
-        if (settings.density !== dungeon.decoration.density)
-          dungeon = changeDensity(dungeon, settings.density);
-        if (settings.preset !== dungeon.decoration.preset)
-          dungeon = changePreset(dungeon, settings.preset);
-      }
-      next = layoutChanged ? dungeon : withDoorStates(dungeon, state.maps.dungeon.doorStates);
-    } else return assertNever(parsed);
-    if (
-      next.type === 'tower' &&
-      parsed.type === 'tower' &&
-      next.decoration.observatoryFloor !== (parsed.settings.observatoryFloor ?? undefined)
-    )
-      return {
-        ok: false,
-        error: 'Those tower additions could not fit. Try another floor or seed.',
-      };
-    if (
-      next.type === 'tower' &&
-      parsed.type === 'tower' &&
-      next.decoration.laboratoryFloor !== (parsed.settings.laboratoryFloor ?? undefined)
-    )
-      return {
-        ok: false,
-        error: 'That laboratory could not fit on that floor. Try another floor or seed.',
-      };
-    if (
-      next.type === 'forest' &&
-      parsed.type === 'forest' &&
-      Boolean(next.decoration.fallenTree) !== Boolean(parsed.settings.fallenTree)
-    )
-      return {
-        ok: false,
-        error: 'That fallen ancient tree could not fit. Try another seed or remove an addition.',
-      };
-    if (
-      next.type === 'dungeon' &&
-      parsed.type === 'dungeon' &&
-      (next.decoration.roomTheme ?? 'General rooms') !==
-        (parsed.settings.roomTheme ?? 'General rooms')
-    )
-      return {
-        ok: false,
-        error: 'That room-use theme could not be applied. Try another seed or fewer additions.',
-      };
-    if (next.decoration.density !== parsed.settings.density) {
-      return {
-        ok: false,
-        error: 'Those decoration settings could not be applied. Try another density.',
-      };
-    }
-    if (
-      next.type === 'dungeon' &&
-      parsed.type === 'dungeon' &&
-      next.decoration.preset !== parsed.settings.preset
-    ) {
-      return {
-        ok: false,
-        error:
-          'Those dungeon settings could not be applied. Try another seed or decoration density.',
-      };
-    }
-    if (
-      next.type === 'forest' &&
-      parsed.type === 'forest' &&
-      next.decoration.character !== parsed.settings.character
-    ) {
-      return { ok: false, error: 'That forest character could not be applied. Try another seed.' };
-    }
-    if (
-      next.type === 'courtyard' &&
-      parsed.type === 'courtyard' &&
-      next.decoration.character !== parsed.settings.character
-    ) {
-      return {
-        ok: false,
-        error: 'That courtyard character could not be applied. Try another seed.',
-      };
-    }
-    if (
-      next.type === 'forest' &&
-      parsed.type === 'forest' &&
-      (next.decoration.landmark ?? 'None') !== (parsed.settings.landmark ?? 'None')
-    )
-      return {
-        ok: false,
-        error: 'That landmark could not fit. Try another seed or remove the camp.',
-      };
-    if (
-      next.type === 'forest' &&
-      parsed.type === 'forest' &&
-      (next.decoration.scene ?? 'None') !== (parsed.settings.scene ?? 'None')
-    ) {
-      return { ok: false, error: 'That camp could not fit beside the path. Try another seed.' };
-    }
-    if (
-      next.type === 'dungeon' &&
-      parsed.type === 'dungeon' &&
-      Boolean(next.decoration.ritual) !== Boolean(parsed.settings.ritual)
-    )
-      return {
-        ok: false,
-        error: 'That ritual site could not fit. Try another seed or fewer additions.',
-      };
-    if (
-      next.type === 'dungeon' &&
-      parsed.type === 'dungeon' &&
-      (next.decoration.furniture ?? 'None') !== (parsed.settings.furniture ?? 'None')
-    )
-      return {
-        ok: false,
-        error: 'That table could not fit. Try another seed, density, or fewer features.',
-      };
-    if (
-      next.type === 'dungeon' &&
-      parsed.type === 'dungeon' &&
-      (next.decoration.landmark ?? 'None') !== (parsed.settings.landmark ?? 'None')
-    )
-      return {
-        ok: false,
-        error: 'That statue could not fit. Try another seed or remove the study.',
-      };
-    if (
-      next.type === 'dungeon' &&
-      parsed.type === 'dungeon' &&
-      (next.decoration.scene ?? 'None') !== (parsed.settings.scene ?? 'None')
-    )
-      return {
-        ok: false,
-        error: 'That study could not fit. Try another seed or decoration density.',
-      };
+    const generated = generateForDraft(state.maps, parsed, layoutChanged);
+    if (!generated.ok) return generated;
+    const next = generated.map;
     const preserveHistory =
       (isEditableMap(current) && !!current.objectEdits) ||
       (current.type === 'dungeon' && !!current.doorStates);
