@@ -22,9 +22,11 @@ conditional; use an exhaustive switch and `assertNever` from `engine/model.ts`.
 
 ## Connect the workbench
 
-4. Add a typed draft and conversion in `workbench/settings-draft.ts`; handle
-   accepted-versus-pending changes in `pending-changes.ts` and
-   `workbench-session.ts`. Add settings controls in `settings-panel/`, and the
+4. Add a typed draft and conversion in `workbench/settings-draft.ts`; add the
+   new map's typed pending-change definition in `workbench/map-settings.ts`.
+   `WorkbenchSession` reads this shared result for Generate availability and
+   layout-versus-appearance changes. Describe changed values in
+   `pending-changes.ts`. Add settings controls in `settings-panel/`, and the
    labels, icon, and heading in `workbench/presentation.ts`.
 5. Extend `WorkbenchSession` for initial generation, map storage, drafts,
    generation, shuffle, Undo/Redo, pins, and opening a save. The shared session
@@ -57,8 +59,9 @@ conditional; use an exhaustive switch and `assertNever` from `engine/model.ts`.
 ## Extension target
 
 Adding a fifth type currently requires edits in several explicit dispatches.
-The desired direction is one typed map definition for shared lifecycle
-operations, with map-specific generators, renderers, validation, and editor
-rules behind it. Do this incrementally and use a fifth-type implementation to
-measure which integrations remain; do not claim automatic feature inheritance
-until that exercise and its contract tests pass.
+`map-settings.ts` is the first typed map-definition seam. The remaining target
+is typed definitions for generation, rendering, and editing, with map-specific
+generators, renderers, validation, and editor rules behind them. Continue
+incrementally and use a fifth-type implementation to measure which integrations
+remain; do not claim automatic feature inheritance until that exercise and its
+contract tests pass.
