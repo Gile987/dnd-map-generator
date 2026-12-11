@@ -26,8 +26,10 @@ conditional; use an exhaustive switch and `assertNever` from `engine/model.ts`.
 
 ## Connect the workbench
 
-4. Add a typed draft and conversion in `workbench/settings-draft.ts`; add the
-   new map's typed pending-change definition in `workbench/map-settings.ts`.
+4. Add a typed draft and conversion in `workbench/settings-draft.ts`; its mapped
+   `DraftChange` and shared `updateDrafts` helper apply draft changes by type.
+   Add the new map's typed pending-change definition in
+   `workbench/map-settings.ts`.
    `WorkbenchSession` reads this shared result for Generate availability and
    layout-versus-appearance changes. Describe changed values in
    `pending-changes.ts`. Add settings controls in `settings-panel/`, and the
@@ -35,10 +37,10 @@ conditional; use an exhaustive switch and `assertNever` from `engine/model.ts`.
 5. Add the map's initial generator settings, draft restoration, and detail
    shuffle to the typed registry in `workbench/map-lifecycle.ts`. Extend its
    exhaustive helpers for initial maps, drafts, and shuffle. Extend
-   `WorkbenchSession` for typed map and draft storage, history initialization,
-   and draft updates. The shared session owns Undo/Redo, pins, and opening a
-   save; generation choices and fit messages live in `map-generation.ts`,
-   while map rules stay in the engine.
+   `WorkbenchSession` for typed map storage and history initialization. The
+   shared session owns draft updates, Undo/Redo, pins, and opening a save;
+   generation choices and fit messages live in `map-generation.ts`, while map
+   rules stay in the engine.
 6. Add a map-specific catalog, validation rules, command adapter, and document
    resolver under `engine/object-editor/`. Register
    its typed operations in `map-editors.ts`; shared command and view dispatchers
@@ -59,8 +61,9 @@ conditional; use an exhaustive switch and `assertNever` from `engine/model.ts`.
    Exercise preview and PNG export in a browser. Verify the new map can be
    selected, generated, saved, reopened, and exported without changing the
    other four maps. `workbench/map-extension-contract.spec.ts` runs a shared
-   lifecycle check for every entry in `ALL_MAP_TYPES`; it must include the new
-   type. Review generated artwork visually.
+   lifecycle check for every entry in `ALL_MAP_TYPES`; it also checks that map,
+   editable-map, draft, and parsed-draft type unions cover those entries. It
+   must include the new type. Review generated artwork visually.
 9. Run `npm run typecheck:tests`, focused `npm test` files, `npm run build`, and
    the relevant Playwright tests. Use a Node version accepted by `package.json`.
    Update the README and this guide when integration points change.
@@ -69,7 +72,11 @@ conditional; use an exhaustive switch and `assertNever` from `engine/model.ts`.
 
 Adding a fifth type currently requires edits in several explicit dispatches.
 Typed definitions cover lifecycle, settings, generation, rendering, and editing.
-The session still needs typed storage and draft updates; renderer and editor
-views, save parsing, and map-specific rules also need integration. Use a
-fifth-type implementation to measure which steps remain. Do not claim automatic
-feature inheritance until that exercise and its contract tests pass.
+The session still needs typed storage; renderer and editor views, save parsing,
+and map-specific rules also need integration. A temporary fifth key in
+`ALL_MAP_TYPES` was checked with `npm run typecheck:tests`: the compiler reported
+missing registry entries, typed storage, and presentation labels. This is an
+early missing-wiring check, not proof that a complete fifth map works. A real
+fifth-type implementation and its lifecycle/browser tests are still needed to
+verify the full extension path. Do not claim automatic feature inheritance
+until those checks pass.

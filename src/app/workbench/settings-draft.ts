@@ -18,6 +18,7 @@ import type {
   ForestLandmark,
   CourtyardCharacter,
   CourtyardSettings,
+  MapType,
 } from '../engine/model';
 import { ROOM_MAX, ROOM_MIN } from '../engine/model';
 import { validateForestSettings } from '../engine/forest-validation';
@@ -91,11 +92,19 @@ export function towerDraftForMap(map: TowerDocument): TowerDraft {
 }
 export type SettingsDraft = DungeonDraft | ForestDraft | CourtyardDraft | TowerDraft;
 
-export type DraftChange =
-  | { readonly type: 'tower'; readonly changes: Partial<Omit<TowerDraft, 'type'>> }
-  | { readonly type: 'dungeon'; readonly changes: Partial<Omit<DungeonDraft, 'type'>> }
-  | { readonly type: 'forest'; readonly changes: Partial<Omit<ForestDraft, 'type'>> }
-  | { readonly type: 'courtyard'; readonly changes: Partial<Omit<CourtyardDraft, 'type'>> };
+export type DraftChange = {
+  [K in MapType]: {
+    readonly type: K;
+    readonly changes: Partial<Omit<SettingsDrafts[K], 'type'>>;
+  };
+}[MapType];
+
+export function updateDrafts(drafts: SettingsDrafts, change: DraftChange): SettingsDrafts {
+  return {
+    ...drafts,
+    [change.type]: { ...drafts[change.type], ...change.changes },
+  };
+}
 
 export type ParsedDraft =
   | { readonly ok: true; readonly type: 'tower'; readonly settings: TowerSettings }
