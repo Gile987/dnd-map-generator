@@ -1,40 +1,18 @@
 import type { RoomPurposeRequest } from '../engine/object-editor/room-purpose-command';
-import { towerBase } from '../engine/object-editor/tower-document';
-import type { TowerDocument } from '../engine/object-editor/tower-document';
-import { forestBase } from '../engine/object-editor/forest-document';
-import type { ForestDocument } from '../engine/object-editor/forest-document';
 import { isEditableMap } from '../engine/object-editor/editor-view';
-import { courtyardBase } from '../engine/object-editor/courtyard-document';
-import type { CourtyardDocument } from '../engine/object-editor/courtyard-document';
 import { applyEditorCommand } from '../engine/object-editor/editor-commands';
 import type { MapEditResult } from '../engine/object-editor/editor-commands';
-import { toggleDungeonDoor, withDoorStates } from '../engine/dungeon-doors';
+import { toggleDungeonDoor } from '../engine/dungeon-doors';
 import type { ObjectCommand, EditResult } from '../engine/object-editor/commands';
-import { dungeonBase } from '../engine/object-editor/document';
-import { generateTower, shuffleTowerDetails } from '../engine/tower';
 import { Injectable, computed, signal } from '@angular/core';
-import { shuffleDetails } from '../engine/decoration';
-import { generateForestClearing, shuffleForestDetails } from '../engine/forest-generate';
-import { generateDungeon } from '../engine/generate';
-import { generateCourtyard, shuffleCourtyardDetails } from '../engine/courtyard-generate';
-import {
-  assertNever,
-  DEFAULT_COURTYARD_CHARACTER,
-  DEFAULT_FOREST_CHARACTER,
-  DEFAULT_PRESET,
-} from '../engine/model';
-import type { DungeonDocument, MapDocument, MapType } from '../engine/model';
-import {
-  towerDraftForMap,
-  dungeonDraftForMap,
-  forestDraftForMap,
-  courtyardDraftForMap,
-  parseDraft,
-} from './settings-draft';
+import { assertNever } from '../engine/model';
+import type { MapDocument, MapType } from '../engine/model';
+import { parseDraft } from './settings-draft';
 import type { DraftChange, SettingsDrafts } from './settings-draft';
 import { mapSettingsState } from './map-settings';
 import type { MapCollection } from './map-settings';
 import { generateForDraft } from './map-generation';
+import { draftsForMap, initialDrafts, initialMaps, shuffleMap } from './map-lifecycle';
 
 const SHUFFLE_HISTORY_LIMIT = 20;
 
@@ -42,6 +20,8 @@ interface ShuffleHistory<T extends MapDocument> {
   readonly past: readonly T[];
   readonly future: readonly T[];
 }
+
+type Histories = { readonly [K in MapType]: ShuffleHistory<MapCollection[K]> };
 
 export interface ShuffleHistoryStatus {
   readonly undo: number;
@@ -68,25 +48,12 @@ interface SessionState {
   readonly type: MapType;
   readonly maps: MapCollection;
   readonly drafts: SettingsDrafts;
-  readonly histories: {
-    readonly dungeon: ShuffleHistory<DungeonDocument>;
-    readonly forest: ShuffleHistory<ForestDocument>;
-    readonly courtyard: ShuffleHistory<CourtyardDocument>;
-    readonly tower: ShuffleHistory<TowerDocument>;
-  };
+  readonly histories: Histories;
 }
 
 export type ApplySettingsResult =
   | { readonly ok: true; readonly layoutChanged: boolean }
   | { readonly ok: false; readonly error: string };
-
-function draftsForMap(drafts: SettingsDrafts, map: MapDocument): SettingsDrafts {
-  if (map.type === 'tower') return { ...drafts, tower: towerDraftForMap(map) };
-  if (map.type === 'courtyard') return { ...drafts, courtyard: courtyardDraftForMap(map) };
-  if (map.type === 'dungeon') return { ...drafts, dungeon: dungeonDraftForMap(map) };
-  if (map.type === 'forest') return { ...drafts, forest: forestDraftForMap(map) };
-  return assertNever(map);
-}
 
 function mapsWith(maps: SessionState['maps'], map: MapDocument): SessionState['maps'] {
   switch (map.type) {
@@ -109,43 +76,11 @@ function historiesWith(
   resetDraft: boolean,
   preserveHistory: boolean,
 ): SessionState['histories'] {
-  const previous = state.histories;
-  switch (map.type) {
-    case 'dungeon':
-      return {
-        ...previous,
-        dungeon:
-          resetDraft && !preserveHistory
-            ? { past: [], future: [] }
-            : recordShuffle(previous.dungeon, state.maps.dungeon),
-      };
-    case 'forest':
-      return {
-        ...previous,
-        forest:
-          resetDraft && !preserveHistory
-            ? { past: [], future: [] }
-            : recordShuffle(previous.forest, state.maps.forest),
-      };
-    case 'courtyard':
-      return {
-        ...previous,
-        courtyard:
-          resetDraft && !preserveHistory
-            ? { past: [], future: [] }
-            : recordShuffle(previous.courtyard, state.maps.courtyard),
-      };
-    case 'tower':
-      return {
-        ...previous,
-        tower:
-          resetDraft && !preserveHistory
-            ? { past: [], future: [] }
-            : recordShuffle(previous.tower, state.maps.tower),
-      };
-    default:
-      return assertNever(map);
-  }
+  const history =
+    resetDraft && !preserveHistory
+      ? { past: [], future: [] }
+      : recordShuffle(state.histories[map.type], state.maps[map.type]);
+  return { ...state.histories, [map.type]: history };
 }
 
 function recordShuffle<T extends MapDocument>(
@@ -173,34 +108,7 @@ function moveShuffle<T extends MapDocument>(
 }
 
 function initialState(): SessionState {
-  const dungeon = generateDungeon({
-    seed: 'mosslit-sanctum',
-    roomCount: 6,
-    density: 'Balanced',
-    preset: DEFAULT_PRESET,
-  });
-  if (!dungeon.ok) throw new Error(dungeon.error);
-  const forest = generateForestClearing({
-    seed: 'mosslit-sanctum',
-    density: 'Balanced',
-    character: DEFAULT_FOREST_CHARACTER,
-  });
-  if (!forest.ok) throw new Error(forest.error);
-  const courtyard = generateCourtyard({
-    seed: 'ivy-court',
-    density: 'Balanced',
-    character: DEFAULT_COURTYARD_CHARACTER,
-    fountain: false,
-  });
-  if (!courtyard.ok) throw new Error(courtyard.error);
-  const tower = generateTower({
-    seed: 'astral-watch',
-    floorCount: 4,
-    portalFloor: null,
-    laboratoryFloor: null,
-    density: 'Balanced',
-  });
-  if (!tower.ok) throw new Error(tower.error);
+  const maps = initialMaps();
   return {
     type: 'dungeon',
     comparisons: {
@@ -209,13 +117,8 @@ function initialState(): SessionState {
       courtyard: { selected: 'current' },
       tower: { selected: 'current' },
     },
-    maps: { dungeon: dungeon.map, forest: forest.map, courtyard: courtyard.map, tower: tower.map },
-    drafts: {
-      dungeon: dungeonDraftForMap(dungeon.map),
-      forest: forestDraftForMap(forest.map),
-      courtyard: courtyardDraftForMap(courtyard.map),
-      tower: towerDraftForMap(tower.map),
-    },
+    maps,
+    drafts: initialDrafts(maps),
     histories: {
       dungeon: { past: [], future: [] },
       forest: { past: [], future: [] },
@@ -385,20 +288,7 @@ export class WorkbenchSession {
   shuffle(): boolean {
     const current = this.currentMap();
     if (isEditableMap(current) && current.objectEdits) return false;
-    const next = (() => {
-      switch (current.type) {
-        case 'tower':
-          return shuffleTowerDetails(towerBase(current));
-        case 'courtyard':
-          return shuffleCourtyardDetails(courtyardBase(current));
-        case 'dungeon':
-          return withDoorStates(shuffleDetails(dungeonBase(current)), current.doorStates);
-        case 'forest':
-          return shuffleForestDetails(forestBase(current));
-        default:
-          return assertNever(current);
-      }
-    })();
+    const next = shuffleMap(current);
     if (next === current) return false;
     this.accept(next, false);
     return true;
@@ -414,47 +304,13 @@ export class WorkbenchSession {
 
   private restoreShuffle(direction: 'undo' | 'redo'): void {
     this.state.update((state) => {
-      if (state.type === 'tower') {
-        const next = moveShuffle(state.maps.tower, state.histories.tower, direction);
-        return next
-          ? {
-              ...state,
-              maps: { ...state.maps, tower: next.map },
-              comparisons: showCurrent(state.comparisons, state.type),
-              histories: { ...state.histories, tower: next.history },
-            }
-          : state;
-      }
-      if (state.type === 'courtyard') {
-        const next = moveShuffle(state.maps.courtyard, state.histories.courtyard, direction);
-        return next
-          ? {
-              ...state,
-              maps: { ...state.maps, courtyard: next.map },
-              comparisons: showCurrent(state.comparisons, state.type),
-              histories: { ...state.histories, courtyard: next.history },
-            }
-          : state;
-      }
-      if (state.type === 'dungeon') {
-        const next = moveShuffle(state.maps.dungeon, state.histories.dungeon, direction);
-        return next
-          ? {
-              ...state,
-              maps: { ...state.maps, dungeon: next.map },
-              comparisons: showCurrent(state.comparisons, state.type),
-              histories: { ...state.histories, dungeon: next.history },
-            }
-          : state;
-      }
-      if (state.type !== 'forest') return assertNever(state.type);
-      const next = moveShuffle(state.maps.forest, state.histories.forest, direction);
+      const next = moveShuffle(state.maps[state.type], state.histories[state.type], direction);
       return next
         ? {
             ...state,
-            maps: { ...state.maps, forest: next.map },
+            maps: mapsWith(state.maps, next.map),
             comparisons: showCurrent(state.comparisons, state.type),
-            histories: { ...state.histories, forest: next.history },
+            histories: { ...state.histories, [state.type]: next.history },
           }
         : state;
     });

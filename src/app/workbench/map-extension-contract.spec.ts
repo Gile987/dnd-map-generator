@@ -31,7 +31,12 @@ test.each(ALL_MAP_TYPES)('%s participates in the shared map lifecycle', (type) =
   );
   expect(parseSavedMap(saved)?.map).toEqual(original);
   expect(session.shuffle()).toBe(true);
+  const shuffled = session.currentMap();
   expect(session.shuffleHistory().undo).toBe(1);
+  session.undoShuffle();
+  expect(session.currentMap()).toBe(original);
+  session.redoShuffle();
+  expect(session.currentMap()).toBe(shuffled);
   session.undoShuffle();
   expect(session.currentMap()).toBe(original);
   session.openSaved(saved.map);

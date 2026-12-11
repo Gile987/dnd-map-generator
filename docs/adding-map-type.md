@@ -32,10 +32,13 @@ conditional; use an exhaustive switch and `assertNever` from `engine/model.ts`.
    layout-versus-appearance changes. Describe changed values in
    `pending-changes.ts`. Add settings controls in `settings-panel/`, and the
    labels, icon, and heading in `workbench/presentation.ts`.
-5. Extend `WorkbenchSession` for initial generation, map storage, drafts,
-   shuffle, Undo/Redo, pins, and opening a save. The shared session owns
-   history and candidate selection; generation choices and fit messages live
-   in `map-generation.ts`, while map rules stay in the engine.
+5. Add the map's initial generator settings, draft restoration, and detail
+   shuffle to the typed registry in `workbench/map-lifecycle.ts`. Extend its
+   exhaustive helpers for initial maps, drafts, and shuffle. Extend
+   `WorkbenchSession` for typed map and draft storage, history initialization,
+   and draft updates. The shared session owns Undo/Redo, pins, and opening a
+   save; generation choices and fit messages live in `map-generation.ts`,
+   while map rules stay in the engine.
 6. Add a map-specific catalog, validation rules, command adapter, and document
    resolver under `engine/object-editor/`. Register
    its typed operations in `map-editors.ts`; shared command and view dispatchers
@@ -65,8 +68,8 @@ conditional; use an exhaustive switch and `assertNever` from `engine/model.ts`.
 ## Extension target
 
 Adding a fifth type currently requires edits in several explicit dispatches.
-Typed definitions now cover settings, generation, rendering, and editing. The
-runtime still has explicit dispatch in the session, renderer, and editor view;
-save parsing and map-specific rules also need integration. Use a fifth-type
-implementation to measure which steps remain. Do not claim automatic feature
-inheritance until that exercise and its contract tests pass.
+Typed definitions cover lifecycle, settings, generation, rendering, and editing.
+The session still needs typed storage and draft updates; renderer and editor
+views, save parsing, and map-specific rules also need integration. Use a
+fifth-type implementation to measure which steps remain. Do not claim automatic
+feature inheritance until that exercise and its contract tests pass.
