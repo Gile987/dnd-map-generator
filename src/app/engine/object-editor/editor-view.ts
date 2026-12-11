@@ -58,32 +58,10 @@ export function editorSelections(map: EditableMapDocument): readonly EditorSelec
   }));
 }
 export function editorPalette(map: EditableMapDocument) {
-  switch (map.type) {
-    case 'dungeon':
-      return MAP_EDITORS.dungeon.palette;
-    case 'forest':
-      return MAP_EDITORS.forest.palette;
-    case 'tower':
-      return MAP_EDITORS.tower.palette;
-    case 'courtyard':
-      return MAP_EDITORS.courtyard.palette;
-    default:
-      return assertNever(map);
-  }
+  return MAP_EDITORS[map.type].palette;
 }
 export function editorObjectLabel(map: EditableMapDocument, kind: PropKind): string {
-  switch (map.type) {
-    case 'dungeon':
-      return MAP_EDITORS.dungeon.capability(kind)?.label ?? kind;
-    case 'forest':
-      return MAP_EDITORS.forest.capability(kind)?.label ?? kind;
-    case 'tower':
-      return MAP_EDITORS.tower.capability(kind)?.label ?? kind;
-    case 'courtyard':
-      return MAP_EDITORS.courtyard.capability(kind)?.label ?? kind;
-    default:
-      return assertNever(map);
-  }
+  return MAP_EDITORS[map.type].capability(kind)?.label ?? kind;
 }
 export function editorOrderedObjects(map: EditableMapDocument) {
   switch (map.type) {

@@ -1,11 +1,25 @@
 import { createCanvas } from '@napi-rs/canvas';
-import { expect, test } from 'vitest';
-import { ALL_MAP_TYPES, assertNever, mapDimensions } from '../engine/model';
+import { expect, expectTypeOf, test } from 'vitest';
+import { ALL_MAP_TYPES, mapDimensions } from '../engine/model';
+import type { MapDocument, MapType } from '../engine/model';
+import type { EditableMapDocument } from '../engine/object-editor/document';
+import { applyEditorCommand, proposeEditorCommand } from '../engine/object-editor/editor-commands';
 import { editorPalette, isEditableMap } from '../engine/object-editor/editor-view';
 import { renderMap } from '../rendering/render-map';
 import { exportFilename } from '../rendering/export';
 import { makeSavedMap, parseSavedMap } from '../save/save-format';
 import { WorkbenchSession } from './workbench-session';
+import type { MapCollection } from './map-settings';
+import type { DraftChange, ParsedDraft, SettingsDrafts } from './settings-draft';
+
+test('map type contracts cover the same types', () => {
+  expectTypeOf<keyof MapCollection>().toEqualTypeOf<MapType>();
+  expectTypeOf<keyof SettingsDrafts>().toEqualTypeOf<MapType>();
+  expectTypeOf<MapDocument['type']>().toEqualTypeOf<MapType>();
+  expectTypeOf<EditableMapDocument['type']>().toEqualTypeOf<MapType>();
+  expectTypeOf<DraftChange['type']>().toEqualTypeOf<MapType>();
+  expectTypeOf<Extract<ParsedDraft, { ok: true }>['type']>().toEqualTypeOf<MapType>();
+});
 
 test.each(ALL_MAP_TYPES)('%s participates in the shared map lifecycle', (type) => {
   const session = new WorkbenchSession();
@@ -20,7 +34,16 @@ test.each(ALL_MAP_TYPES)('%s participates in the shared map lifecycle', (type) =
   renderMap(canvas.getContext('2d'), original, { grid: false, pixelsPerTile: 8 });
   expect(canvas.getContext('2d').getImageData(0, 0, 1, 1).data[3]).toBeGreaterThan(0);
   expect(exportFilename(original)).toMatch(/\.png$/);
-  if (isEditableMap(original)) expect(editorPalette(original).length).toBeGreaterThan(0);
+  if (!isEditableMap(original)) throw new Error(`${type} does not support object editing`);
+  const firstObject = editorPalette(original)[0];
+  if (!firstObject) throw new Error(`${type} has no editable object palette`);
+  const invalidPlacement = {
+    kind: 'add',
+    propKind: firstObject.kind,
+    target: { x: -1, y: -1 },
+  } as const;
+  expect(proposeEditorCommand(original, invalidPlacement).ok).toBe(false);
+  expect(applyEditorCommand(original, invalidPlacement).ok).toBe(false);
 
   const saved = makeSavedMap(
     original,
@@ -43,22 +66,7 @@ test.each(ALL_MAP_TYPES)('%s participates in the shared map lifecycle', (type) =
   expect(session.currentMap()).toEqual(original);
   expect(session.draft().type).toBe(type);
   const seed = `contract-${type}-next`;
-  switch (type) {
-    case 'dungeon':
-      session.updateDraft({ type, changes: { seed } });
-      break;
-    case 'forest':
-      session.updateDraft({ type, changes: { seed } });
-      break;
-    case 'courtyard':
-      session.updateDraft({ type, changes: { seed } });
-      break;
-    case 'tower':
-      session.updateDraft({ type, changes: { seed } });
-      break;
-    default:
-      assertNever(type);
-  }
+  session.updateDraft({ type, changes: { seed } });
   expect(session.pending()).toBe(true);
   expect(session.generationEffect()).toBe('layout');
   expect(session.generate()).toEqual({ ok: true, layoutChanged: true });

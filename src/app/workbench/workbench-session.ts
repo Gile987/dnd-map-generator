@@ -7,7 +7,7 @@ import type { ObjectCommand, EditResult } from '../engine/object-editor/commands
 import { Injectable, computed, signal } from '@angular/core';
 import { assertNever } from '../engine/model';
 import type { MapDocument, MapType } from '../engine/model';
-import { parseDraft } from './settings-draft';
+import { parseDraft, updateDrafts } from './settings-draft';
 import type { DraftChange, SettingsDrafts } from './settings-draft';
 import { mapSettingsState } from './map-settings';
 import type { MapCollection } from './map-settings';
@@ -211,17 +211,7 @@ export class WorkbenchSession {
   updateDraft(change: DraftChange): void {
     this.state.update((state) => {
       if (change.type !== state.type) return state;
-      const drafts =
-        change.type === 'tower'
-          ? { ...state.drafts, tower: { ...state.drafts.tower, ...change.changes } }
-          : change.type === 'courtyard'
-            ? { ...state.drafts, courtyard: { ...state.drafts.courtyard, ...change.changes } }
-            : change.type === 'dungeon'
-              ? { ...state.drafts, dungeon: { ...state.drafts.dungeon, ...change.changes } }
-              : change.type === 'forest'
-                ? { ...state.drafts, forest: { ...state.drafts.forest, ...change.changes } }
-                : assertNever(change);
-      return { ...state, drafts };
+      return { ...state, drafts: updateDrafts(state.drafts, change) };
     });
   }
 
