@@ -64,12 +64,6 @@ export function cavernPlacementError(map: CavernDocument): string | undefined {
   const start = indexOf(map.layout.pathStart.x, map.layout.pathStart.y);
   const end = indexOf(map.layout.pathEnd.x, map.layout.pathEnd.y);
   if (blocked.has(start) || blocked.has(end)) return 'Keep both cavern entrances open.';
-  if (map.layout.route.some((tile) => blocked.has(tile)))
-    return 'Keep the cavern passage route clear.';
-  const area = map.layout.encounter;
-  for (let y = area.y; y < area.y + area.height; y++)
-    for (let x = area.x; x < area.x + area.width; x++)
-      if (blocked.has(indexOf(x, y))) return 'Keep the central encounter area clear.';
   const open = map.layout.tiles.filter(Boolean).length;
   if (blocked.size > Math.floor(open * DENSITY_BUDGETS[map.decoration.density]))
     return 'The cavern has reached its blocking limit.';

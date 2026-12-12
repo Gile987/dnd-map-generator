@@ -5,6 +5,7 @@ import { changeCavernAppearance, generateCavern, shuffleCavernDetails } from './
 import { cavernLayoutError, validateCavern, validateCavernSettings } from './cavern-validation';
 import { applyEditorCommand } from './object-editor/editor-commands';
 import { makeSavedMap, parseSavedMap } from '../save/save-format';
+import { gridDistances, NEIGHBORS_4 } from './grid-traversal';
 
 function cavern(settings: CavernSettings): Cavern {
   const result = generateCavern(settings);
@@ -86,7 +87,7 @@ describe('cavern generation', () => {
     expect(validateCavern(routeBlocked)).toMatch(/route/i);
   });
 
-  test('accepts a legal stalagmite edit and retains it through the save parser', () => {
+  test('manual editing can use the encounter area and retain it through the save parser', () => {
     const map = cavern({ seed: 'editable-cave', density: 'Balanced', character: 'Limestone' });
     expect(
       applyEditorCommand(map, {
@@ -95,35 +96,115 @@ describe('cavern generation', () => {
         target: map.layout.pathStart,
       }).ok,
     ).toBe(false);
-    expect(
-      applyEditorCommand(map, {
-        kind: 'add',
-        propKind: 'stalagmite',
-        target: { x: map.layout.encounter.x, y: map.layout.encounter.y },
-      }).ok,
-    ).toBe(false);
-    let edited;
-    for (const [tile, walkable] of map.layout.tiles.entries()) {
-      if (!walkable) continue;
-      const result = applyEditorCommand(map, {
-        kind: 'add',
-        propKind: 'stalagmite',
-        target: { x: tile % WIDTH, y: Math.floor(tile / WIDTH) },
-      });
-      if (result.ok) {
-        edited = result.document;
-        break;
-      }
-    }
-    expect(edited).toBeDefined();
-    if (!edited) return;
+    const edited = applyEditorCommand(map, {
+      kind: 'add',
+      propKind: 'stalagmite',
+      target: { x: map.layout.encounter.x + 2, y: map.layout.encounter.y + 2 },
+    });
+    expect(edited.ok).toBe(true);
+    if (!edited.ok) return;
     const saved = makeSavedMap(
-      edited,
+      edited.document,
       'Edited cavern',
       'data:image/png;base64,AAAA',
       'edited-cavern',
       '2026-12-11T00:00:00.000Z',
     );
-    expect(parseSavedMap(saved)?.map).toEqual(edited);
+    expect(parseSavedMap(saved)?.map).toEqual(edited.document);
+  });
+
+  test('manual placement can use a generated route tile when the cave remains connected', () => {
+    const base = cavern({ seed: 'editable-cave', density: 'Balanced', character: 'Limestone' });
+    const prepared: Cavern = {
+      ...base,
+      decoration: { ...base.decoration, props: [] },
+    };
+    const open = prepared.layout.tiles.filter(Boolean).length;
+    const { encounter, pathStart, pathEnd } = prepared.layout;
+    const routeTile = prepared.layout.route.find((tile) => {
+      const x = tile % WIDTH;
+      const y = Math.floor(tile / WIDTH);
+      if (
+        (x === pathStart.x && y === pathStart.y) ||
+        (x === pathEnd.x && y === pathEnd.y) ||
+        (x >= encounter.x &&
+          x < encounter.x + encounter.width &&
+          y >= encounter.y &&
+          y < encounter.y + encounter.height)
+      )
+        return false;
+      return gridDistances(prepared.layout.tiles, pathStart, new Set([tile])).size === open - 1;
+    });
+    expect(routeTile).toBeDefined();
+    if (routeTile === undefined) return;
+    const target = { x: routeTile % WIDTH, y: Math.floor(routeTile / WIDTH) };
+    const edited = applyEditorCommand(prepared, {
+      kind: 'add',
+      propKind: 'boulder',
+      target,
+    });
+    expect(edited.ok).toBe(true);
+    if (!edited.ok) return;
+    const saved = makeSavedMap(
+      edited.document,
+      'Open passage cavern',
+      'data:image/png;base64,AAAA',
+      'open-passage-cavern',
+      '2026-12-11T00:00:00.000Z',
+    );
+    expect(parseSavedMap(saved)?.map).toEqual(edited.document);
+    expect(gridDistances(prepared.layout.tiles, pathStart, new Set([routeTile])).size).toBe(
+      open - 1,
+    );
+  });
+
+  test('manual placement still refuses a real passage cut', () => {
+    const base = cavern({ seed: 'editable-cave', density: 'Balanced', character: 'Limestone' });
+    const prepared: Cavern = {
+      ...base,
+      decoration: { ...base.decoration, props: [] },
+    };
+    const { tiles, route, pathStart, pathEnd } = prepared.layout;
+    const open = tiles.filter(Boolean).length;
+    const start = indexOf(pathStart.x, pathStart.y);
+    const end = indexOf(pathEnd.x, pathEnd.y);
+    const cut = route
+      .flatMap((first) => {
+        const x = first % WIDTH;
+        const y = Math.floor(first / WIDTH);
+        return NEIGHBORS_4.map(([dx, dy]) => ({ x: x + dx, y: y + dy }))
+          .filter(({ x, y }) => x >= 0 && x < WIDTH && y >= 0 && y < HEIGHT)
+          .map(({ x, y }) => [first, indexOf(x, y)] as const);
+      })
+      .find(
+        ([first, second]) =>
+          first !== start &&
+          second !== start &&
+          first !== end &&
+          second !== end &&
+          tiles[second] &&
+          gridDistances(tiles, pathStart, new Set([first])).size === open - 1 &&
+          gridDistances(tiles, pathStart, new Set([first, second])).size < open - 2,
+      );
+    expect(cut).toBeDefined();
+    if (!cut) return;
+    const [first, second] = cut;
+    const placed = applyEditorCommand(prepared, {
+      kind: 'add',
+      propKind: 'boulder',
+      target: { x: first % WIDTH, y: Math.floor(first / WIDTH) },
+    });
+    expect(placed.ok).toBe(true);
+    if (!placed.ok) return;
+    expect(
+      applyEditorCommand(placed.document, {
+        kind: 'add',
+        propKind: 'boulder',
+        target: { x: second % WIDTH, y: Math.floor(second / WIDTH) },
+      }),
+    ).toMatchObject({
+      ok: false,
+      error: 'Keep both entrances connected and every cave chamber reachable.',
+    });
   });
 });

@@ -44,16 +44,24 @@ test('Cavern generates, edits, saves, reopens, and exports through the workbench
       character: 'Fungal',
     }),
   );
-  const tile = current.layout.tiles.findIndex(
-    (walkable, index) =>
-      walkable &&
+  const area = current.layout.encounter;
+  const tile = current.layout.route.find((index) => {
+    const x = index % 40;
+    const y = Math.floor(index / 40);
+    return (
+      x >= area.x &&
+      x < area.x + area.width &&
+      y >= area.y &&
+      y < area.y + area.height &&
       applyEditorCommand(current, {
         kind: 'add',
         propKind: 'stalagmite',
-        target: { x: index % 40, y: Math.floor(index / 40) },
-      }).ok,
-  );
-  expect(tile).toBeGreaterThanOrEqual(0);
+        target: { x, y },
+      }).ok
+    );
+  });
+  expect(tile).toBeDefined();
+  if (tile === undefined) throw new Error('No editable route tile inside the encounter area');
   await page.getByRole('button', { name: 'Add Stalagmite', exact: true }).click();
   await page.getByRole('spinbutton', { name: 'Column', exact: true }).fill(String((tile % 40) + 1));
   await page
