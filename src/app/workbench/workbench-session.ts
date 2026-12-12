@@ -65,6 +65,8 @@ function mapsWith(maps: SessionState['maps'], map: MapDocument): SessionState['m
       return { ...maps, courtyard: map };
     case 'tower':
       return { ...maps, tower: map };
+    case 'cavern':
+      return { ...maps, cavern: map };
     default:
       return assertNever(map);
   }
@@ -116,6 +118,7 @@ function initialState(): SessionState {
       forest: { selected: 'current' },
       courtyard: { selected: 'current' },
       tower: { selected: 'current' },
+      cavern: { selected: 'current' },
     },
     maps,
     drafts: initialDrafts(maps),
@@ -124,6 +127,7 @@ function initialState(): SessionState {
       forest: { past: [], future: [] },
       courtyard: { past: [], future: [] },
       tower: { past: [], future: [] },
+      cavern: { past: [], future: [] },
     },
   };
 }

@@ -61,8 +61,14 @@ async function snapshot(page: Page, name: string) {
   return saved.map;
 }
 async function position(page: Page, target: Point) {
-  await page.getByRole('spinbutton', { name: 'Column', exact: true }).fill(String(target.x + 1));
-  await page.getByRole('spinbutton', { name: 'Row', exact: true }).fill(String(target.y + 1));
+  const column = page.getByRole('spinbutton', { name: 'Column', exact: true });
+  const row = page.getByRole('spinbutton', { name: 'Row', exact: true });
+  const x = String(target.x + 1);
+  const y = String(target.y + 1);
+  if ((await column.inputValue()) !== x) await column.fill(x);
+  if ((await row.inputValue()) !== y) await row.fill(y);
+  await expect(column).toHaveValue(x);
+  await expect(row).toHaveValue(y);
 }
 async function png(page: Page) {
   const pending = page.waitForEvent('download');
@@ -157,7 +163,7 @@ test('Tower catalog and last-floor placement retain pending settings, per-floor 
     .click();
   await ready(page);
   expect(await snapshot(page, 'Tower replacement')).not.toHaveProperty('objectEdits');
-  await page.getByRole('button', { name: 'Undo change', exact: true }).click();
+  await page.getByRole('button', { name: 'Undo map change', exact: true }).click();
   expect(await snapshot(page, 'Tower recovered')).toEqual(expected);
 });
 
@@ -333,13 +339,17 @@ test('annotated Tower exports respect player/GM floor choices and download the e
   await expect(selector.locator(`option[value="${secret.number}"]`)).toHaveCount(0);
   await dialog.getByRole('checkbox', { name: 'Show secrets', exact: true }).check();
   await selector.selectOption(String(secret.number));
+  const image = dialog.getByRole('img', {
+    name: `Floor ${secret.number} PNG preview`,
+    exact: true,
+  });
+  await expect(image).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Download PNG', exact: true })).toBeEnabled({
     timeout: 10000,
   });
-  const image = dialog.getByRole('img'),
-    bytes = await image.evaluate(async (img: HTMLImageElement) =>
-      Array.from(new Uint8Array(await (await fetch(img.src)).arrayBuffer())),
-    );
+  const bytes = await image.evaluate(async (img: HTMLImageElement) =>
+    Array.from(new Uint8Array(await (await fetch(img.src)).arrayBuffer())),
+  );
   const download = page.waitForEvent('download');
   await dialog.getByRole('button', { name: 'Download PNG', exact: true }).click();
   const file = await download;
@@ -442,7 +452,10 @@ for (const style of ['spiral', 'separate'] as const)
     await page
       .locator('forge-object-editor')
       .screenshot({ path: `artifacts/tower-editor/${style}-stairs-ghost.png` });
+    const drop = await point(page, { x: command.target.x + 0.5, y: command.target.y + 0.5 });
+    await page.mouse.move(drop.x, drop.y);
     await page.mouse.up();
+    await expect(page.locator('.status')).toContainText('Map objects updated.');
     expect(await snapshot(page, `${style} stairs moved`)).toEqual(moved);
     const exported = await png(page);
     expect(exported.hash).not.toBe(original.hash);
@@ -526,6 +539,9 @@ test('a clear stair destination is accepted beside furniture below its visible c
   await position(page, target);
   await expect(page.getByRole('button', { name: 'Place object', exact: true })).toBeEnabled();
   await page.getByRole('button', { name: 'Focus floor', exact: true }).click();
+  await expect(page.getByRole('status', { name: 'Zoom level', exact: true })).not.toHaveText(
+    '100%',
+  );
   // Focus cancels staging; select the same clear position again at the closer zoom.
   await position(page, target);
   await expect(page.locator('.placement-status')).toContainText('Valid position');

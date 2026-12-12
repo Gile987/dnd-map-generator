@@ -144,6 +144,8 @@ export class Preview {
         navigation
       );
     }
+    if (m.type === 'cavern')
+      return `${m.objectEdits ? 'Customized cavern' : 'Cavern'} map for seed ${m.seed}. Irregular connected chambers and two open entrances. Stalagmites, boulders and rockfall block movement; cave moss and mushrooms are passable. A five-by-five encounter area starts clear. ${navigation}`;
     return (
       (m.objectEdits ? 'Customized forest clearing for seed ' : 'Forest clearing for seed ') +
       m.seed +

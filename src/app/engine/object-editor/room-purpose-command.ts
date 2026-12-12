@@ -143,6 +143,10 @@ export function applyRoomPurpose(
       : [],
   };
   const candidate: DungeonDocument = { ...map, objectEdits: edits };
+  const tryAnotherReroll = (): EditResult | undefined =>
+    reroll && attempt < 7
+      ? applyRoomPurpose(map, roomId, purpose, replaceCustomizations, true, attempt + 1)
+      : undefined;
   const blocked = dungeonInstances(candidate)
     .filter(
       (item) => item.prop.blocking && propCells(item.prop).some((cell) => contains(room, cell)),
@@ -151,12 +155,14 @@ export function applyRoomPurpose(
   if (
     blocked.length > Math.floor(room.width * room.height * DENSITY_BUDGETS[base.decoration.density])
   )
-    return {
-      ok: false,
-      error: 'That purpose exceeds this room’s blocking budget. Your map is unchanged.',
-    };
+    return (
+      tryAnotherReroll() ?? {
+        ok: false,
+        error: 'That purpose exceeds this room’s blocking budget. Your map is unchanged.',
+      }
+    );
   const error = authoredPlacementError(candidate);
   return error
-    ? { ok: false, error: `${error} Your map is unchanged.` }
+    ? (tryAnotherReroll() ?? { ok: false, error: `${error} Your map is unchanged.` })
     : { ok: true, document: candidate };
 }

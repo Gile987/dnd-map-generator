@@ -18,8 +18,9 @@ export const DUNGEON_GENERATOR_VERSION = '5.0.0';
  * reason. Dungeon and Forest streams continue on GENERATOR_VERSION.
  */
 export const COURTYARD_GENERATOR_VERSION = '5.0.0';
+export const CAVERN_GENERATOR_VERSION = '1.0.0';
 
-export const ALL_MAP_TYPES = ['dungeon', 'forest', 'courtyard', 'tower'] as const;
+export const ALL_MAP_TYPES = ['dungeon', 'forest', 'courtyard', 'tower', 'cavern'] as const;
 export type MapType = (typeof ALL_MAP_TYPES)[number];
 
 export function assertNever(value: never): never {
@@ -105,6 +106,9 @@ export type ForestScene = 'None' | 'Abandoned camp';
 export const ALL_FOREST_SCENES: readonly ForestScene[] = ['None', 'Abandoned camp'];
 
 export const DEFAULT_FOREST_CHARACTER: ForestCharacter = 'Verdant';
+export type CavernCharacter = 'Limestone' | 'Fungal';
+export const ALL_CAVERN_CHARACTERS: readonly CavernCharacter[] = ['Limestone', 'Fungal'];
+export const DEFAULT_CAVERN_CHARACTER: CavernCharacter = 'Limestone';
 
 export const ALL_FOREST_CHARACTERS: readonly ForestCharacter[] = [
   'Verdant',
@@ -148,6 +152,12 @@ export interface ForestSettings {
   readonly character: ForestCharacter;
   readonly scene?: ForestScene;
   readonly landmark?: ForestLandmark;
+}
+
+export interface CavernSettings {
+  readonly seed: string;
+  readonly density: Density;
+  readonly character: CavernCharacter;
 }
 
 export interface CourtyardSettings {
@@ -195,6 +205,7 @@ export type MapSettings =
   | (DungeonSettings & { readonly mapType: 'dungeon' })
   | (ForestSettings & { readonly mapType: 'forest' })
   | (CourtyardSettings & { readonly mapType: 'courtyard' })
+  | (CavernSettings & { readonly mapType: 'cavern' })
   | (TowerSettings & { readonly mapType: 'tower' });
 
 export const DUNGEON_PROP_KINDS = [
@@ -241,6 +252,9 @@ export const FOREST_PROP_KINDS = [
   ...FALLEN_TREE_PROP_KINDS,
 ] as const;
 
+export const CAVERN_PROP_KINDS = ['stalagmite', 'boulder', 'rubble', 'mushroom', 'moss'] as const;
+export type CavernPropKind = (typeof CAVERN_PROP_KINDS)[number];
+
 export type DungeonPropKind = (typeof DUNGEON_PROP_KINDS)[number];
 export type ForestPropKind = (typeof FOREST_PROP_KINDS)[number];
 export const WAGON_PROP_KINDS = [
@@ -267,6 +281,7 @@ export type PropKind =
   | SharedPropKind
   | DungeonPropKind
   | ForestPropKind
+  | CavernPropKind
   | 'low_rubble'
   | 'dry_fountain'
   | 'stone_well'
@@ -283,6 +298,7 @@ export const ALL_PROP_KINDS: readonly PropKind[] = [
   ...new Set<PropKind>([
     ...DUNGEON_PROP_KINDS,
     ...FOREST_PROP_KINDS,
+    ...CAVERN_PROP_KINDS,
     'low_rubble',
     'dry_fountain',
     'cauldron',
@@ -303,6 +319,10 @@ export function isDungeonPropKind(kind: PropKind): kind is DungeonPropKind {
 
 export function isForestPropKind(kind: PropKind): kind is ForestPropKind {
   return FOREST_PROP_KINDS.some((candidate) => candidate === kind);
+}
+
+export function isCavernPropKind(kind: PropKind): kind is CavernPropKind {
+  return CAVERN_PROP_KINDS.some((candidate) => candidate === kind);
 }
 
 export interface Prop extends Point {
@@ -349,6 +369,25 @@ export interface ForestLayout {
   readonly pathEnd: Point;
 }
 
+export interface CavernLayout extends ForestLayout {
+  readonly encounter: TileArea;
+}
+
+export interface Cavern {
+  readonly objectEdits?: never;
+  readonly type: 'cavern';
+  readonly version: string;
+  readonly seed: string;
+  readonly layout: CavernLayout;
+  readonly decoration: {
+    readonly props: readonly Prop[];
+    readonly density: Density;
+    readonly character: CavernCharacter;
+    readonly revision: number;
+  };
+  readonly surfaceSeed: number;
+}
+
 export interface Dungeon {
   /** Authored documents are deliberately excluded from generator inputs. */
   readonly objectEdits?: never;
@@ -372,7 +411,7 @@ export interface ForestClearing {
   readonly surfaceSeed: number;
 }
 
-export type GeneratedMap = Dungeon | ForestClearing | RuinedCourtyard | Tower;
+export type GeneratedMap = Dungeon | ForestClearing | RuinedCourtyard | Tower | Cavern;
 
 export type { MapDocument, DungeonDocument, EditableMapDocument } from './object-editor/document';
 
@@ -381,6 +420,10 @@ export type GenerationResult =
 
 export type ForestGenerationResult =
   | { readonly ok: true; readonly map: ForestClearing }
+  | { readonly ok: false; readonly error: string };
+
+export type CavernGenerationResult =
+  | { readonly ok: true; readonly map: Cavern }
   | { readonly ok: false; readonly error: string };
 
 export const indexOf = (x: number, y: number): number => y * WIDTH + x;
@@ -416,6 +459,7 @@ export function isBlockingProp(kind: PropKind): boolean {
     kind === 'broken_column' ||
     kind === 'abandoned_brazier' ||
     kind === 'boulder' ||
+    kind === 'stalagmite' ||
     kind === 'tent' ||
     kind === 'supply_bundle' ||
     kind === 'dining_table' ||
@@ -445,6 +489,7 @@ export function mapDimensions(map: MapDocument): { width: number; height: number
     case 'dungeon':
     case 'forest':
     case 'courtyard':
+    case 'cavern':
       return { width: WIDTH, height: HEIGHT };
     default:
       return assertNever(map);

@@ -99,6 +99,7 @@ test('ritual picker is illustrated and searchable, drafts stay pending, and hist
   await openAppearance(page);
   await page.getByRole('radio', { name: 'Cluttered', exact: true }).check();
   await page.getByRole('button', { name: 'Generate dungeon', exact: true }).click();
+  await expect(page.locator('#map-summary')).toContainText('Crypt');
   const crypt = await snapshot(page, 'Crypt ritual');
   expect(crypt.decoration).toMatchObject({
     ritual: true,
@@ -109,6 +110,7 @@ test('ritual picker is illustrated and searchable, drafts stay pending, and hist
   expect(crypt.layout).toEqual(original.layout);
   await setAddition(page, 'Ritual site', false);
   await page.getByRole('button', { name: 'Generate dungeon', exact: true }).click();
+  await expect(page.locator('#map-summary')).not.toContainText('Ritual site');
   const removed = await snapshot(page, 'No ritual');
   expect(removed.decoration).not.toHaveProperty('ritual');
   expect(removed.decoration.props.some((p) => p.kind.startsWith('ritual_'))).toBe(false);
@@ -129,6 +131,7 @@ test('ritual snapshots survive refresh and single-map sharing with exact PNGs an
   expect(before.name).toContain('-ritual-site-');
   await page.reload();
   await page.locator('.saved-item').getByRole('button', { name: 'Open', exact: true }).click();
+  await openAppearance(page);
   await expect(selectedAddition(page, 'Ritual site')).toBeVisible();
   expect(await png(page)).toEqual(before);
   const pending = page.waitForEvent('download');

@@ -100,6 +100,19 @@ test('reroll changes only the selected room, can repeat, and survives saving', (
   expect(parseSavedMap(saved(second.document))?.map).toEqual(second.document);
 });
 
+test('a repeated reroll retries a generated arrangement that overlaps existing objects', () => {
+  const base = fixture({ seed: 'mosslit-sanctum', roomCount: 6 });
+  const room = base.layout.rooms.find((item) => !roomProtection(base, item));
+  if (!room) throw Error('Missing ordinary room');
+  const first = applyRoomPurpose(base, room.id, 'General', false, true);
+  if (!first.ok) throw Error(first.error);
+  const second = applyRoomPurpose(first.document, room.id, 'General', true, true);
+  if (!second.ok) throw Error(second.error);
+  expect(second.document).not.toEqual(first.document);
+  expect(second.document.layout).toBe(base.layout);
+  expect(parseSavedMap(saved(second.document))?.map).toEqual(second.document);
+});
+
 test('room customizations require confirmation and outside edits remain untouched', () => {
   const base = fixture(),
     room = roomFor(base),

@@ -5,16 +5,19 @@ import type { DungeonDrawing } from './document';
 import type { ForestDrawing } from './forest-document';
 import type { CourtyardDrawing } from './courtyard-document';
 import type { TowerDrawing } from './tower-document';
+import type { CavernDrawing } from './cavern-document';
 import type { ObjectCommand, ObjectEditResult } from './object-command';
 import type { ObjectSelection } from './object-selection';
 import { applyObjectCommand, proposeObjectCommand } from './commands';
 import { applyForestCommand, proposeForestCommand } from './forest-commands';
 import { applyCourtyardCommand, proposeCourtyardCommand } from './courtyard-commands';
 import { applyTowerCommand, proposeTowerCommand } from './tower-commands';
+import { applyCavernCommand, proposeCavernCommand } from './cavern-commands';
 import { DUNGEON_PALETTE, dungeonCapability } from './catalog';
 import { FOREST_PALETTE, forestCapability } from './forest-catalog';
 import { COURTYARD_PALETTE, courtyardCapability } from './courtyard-catalog';
 import { TOWER_PALETTE, towerCapability } from './tower-catalog';
+import { CAVERN_PALETTE, cavernCapability } from './cavern-catalog';
 import { dungeonInstances, resolveDungeon } from './document';
 import { forestInstances, resolveForest, orderedForestObjects } from './forest-document';
 import {
@@ -23,10 +26,12 @@ import {
   orderedCourtyardObjects,
 } from './courtyard-document';
 import { towerInstances, resolveTower, orderedTowerObjects } from './tower-document';
+import { cavernInstances, resolveCavern, orderedCavernObjects } from './cavern-document';
 import { dungeonSelections } from './dungeon-selection';
 import { forestSelections } from './forest-rules';
 import { courtyardSelections } from './courtyard-rules';
 import { towerSelections } from './tower-rules';
+import { cavernSelections } from './cavern-rules';
 import { orderedDungeonObjects } from './dungeon-drawing-order';
 
 type DocumentFor<K extends MapType> = Extract<EditableMapDocument, { type: K }>;
@@ -35,6 +40,7 @@ type DrawingFor<K extends MapType> = {
   forest: ForestDrawing;
   courtyard: CourtyardDrawing;
   tower: TowerDrawing;
+  cavern: CavernDrawing;
 }[K];
 interface MapEditor<K extends MapType> {
   readonly apply: (map: DocumentFor<K>, command: ObjectCommand) => ObjectEditResult<DocumentFor<K>>;
@@ -99,5 +105,15 @@ export const MAP_EDITORS = {
     capability: towerCapability,
     ordered: orderedTowerObjects,
     resolve: resolveTower,
+  },
+  cavern: {
+    apply: applyCavernCommand,
+    propose: proposeCavernCommand,
+    instances: cavernInstances,
+    selections: cavernSelections,
+    palette: CAVERN_PALETTE,
+    capability: cavernCapability,
+    ordered: orderedCavernObjects,
+    resolve: resolveCavern,
   },
 } satisfies { readonly [K in MapType]: MapEditor<K> };

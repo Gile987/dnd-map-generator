@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { createCanvas } from '@napi-rs/canvas';
+import { platformPixelBaseline } from '../../../tests/platform-pixel-baseline';
 import { describe, expect, test } from 'vitest';
 import { generateCourtyard } from '../engine/courtyard-generate';
 import { generateForestClearing } from '../engine/forest-generate';
@@ -172,7 +173,7 @@ describe('current artwork baselines', () => {
     },
   ] as const)('dungeon pixels are unchanged: $name, grid=$grid', ({ preset, grid, expected }) => {
     const map = preset ? completeDungeon(preset) : showcaseDungeon();
-    expect(dungeonHash(map, grid)).toBe(expected);
+    expect(dungeonHash(map, grid)).toBe(platformPixelBaseline(expected));
   });
 
   test.each([
@@ -235,7 +236,7 @@ describe('current artwork baselines', () => {
     (kind, character, grid, expected) => {
       const map =
         kind === 'complete-forest' ? completeForest(character) : generatedForest(character);
-      expect(forestHash(map, grid)).toBe(expected);
+      expect(forestHash(map, grid)).toBe(platformPixelBaseline(expected));
     },
   );
 
@@ -293,7 +294,7 @@ describe('current artwork baselines', () => {
   ] as const)(
     'courtyard pixels are unchanged for %s (%s) with grid=%s',
     (_kind, character, grid, expected) => {
-      expect(courtyardHash(generatedCourtyard(character), grid)).toBe(expected);
+      expect(courtyardHash(generatedCourtyard(character), grid)).toBe(platformPixelBaseline(expected));
     },
   );
 
@@ -351,7 +352,7 @@ describe('current artwork baselines', () => {
   ] as const)(
     'courtyard well pixels are unchanged for %s (%s) with grid=%s',
     (_kind, character, grid, expected) => {
-      expect(courtyardHash(generatedCourtyard(character, true), grid)).toBe(expected);
+      expect(courtyardHash(generatedCourtyard(character, true), grid)).toBe(platformPixelBaseline(expected));
     },
   );
 

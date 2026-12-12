@@ -71,6 +71,9 @@ for (const width of [1440, 320])
     await expect(purpose).toHaveValue('Barracks');
     expect(await save(page, 'Before applying room')).toEqual(base);
     await apply.click();
+    await expect(
+      page.getByRole('button', { name: 'Undo map change', exact: true }),
+    ).toHaveAttribute('title', 'Undo change (1 available)');
     await ready(page);
     const chosen = await save(page, 'Chosen barracks'),
       expected = applyRoomPurpose(base, room.id, 'Barracks');
@@ -79,8 +82,14 @@ for (const width of [1440, 320])
     await expect(page.locator('#seed')).toHaveValue('pending-room-choice');
     await expect(page.locator('forge-room-purpose-editor')).toBeVisible();
     await page.getByRole('button', { name: 'Undo map change', exact: true }).click();
+    await expect(
+      page.getByRole('button', { name: 'Undo map change', exact: true }),
+    ).toHaveAttribute('title', 'Undo change (0 available)');
     expect(await save(page, 'Undo room choice')).toEqual(base);
     await page.getByRole('button', { name: 'Redo map change', exact: true }).click();
+    await expect(
+      page.getByRole('button', { name: 'Undo map change', exact: true }),
+    ).toHaveAttribute('title', 'Undo change (1 available)');
     expect(await save(page, 'Redo room choice')).toEqual(chosen);
     await purpose.selectOption('Storeroom');
     await expect(apply).toBeDisabled();
@@ -89,6 +98,9 @@ for (const width of [1440, 320])
       .getByRole('checkbox', { name: 'Replace this room’s object customizations', exact: true })
       .check();
     await apply.click();
+    await expect(
+      page.getByRole('button', { name: 'Undo map change', exact: true }),
+    ).toHaveAttribute('title', 'Undo change (2 available)');
     await ready(page);
     const stores = await save(page, 'Chosen storeroom');
     expect(stores.objectEdits?.roomPurposes).toContainEqual({
@@ -130,6 +142,10 @@ test('reroll one room, confirm a second reroll, undo, and reopen the saved resul
     .selectOption(String(room.id));
   const reroll = page.getByRole('button', { name: 'Reroll this room', exact: true });
   await reroll.click();
+  await expect(page.getByRole('button', { name: 'Undo map change', exact: true })).toHaveAttribute(
+    'title',
+    'Undo change (1 available)',
+  );
   await ready(page);
   const first = await save(page, 'First reroll');
   const expected = applyRoomPurpose(base, room.id, 'General', false, true);
@@ -140,6 +156,10 @@ test('reroll one room, confirm a second reroll, undo, and reopen the saved resul
     .getByRole('checkbox', { name: 'Replace this room’s object customizations', exact: true })
     .check();
   await reroll.click();
+  await expect(page.getByRole('button', { name: 'Undo map change', exact: true })).toHaveAttribute(
+    'title',
+    'Undo change (2 available)',
+  );
   await ready(page);
   const second = await save(page, 'Second reroll');
   expect(second).not.toEqual(first);

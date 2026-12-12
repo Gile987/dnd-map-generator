@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { createCanvas } from '@napi-rs/canvas';
+import { platformPixelBaseline } from '../../../tests/platform-pixel-baseline';
 import { expect, test } from 'vitest';
 import fixture from '../save/fixtures/forest-additions-current.json';
 import { parseBundle } from '../save/save-format';
@@ -51,7 +52,9 @@ test.each(baselines)(
       const canvas = createCanvas(1280, 960),
         ctx = canvas.getContext('2d');
       renderMap(ctx, map, { grid, pixelsPerTile: 32 });
-      expect(hash(ctx.getImageData(0, 0, 1280, 960).data)).toBe(grid ? withGrid : withoutGrid);
+      expect(hash(ctx.getImageData(0, 0, 1280, 960).data)).toBe(
+        platformPixelBaseline(grid ? withGrid : withoutGrid),
+      );
     }
     expect(fixture).toEqual(before);
   },

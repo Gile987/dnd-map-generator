@@ -11,7 +11,6 @@ import {
 } from '@angular/core';
 import type { MapDocument } from '../../engine/model';
 import { downloadBlob } from '../../browser/download';
-import { configuredExportFilename, createPng } from '../../rendering/export';
 import { exportBounds } from '../../rendering/export-bounds';
 import { EXPORT_PRESETS, exportDimensions, exportGuidance } from '../../rendering/export-presets';
 import type { ExportPreset } from '../../rendering/export-presets';
@@ -130,6 +129,7 @@ export class ExportOptions {
       const firstFrame = requestAnimationFrame(() => {
         secondFrame = requestAnimationFrame(async () => {
           try {
+            const { createPng } = await import('../../rendering/export');
             const blob = await createPng(
               map,
               grid,
@@ -241,12 +241,13 @@ export class ExportOptions {
     this.retry.update((value) => value + 1);
   }
 
-  protected download(): void {
+  protected async download(): Promise<void> {
     const preview = this.ready();
     if (this.disabled() || !preview) return;
     this.downloadError.set('');
     this.notice.set('');
     try {
+      const { configuredExportFilename } = await import('../../rendering/export');
       downloadBlob(
         preview.blob,
         configuredExportFilename(

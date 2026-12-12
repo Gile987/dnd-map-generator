@@ -133,6 +133,7 @@ test('table footprints and orientations survive refresh and portable backups', a
   const saved = await snapshot(page, 'Portable table');
   await page.reload();
   await page.locator('.saved-item').getByRole('button', { name: 'Open', exact: true }).click();
+  await openAppearance(page);
   await expect(selectedAddition(page, 'Dining table')).toBeVisible();
   const pending = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download backup', exact: true }).click();
@@ -147,6 +148,7 @@ test('table footprints and orientations survive refresh and portable backups', a
     await fresh.setInputFiles('.import-label input', path);
     await expect(fresh.locator('.library-message .notice')).toHaveText('Imported 1 map.');
     await fresh.locator('.saved-item').getByRole('button', { name: 'Open', exact: true }).click();
+    await openAppearance(fresh);
     await expect(selectedAddition(fresh, 'Dining table')).toBeVisible();
     expect(await snapshot(fresh, 'Imported table')).toEqual(saved);
   } finally {

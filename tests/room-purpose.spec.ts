@@ -95,6 +95,7 @@ for (const width of [1440, 320])
       .getByRole('button', { name: 'Open', exact: true })
       .click();
     await ready(page);
+    await openAppearance(page);
     await expect(control).toHaveValue('Storerooms');
     expect((await png(page)).hash).toBe(image.hash);
     // Generated furnishings remain independent, removable editor objects.

@@ -92,10 +92,10 @@ test('Dungeon movement preserves pending settings and pins, shares undo history,
   await expect(page.getByRole('button', { name: 'Edit objects', exact: true })).toBeDisabled();
   expect((await png(page)).bytes).toEqual(original.bytes);
   await page.getByRole('button', { name: 'Current', exact: true }).click();
-  await page.getByRole('button', { name: 'Undo change', exact: true }).click();
+  await page.getByRole('button', { name: 'Undo map change', exact: true }).click();
   await settled(page);
   expect((await png(page)).bytes).toEqual(original.bytes);
-  await page.getByRole('button', { name: 'Redo change', exact: true }).click();
+  await page.getByRole('button', { name: 'Redo map change', exact: true }).click();
   await settled(page);
   expect((await png(page)).bytes).toEqual(image.bytes);
   await page
@@ -103,7 +103,7 @@ test('Dungeon movement preserves pending settings and pins, shares undo history,
     .click();
   await settled(page);
   await expect(page.locator('#settings-error')).toBeEmpty();
-  await page.getByRole('button', { name: 'Undo change', exact: true }).click();
+  await page.getByRole('button', { name: 'Undo map change', exact: true }).click();
   await settled(page);
   expect((await png(page)).bytes).toEqual(image.bytes);
   const downloading = page.waitForEvent('download');
@@ -190,7 +190,7 @@ test('catalog insertion, invalid placement and cancellation keep accepted object
   expect(accepted.map.objectEdits?.added).toHaveLength(1);
   await page.getByRole('button', { name: 'Reset customizations', exact: true }).click();
   expect((await png(page)).bytes).toEqual(original.bytes);
-  await page.getByRole('button', { name: 'Undo change', exact: true }).click();
+  await page.getByRole('button', { name: 'Undo map change', exact: true }).click();
   await settled(page);
   expect((await snapshot(page, 'Restored insertion')).map).toEqual(accepted.map);
   await page.getByRole('radio', { name: 'Forest', exact: true }).check();
@@ -350,10 +350,10 @@ test('removing a blocker makes room for a catalog replacement and both actions a
   await page.getByRole('button', { name: 'Place object', exact: true }).click();
   const replaced = await snapshot(page, 'Replacement');
   expect(replaced.map.objectEdits?.added[0]?.prop.kind).toBe('barrel');
-  await page.getByRole('button', { name: 'Undo change', exact: true }).click();
+  await page.getByRole('button', { name: 'Undo map change', exact: true }).click();
   await settled(page);
   expect((await snapshot(page, 'Undo replacement')).map).toEqual(removed.document);
-  await page.getByRole('button', { name: 'Undo change', exact: true }).click();
+  await page.getByRole('button', { name: 'Undo map change', exact: true }).click();
   await settled(page);
   expect((await snapshot(page, 'Undo removal')).map).toEqual(before.map);
 });

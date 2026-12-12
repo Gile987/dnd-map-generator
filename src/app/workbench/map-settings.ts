@@ -2,10 +2,12 @@ import { DEFAULT_TOWER_STAIR_STYLE, towerStairStyle } from '../engine/tower';
 import type { TowerDocument } from '../engine/object-editor/tower-document';
 import type { ForestDocument } from '../engine/object-editor/forest-document';
 import type { CourtyardDocument } from '../engine/object-editor/courtyard-document';
+import type { CavernDocument } from '../engine/object-editor/cavern-document';
 import type { DungeonDocument, MapType } from '../engine/model';
 import { assertNever } from '../engine/model';
 import type {
   CourtyardDraft,
+  CavernDraft,
   DungeonDraft,
   ForestDraft,
   SettingsDrafts,
@@ -17,6 +19,7 @@ export interface MapCollection {
   readonly forest: ForestDocument;
   readonly courtyard: CourtyardDocument;
   readonly tower: TowerDocument;
+  readonly cavern: CavernDocument;
 }
 
 export interface MapSettingsState {
@@ -105,6 +108,16 @@ export const MAP_SETTINGS = {
             : NaN) !== (decoration.observatoryFloor ?? null),
     };
   },
+  cavern: (draft: CavernDraft, map: CavernDocument): MapSettingsState => {
+    const layoutPending = draft.seed.trim() !== map.seed;
+    return {
+      layoutPending,
+      pending:
+        layoutPending ||
+        draft.density !== map.decoration.density ||
+        draft.character !== map.decoration.character,
+    };
+  },
 } satisfies { readonly [K in MapType]: MapSettingsDefinition<K> };
 
 export function mapSettingsState(
@@ -121,6 +134,8 @@ export function mapSettingsState(
       return MAP_SETTINGS.courtyard(drafts.courtyard, maps.courtyard);
     case 'tower':
       return MAP_SETTINGS.tower(drafts.tower, maps.tower);
+    case 'cavern':
+      return MAP_SETTINGS.cavern(drafts.cavern, maps.cavern);
     default:
       return assertNever(type);
   }

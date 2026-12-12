@@ -104,9 +104,11 @@ test('study artwork survives refresh and portable backup import', async ({ page,
   await page.goto('/');
   await setAddition(page, 'Forgotten study');
   await page.getByRole('button', { name: 'Generate dungeon' }).click();
+  await expect(page.locator('#map-summary')).toContainText('Forgotten study');
   const saved = await snapshot(page, 'Portable study');
   await page.reload();
   await page.locator('.saved-item').getByRole('button', { name: 'Open', exact: true }).click();
+  await openAppearance(page);
   await expect(selectedAddition(page, 'Forgotten study')).toBeVisible();
   const pending = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download backup', exact: true }).click();
@@ -121,6 +123,7 @@ test('study artwork survives refresh and portable backup import', async ({ page,
     await fresh.setInputFiles('.import-label input', path);
     await expect(fresh.locator('.library-message .notice')).toHaveText('Imported 1 map.');
     await fresh.locator('.saved-item').getByRole('button', { name: 'Open', exact: true }).click();
+    await openAppearance(fresh);
     await expect(selectedAddition(fresh, 'Forgotten study')).toBeVisible();
     expect(await snapshot(fresh, 'Imported study')).toEqual(saved);
   } finally {

@@ -146,6 +146,7 @@ test('courtyard saves and backups reopen exact artwork and PNGs after a refresh'
   await page.getByRole('button', { name: 'Open', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Ruined Courtyard', exact: true })).toBeVisible();
   await settled(page);
+  await openAppearance(page);
   await expect(
     page.getByRole('button', { name: 'Remove Dry fountain', exact: true }),
   ).toBeVisible();
@@ -212,6 +213,10 @@ for (const width of [1440, 768, 320])
     );
     const radio = page.getByRole('radio', { name: 'Courtyard', exact: true });
     await radio.focus();
+    await page.keyboard.press('Tab');
+    await expect(
+      page.locator('details.settings-section').first().locator(':scope > summary'),
+    ).toBeFocused();
     await page.keyboard.press('Tab');
     expect(await page.getByLabel('World seed').evaluate((el) => el.matches(':focus-visible'))).toBe(
       true,

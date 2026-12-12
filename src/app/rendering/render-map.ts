@@ -19,6 +19,9 @@ export function renderMap(ctx: DrawingContext, map: MapDocument, options: Render
     case 'courtyard':
       MAP_RENDERERS.courtyard(ctx, map, options);
       break;
+    case 'cavern':
+      MAP_RENDERERS.cavern(ctx, map, options);
+      break;
     default:
       assertNever(map);
   }

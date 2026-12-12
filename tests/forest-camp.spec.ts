@@ -102,6 +102,7 @@ test('a camp survives refresh and a current-format backup imported into an empty
   const saved = await snapshot(page, 'Portable camp');
   await page.reload();
   await page.locator('.saved-item').getByRole('button', { name: 'Open', exact: true }).click();
+  await openAppearance(page);
   await expect(selectedAddition(page, 'Abandoned camp')).toBeVisible();
   const pending = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download backup', exact: true }).click();
@@ -116,6 +117,7 @@ test('a camp survives refresh and a current-format backup imported into an empty
     await fresh.setInputFiles('.import-label input', path);
     await expect(fresh.locator('.library-message .notice')).toHaveText('Imported 1 map.');
     await fresh.locator('.saved-item').getByRole('button', { name: 'Open', exact: true }).click();
+    await openAppearance(fresh);
     await expect(selectedAddition(fresh, 'Abandoned camp')).toBeVisible();
     expect(await snapshot(fresh, 'Imported snapshot')).toEqual(saved);
   } finally {

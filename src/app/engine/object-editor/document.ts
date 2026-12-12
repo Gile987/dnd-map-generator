@@ -1,6 +1,7 @@
 import type { TowerDocument, AuthoredTower } from './tower-document';
 import type { ForestDocument, AuthoredForest } from './forest-document';
 import type { CourtyardDocument, AuthoredCourtyard } from './courtyard-document';
+import type { CavernDocument, AuthoredCavern } from './cavern-document';
 import type { DoorStates } from '../dungeon-doors';
 import { groupRotation, transformedGroup, transformedGroupProp } from './group-rotation';
 import type { GroupTransform } from './group-rotation';
@@ -50,9 +51,9 @@ export interface DoorDungeon extends Omit<Dungeon, 'doorStates'> {
 }
 export type DungeonDocument = Dungeon | DoorDungeon | AuthoredDungeon;
 export type MapDocument =
-  GeneratedMap | DoorDungeon | AuthoredDungeon | AuthoredCourtyard | AuthoredForest | AuthoredTower;
+  GeneratedMap | DoorDungeon | AuthoredDungeon | AuthoredCourtyard | AuthoredForest | AuthoredTower | AuthoredCavern;
 export type EditableMapDocument =
-  DungeonDocument | CourtyardDocument | ForestDocument | TowerDocument;
+  DungeonDocument | CourtyardDocument | ForestDocument | TowerDocument | CavernDocument;
 export interface GroupArtworkTransform {
   readonly base: Dungeon;
   readonly group: DungeonGroup;

@@ -66,7 +66,7 @@ test('keyboard jumps focus headings, continue into controls, and respect the add
   );
   await page.screenshot({ path: 'artifacts/f19/map-keyboard.png' });
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('checkbox', { name: 'Grid', exact: true })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Shuffle details', exact: true })).toBeFocused();
   await jump(page, 'Library', true);
   await page.keyboard.press('Tab');
   await expect(page.locator('#save-name')).toBeFocused();

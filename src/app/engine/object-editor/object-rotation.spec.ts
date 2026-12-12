@@ -4,6 +4,7 @@ import { editorFixture } from '../../../../scripts/editor-test-support';
 import { forestEditorFixture } from '../../../../scripts/forest-editor-test-support';
 import { courtyardEditorFixture } from '../../../../scripts/courtyard-editor-test-support';
 import { towerEditorFixture } from '../../../../scripts/tower-editor-test-support';
+import { generateCavern } from '../cavern-generate';
 import { mapDimensions } from '../model';
 import type { EditableMapDocument, Point, QuarterTurn } from '../model';
 import { applyEditorCommand } from './editor-commands';
@@ -12,11 +13,14 @@ import { towerFloorAt } from '../tower';
 import { makeSavedMap, parseBundle, parseSavedMap, serializeBundle } from '../../save/save-format';
 import type { ObjectCommand } from './object-command';
 
+const cavern = generateCavern({ seed: 'rotation-cavern', density: 'Balanced', character: 'Limestone' });
+if (!cavern.ok) throw new Error(cavern.error);
 const sources = {
   dungeon: editorFixture(),
   forest: forestEditorFixture(),
   courtyard: courtyardEditorFixture(),
   tower: towerEditorFixture({ floorCount: 3, portalFloor: null }),
+  cavern: cavern.map,
 };
 function accept(map: EditableMapDocument, command: ObjectCommand): EditableMapDocument {
   const result = applyEditorCommand(map, command);
@@ -50,6 +54,7 @@ const prepared = {
   forest: clear(sources.forest),
   courtyard: clear(sources.courtyard),
   tower: clear(sources.tower),
+  cavern: clear(sources.cavern),
 };
 
 for (const [type, map] of Object.entries(prepared)) {

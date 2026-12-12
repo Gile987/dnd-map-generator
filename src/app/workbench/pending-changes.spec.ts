@@ -6,6 +6,7 @@ import {
   courtyardDraftForMap,
   dungeonDraftForMap,
   forestDraftForMap,
+  cavernDraftForMap,
 } from './settings-draft';
 import type { SettingsDraft } from './settings-draft';
 import { WorkbenchSession } from './workbench-session';
@@ -13,6 +14,7 @@ import type { MapDocument } from '../engine/model';
 
 function draftFor(map: MapDocument): SettingsDraft {
   if (map.type === 'tower') return towerDraftForMap(map);
+  if (map.type === 'cavern') return cavernDraftForMap(map);
   return map.type === 'dungeon'
     ? dungeonDraftForMap(map)
     : map.type === 'forest'
@@ -20,7 +22,7 @@ function draftFor(map: MapDocument): SettingsDraft {
       : courtyardDraftForMap(map);
 }
 
-describe.each(['dungeon', 'forest', 'courtyard'] as const)('%s pending changes', (type) => {
+describe.each(['dungeon', 'forest', 'courtyard', 'cavern'] as const)('%s pending changes', (type) => {
   test('describes only semantic edits without mutating the accepted map or raw draft', () => {
     const session = new WorkbenchSession();
     session.selectMapType(type);

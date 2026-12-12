@@ -1,9 +1,11 @@
 import { generateCourtyard } from '../engine/courtyard-generate';
 import { generateDungeon } from '../engine/generate';
 import { generateForestClearing } from '../engine/forest-generate';
+import { generateCavern } from '../engine/cavern-generate';
 import { HEIGHT, WIDTH, contains } from '../engine/model';
 import type {
   CourtyardCharacter,
+  CavernCharacter,
   DecorationPreset,
   ForestCharacter,
   GeneratedMap,
@@ -13,7 +15,8 @@ import type {
 export type CharacterSample =
   | { readonly type: 'dungeon'; readonly id: DecorationPreset }
   | { readonly type: 'forest'; readonly id: ForestCharacter }
-  | { readonly type: 'courtyard'; readonly id: CourtyardCharacter };
+  | { readonly type: 'courtyard'; readonly id: CourtyardCharacter }
+  | { readonly type: 'cavern'; readonly id: CavernCharacter };
 
 function frame(x: number, y: number, width: number, height: number): TileArea {
   const w = Math.max(width, height * 1.6);
@@ -75,6 +78,19 @@ export function characterSample(choice: CharacterSample): {
     return {
       map: result.map,
       region: frame(b.x + b.width / 2, b.y + b.height / 2, b.width - 14, b.height - 12),
+    };
+  }
+  if (choice.type === 'cavern') {
+    const result = generateCavern({
+      seed: 'character-showcase',
+      density: 'Balanced',
+      character: choice.id,
+    });
+    if (!result.ok) throw new Error(result.error);
+    const area = result.map.layout.encounter;
+    return {
+      map: result.map,
+      region: frame(area.x + 2.5, area.y + 2.5, 13, 8),
     };
   }
   const result = generateForestClearing({

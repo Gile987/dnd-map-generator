@@ -13,7 +13,6 @@ import {
   viewChild,
 } from '@angular/core';
 import type { MapDocument, MapType } from './engine/model';
-import { downloadPng } from './rendering/export';
 import { mapDimensions } from './engine/model';
 import { PIXELS_PER_TILE } from './rendering/resolution';
 import { Icon } from './icon';
@@ -24,6 +23,13 @@ import { WorkbenchSession } from './workbench/workbench-session';
 import { ExportOptions } from './workbench/export-options/export-options';
 import type { DraftChange } from './workbench/settings-draft';
 import type { Candidate } from './workbench/workbench-session';
+import {
+  MAP_GENERATED_STATUS,
+  MAP_LEGENDS,
+  MAP_OPENED_STATUS,
+  MAP_RESTORED_STATUS,
+  MAP_SHUFFLED_STATUS,
+} from './workbench/presentation';
 
 type Operation = 'generation' | 'details' | 'export';
 
@@ -54,6 +60,7 @@ export class App {
   private workbenchScroll = { x: 0, y: 0 };
   private readonly mapType = this.session.mapType;
   protected readonly map = this.session.map;
+  protected readonly mapLegend = computed(() => MAP_LEGENDS[this.map().type]);
   protected readonly currentMap = this.session.currentMap;
   protected readonly comparison = this.session.comparison;
   protected readonly draft = this.session.draft;
@@ -130,15 +137,7 @@ export class App {
     if (type === this.mapType()) return;
     await this.run('generation', () => {
       this.session.selectMapType(type);
-      if (type === 'tower') {
-        this.status.set('Tower restored. Follow the matching floor connections.');
-      } else if (type === 'courtyard') {
-        this.status.set('Ruined courtyard restored. Four open approaches await.');
-      } else if (type === 'forest') {
-        this.status.set('Forest clearing restored. A woodland path awaits.');
-      } else {
-        this.status.set('Dungeon restored. Let the story begin.');
-      }
+      this.status.set(MAP_RESTORED_STATUS[type]);
     });
   }
 
@@ -195,15 +194,7 @@ export class App {
     await this.run('details', () => {
       if (!this.session.shuffle())
         throw new Error('Those details could not be shuffled. Your displayed map is unchanged.');
-      this.status.set(
-        this.map().type === 'tower'
-          ? 'Details shuffled. Floors, connections, and stonework are preserved.'
-          : this.map().type === 'courtyard'
-            ? 'Details shuffled. Courtyard walls, approaches, and paving are preserved.'
-            : this.map().type === 'dungeon'
-              ? 'Details shuffled. Your layout and floor texture are preserved.'
-              : 'Details shuffled. The clearing layout is preserved.',
-      );
+      this.status.set(MAP_SHUFFLED_STATUS[this.map().type]);
     });
   }
 
@@ -223,19 +214,12 @@ export class App {
     this.session.openSaved(map);
     this.attempted.set(false);
     this.error.set('');
-    this.status.set(
-      map.type === 'tower'
-        ? 'Tower opened from your library.'
-        : map.type === 'courtyard'
-          ? 'Courtyard opened from your library.'
-          : map.type === 'dungeon'
-            ? 'Map opened from your library.'
-            : 'Clearing opened from your library.',
-    );
+    this.status.set(MAP_OPENED_STATUS[map.type]);
   }
 
   protected async export(): Promise<void> {
     await this.run('export', async () => {
+      const { downloadPng } = await import('./rendering/export');
       await downloadPng(this.map(), this.grid(), this.showSecrets());
       this.exportReady();
     });
@@ -270,13 +254,7 @@ export class App {
       this.attempted.set(false);
       this.status.set(
         result.layoutChanged
-          ? this.mapType() === 'tower'
-            ? 'A new tower is ready. Follow the floor connections.'
-            : this.mapType() === 'courtyard'
-              ? 'A new ruined courtyard is ready.'
-              : this.mapType() === 'dungeon'
-                ? 'A new dungeon is ready. Let the story begin.'
-                : 'A new forest clearing is ready.'
+          ? MAP_GENERATED_STATUS[this.mapType()]
           : 'Settings applied. Your layout and detail revision are preserved.',
       );
     });

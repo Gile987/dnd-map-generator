@@ -327,7 +327,7 @@ for (const width of [1440, 768, 320]) {
       await expect(page.locator('.workbench')).toHaveAttribute('aria-busy', 'false');
       await expect(generate).toBeDisabled();
       await checkContrast(
-        page.locator('.status, .generate-note, .section-summary'),
+        page.locator('.status:visible, .generate-note:visible, .section-summary:visible'),
         `${type} applied settings`,
         readings,
       );
@@ -512,7 +512,7 @@ test('contrast sampling waits for the accepted map type when the change event is
   ).toBeVisible();
   await expect(page.locator('#rooms')).toHaveCount(0);
   await checkContrast(
-    page.locator('#seed, .section-summary'),
+    page.locator('#seed:visible, .section-summary:visible'),
     'accepted forest after delayed change',
     [],
   );
