@@ -217,8 +217,10 @@ in Dungeon, Forest, Courtyard, Tower, and Cavern maps.
 
 Stalagmites block one square. Boulders and loose rubble also block movement;
 mushrooms and moss are passable ground cover. The generator scatters these around
-the chambers, and Edit objects can add or move them while keeping the entrances,
-protected passage route, and central encounter space clear.
+the chambers, and Edit objects can add or move them while keeping the entrances
+open and all remaining walkable cave floor connected. The route and 5 × 5
+encounter area stay clear during generation; neither is a fixed editing boundary.
+A solid object may occupy either area when the cave still has a usable path.
 
 ### Shared by some map types
 
