@@ -1,5 +1,6 @@
 import { shrinePalette } from './ruined-shrine';
 import type { TowerDrawing } from '../engine/object-editor/tower-document';
+import type { CavernDrawing } from '../engine/object-editor/cavern-document';
 import { drawRitualCandles } from './ritual-props';
 import type { ForestDrawing } from '../engine/object-editor/forest-document';
 import { FOREST_PALETTES } from './forest-palette';
@@ -9,11 +10,15 @@ import type { CourtyardDrawing } from '../engine/object-editor/courtyard-documen
 import type { DrawingContext } from './drawing-context';
 import { drawDungeonProp } from './dungeon-prop-layer';
 import { drawProp } from './props';
+import { drawCaveMushroom } from './cavern-props';
 
-export type EditorDrawing = DungeonDrawing | CourtyardDrawing | ForestDrawing | TowerDrawing;
+export type EditorDrawing =
+  DungeonDrawing | CourtyardDrawing | ForestDrawing | TowerDrawing | CavernDrawing;
 /** Accepted artwork and placement ghosts use exactly the same anchors and scale. */
 export function drawEditorProp(ctx: DrawingContext, prop: Prop, map: EditorDrawing): void {
   if (map.type === 'dungeon') return drawDungeonProp(ctx, prop, map);
+  if (map.type === 'cavern' && prop.kind === 'mushroom')
+    return drawCaveMushroom(ctx, prop, map.decoration.character);
   const palette = map.type === 'forest' ? FOREST_PALETTES[map.decoration.character] : undefined;
   const courtyard = map.type === 'courtyard' ? map.decoration.character : undefined;
   const shrine = shrinePalette(

@@ -47,25 +47,27 @@ async function snapshot(page: Page, name: string) {
   if (!saved) throw Error('Missing saved example');
   return saved.map;
 }
-async function exportPreview(page: Page) {
+async function exportPreview(page: Page, previousUrl?: string) {
+  const image = page.getByRole('img', { name: 'Full map PNG preview', exact: true });
+  if (previousUrl) await expect(image).not.toHaveAttribute('src', previousUrl);
   await expect(page.getByRole('button', { name: 'Download PNG', exact: true })).toBeEnabled({
     timeout: 10_000,
   });
-  const hash = await page
-    .getByRole('img', { name: 'Full map PNG preview', exact: true })
-    .evaluate(async (img: HTMLImageElement) => {
-      const bytes = await (await fetch(img.src)).arrayBuffer();
-      const digest = await crypto.subtle.digest('SHA-256', bytes);
-      return Array.from(new Uint8Array(digest))
-        .map((n) => n.toString(16).padStart(2, '0'))
-        .join('');
-    });
+  const url = await image.getAttribute('src');
+  if (!url) throw Error('Missing prepared preview URL');
+  const hash = await image.evaluate(async (img: HTMLImageElement) => {
+    const bytes = await (await fetch(img.src)).arrayBuffer();
+    const digest = await crypto.subtle.digest('SHA-256', bytes);
+    return Array.from(new Uint8Array(digest))
+      .map((n) => n.toString(16).padStart(2, '0'))
+      .join('');
+  });
   const pending = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download PNG', exact: true }).click();
   const file = await pending;
   const bytes = await readFile(await file.path());
   expect(createHash('sha256').update(bytes).digest('hex')).toBe(hash);
-  return { hash, name: file.suggestedFilename() };
+  return { hash, name: file.suggestedFilename(), url };
 }
 
 test('drawing order, topmost picking, covered-object discovery, undo and saved reopening agree', async ({
@@ -153,14 +155,14 @@ test('export indicators default off, update the actual downloadable preview, and
   await expect(toggle).not.toBeChecked();
   const plain = await exportPreview(page);
   await toggle.check();
-  const annotated = await exportPreview(page);
+  const annotated = await exportPreview(page, plain.url);
   expect(annotated.hash).not.toBe(plain.hash);
   expect(annotated.name).toMatch(/-layers.png$/);
   await page
     .getByRole('dialog', { name: 'Export options', exact: true })
     .screenshot({ path: 'artifacts/dungeon-layers/export-annotated.png' });
   await toggle.uncheck();
-  expect((await exportPreview(page)).hash).toBe(plain.hash);
+  expect((await exportPreview(page, annotated.url)).hash).toBe(plain.hash);
   await page.getByRole('button', { name: 'Done', exact: true }).click();
   expect(await snapshot(page, 'Export unchanged')).toEqual(covered);
   await page.getByRole('button', { name: 'Export options', exact: true }).click();

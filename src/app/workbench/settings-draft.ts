@@ -1,6 +1,7 @@
 import type { TowerDocument } from '../engine/object-editor/tower-document';
 import type { ForestDocument } from '../engine/object-editor/forest-document';
 import type { CourtyardDocument } from '../engine/object-editor/courtyard-document';
+import type { CavernDocument } from '../engine/object-editor/cavern-document';
 import type { TowerSettings, TowerStairStyle } from '../engine/tower';
 import { validateTowerSettings, towerStairStyle } from '../engine/tower';
 import type {
@@ -18,12 +19,15 @@ import type {
   ForestLandmark,
   CourtyardCharacter,
   CourtyardSettings,
+  CavernSettings,
+  CavernCharacter,
   MapType,
 } from '../engine/model';
 import { ROOM_MAX, ROOM_MIN } from '../engine/model';
 import { validateForestSettings } from '../engine/forest-validation';
 import { validateSettings } from '../engine/validation';
 import { validateCourtyardSettings } from '../engine/courtyard-validation';
+import { validateCavernSettings } from '../engine/cavern-validation';
 
 interface CommonDraft {
   readonly seed: string;
@@ -54,6 +58,21 @@ export interface SettingsDrafts {
   readonly forest: ForestDraft;
   readonly courtyard: CourtyardDraft;
   readonly tower: TowerDraft;
+  readonly cavern: CavernDraft;
+}
+
+export interface CavernDraft extends CommonDraft {
+  readonly type: 'cavern';
+  readonly character: CavernCharacter;
+}
+
+export function cavernDraftForMap(map: CavernDocument): CavernDraft {
+  return {
+    type: 'cavern',
+    seed: map.seed,
+    density: map.decoration.density,
+    character: map.decoration.character,
+  };
 }
 
 export interface CourtyardDraft extends CommonDraft {
@@ -90,7 +109,7 @@ export function towerDraftForMap(map: TowerDocument): TowerDraft {
         : String(map.decoration.laboratoryFloor),
   };
 }
-export type SettingsDraft = DungeonDraft | ForestDraft | CourtyardDraft | TowerDraft;
+export type SettingsDraft = DungeonDraft | ForestDraft | CourtyardDraft | TowerDraft | CavernDraft;
 
 export type DraftChange = {
   [K in MapType]: {
@@ -111,6 +130,7 @@ export type ParsedDraft =
   | { readonly ok: true; readonly type: 'dungeon'; readonly settings: DungeonSettings }
   | { readonly ok: true; readonly type: 'forest'; readonly settings: ForestSettings }
   | { readonly ok: true; readonly type: 'courtyard'; readonly settings: CourtyardSettings }
+  | { readonly ok: true; readonly type: 'cavern'; readonly settings: CavernSettings }
   | { readonly ok: false; readonly error: string };
 
 export function dungeonDraftForMap(map: DungeonDocument): DungeonDraft {
@@ -141,6 +161,15 @@ export function forestDraftForMap(map: ForestDocument): ForestDraft {
 }
 
 export function parseDraft(draft: SettingsDraft): ParsedDraft {
+  if (draft.type === 'cavern') {
+    const settings: CavernSettings = {
+      seed: draft.seed,
+      density: draft.density,
+      character: draft.character,
+    };
+    const error = validateCavernSettings(settings);
+    return error ? { ok: false, error } : { ok: true, type: 'cavern', settings };
+  }
   if (draft.type === 'tower') {
     const settings: TowerSettings = {
       seed: draft.seed,

@@ -95,7 +95,9 @@ test('tower floors, portal, drafts, exact saves, shuffle, comparison and player/
   expect(configured.size).toEqual({ width: 3360, height: 3780 });
   expect(configured.name).toContain('-player-roll20-48x54-70px-grid-off.png');
   await dialog.getByRole('button', { name: 'Done', exact: true }).click();
-  await expect(page.getByLabel('Show secrets', { exact: true })).toBeChecked();
+  await expect(
+    page.locator('[forge-map-panel]').getByRole('checkbox', { name: 'Show secrets', exact: true }),
+  ).toBeChecked();
   await page.getByRole('radio', { name: 'Dungeon', exact: true }).check();
   await expect(page.getByRole('heading', { name: 'Stone Dungeon', exact: true })).toBeVisible();
   await settled(page);

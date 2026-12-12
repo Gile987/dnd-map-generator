@@ -184,7 +184,7 @@
             {{ choice.description }} Choose a character, then Generate to apply.
           </p>
         </fieldset>
-        }
+        } @if (activeDraft.type !== 'cavern') {
         <fieldset class="additions-field" aria-describedby="additions-hint">
           <legend>Add to this map</legend>
           @if (selectedAdditions().length) {
@@ -209,7 +209,7 @@
           </button>
           <p class="field-hint" id="additions-hint">Choose any combination. Generate to apply.</p>
         </fieldset>
-        @if (activeDraft.type === 'tower') { @if (laboratoryEnabled()) {
+        } @if (activeDraft.type === 'tower') { @if (laboratoryEnabled()) {
         <div class="field tower-field">
           <label for="tower-laboratory">Laboratory floor</label>
           <select

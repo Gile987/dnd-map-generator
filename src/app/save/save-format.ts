@@ -32,11 +32,12 @@ export type ParseResult =
   | { readonly ok: false; readonly error: string };
 
 const CURRENT_VOCABULARY: SaveVocabulary = {
-  mapTypes: ['dungeon', 'forest', 'courtyard', 'tower'],
+  mapTypes: ['dungeon', 'forest', 'courtyard', 'tower', 'cavern'],
   densities: ['Sparse', 'Balanced', 'Cluttered'],
   presets: ['Mosslit', 'Crypt', 'Storehouse', 'Sanctuary'],
   forestCharacters: ['Verdant', 'Autumn', 'Pines', 'Fey'],
   courtyardCharacters: ['Overgrown', 'Sunbleached', 'Frostbound', 'Desecrated'],
+  cavernCharacters: ['Limestone', 'Fungal'],
   forestScenes: ['None', 'Abandoned camp'],
   forestLandmarks: ['None', 'standing-stone-circle'],
   dungeonRoomThemes: ['General rooms', 'Mixed rooms', 'Barracks', 'Storerooms'],
@@ -58,6 +59,7 @@ const CURRENT_VOCABULARY: SaveVocabulary = {
   courtyardEditVersions: [1, 2],
   forestEditVersions: [1],
   towerEditVersions: [1, 2],
+  cavernEditVersions: [1],
   propKinds: [
     'crate',
     'barrel',
@@ -106,6 +108,7 @@ const CURRENT_VOCABULARY: SaveVocabulary = {
     'fallen_fungi',
     'stone_well',
     'abandoned_brazier',
+    'stalagmite',
     'treasure_chest',
     'supply_sacks',
     'weapon_rack',
@@ -235,6 +238,8 @@ export function defaultMapName(map: MapDocument): string {
         return ' dungeon';
       case 'forest':
         return ' clearing';
+      case 'cavern':
+        return ' cavern';
       default:
         return assertNever(map);
     }
@@ -262,6 +267,8 @@ export function makeSavedMap(
 }
 
 export function mapSummary(map: MapDocument): string {
+  if (map.type === 'cavern')
+    return `${map.objectEdits ? 'Customized · ' : ''}${map.decoration.character} cavern · ${map.decoration.density} r${map.decoration.revision}`;
   if (map.type === 'tower')
     return `${map.objectEdits ? 'Customized · ' : ''}${map.layout.floors.length} floors · ${TOWER_STAIR_LABELS[towerStairStyle(map)]} · Wizard’s tower${map.decoration.laboratoryFloor !== undefined ? ' · Laboratory on floor ' + map.decoration.laboratoryFloor : ''}${map.decoration.observatoryFloor !== undefined ? ' · Observatory on floor ' + map.decoration.observatoryFloor : ''} · ${map.decoration.density} r${map.decoration.revision}`;
   if (map.type === 'courtyard')

@@ -57,6 +57,7 @@ import { authoredObjectArea } from '../../engine/object-editor/object-geometry';
 import { Preview } from '../../preview/preview';
 import type { EditPointer } from '../../preview/preview';
 import { ObjectArtwork } from './object-artwork';
+import { MAP_OBJECT_EDITOR_GUIDANCE, MAP_TYPE_LABELS } from '../presentation';
 
 export interface ObjectEditRequest {
   readonly source: MapDocument;
@@ -83,6 +84,10 @@ interface Placement {
 })
 export class ObjectEditor {
   readonly map = input.required<EditableMapDocument>();
+  protected readonly catalogLabel = computed(
+    () => `${MAP_TYPE_LABELS[this.map().type]} object catalog`,
+  );
+  protected readonly editorGuidance = computed(() => MAP_OBJECT_EDITOR_GUIDANCE[this.map().type]);
   readonly grid = input(true);
   readonly showSecrets = input(false);
   readonly roomPurposeRequested = output<RoomPurposeRequest>();
@@ -497,11 +502,13 @@ export class ObjectEditor {
         ? this.manipulationHint()
         : this.map().type === 'courtyard'
           ? 'Use [ / ] on the map to select an editable object, or choose one from the list. Use any open ground; standing walls stay fixed.'
-          : this.map().type === 'forest'
-            ? 'Use [ / ] on the map to select an editable object, or choose one from the list. Trees stay fixed; solid objects need walkable ground and connected path entrances.'
-            : this.map().type === 'tower'
-              ? 'Choose a floor and edit its objects. Select furniture, additions or staircases. Walls, portals and floor headings stay fixed.'
-              : 'Use [ / ] on the map to select an editable object, or choose one from the list. Walls, doors and architectural markers stay fixed.';
+          : this.map().type === 'cavern'
+            ? 'Use [ / ] on the map to select an editable object, or choose one from the list. Rock walls stay fixed; keep both entrances and the encounter area clear.'
+            : this.map().type === 'forest'
+              ? 'Use [ / ] on the map to select an editable object, or choose one from the list. Trees stay fixed; solid objects need walkable ground and connected path entrances.'
+              : this.map().type === 'tower'
+                ? 'Choose a floor and edit its objects. Select furniture, additions or staircases. Walls, portals and floor headings stay fixed.'
+                : 'Use [ / ] on the map to select an editable object, or choose one from the list. Walls, doors and architectural markers stay fixed.';
   });
   private readonly preview = viewChild.required(Preview);
   private readonly layerDetails = viewChild<ElementRef<HTMLElement>>('layerDetails');
@@ -512,6 +519,7 @@ export class ObjectEditor {
   private suppressClick = false;
   private keepSelection = false;
   private previousMap?: EditableMapDocument;
+  private selectionMap?: EditableMapDocument;
   private previousSecrets = false;
 
   constructor() {
@@ -540,9 +548,17 @@ export class ObjectEditor {
         if (this.towerHiddenConnections()) this.editing.set(false);
         if (!this.towerFloors().some((f) => f.number === this.floorNumber()))
           this.floorNumber.set(this.towerFloors()[0]?.number ?? 1);
+        // A selection made while an earlier edit is settling still belongs to this layout.
+        const selectedOnCurrentLayout =
+          this.previousMap !== map &&
+          this.selectionMap?.type === map.type &&
+          this.selectionMap.layout === map.layout;
         this.previousMap = map;
         this.cancel();
-        if (!this.keepSelection || !this.allInstances().some((item) => item.id === this.selected()))
+        if (
+          (!this.keepSelection && !selectedOnCurrentLayout) ||
+          !this.allInstances().some((item) => item.id === this.selected())
+        )
           this.selected.set('');
         this.keepSelection = false;
         this.revealedBounds.set(undefined);
@@ -564,6 +580,7 @@ export class ObjectEditor {
   protected select(id: string): void {
     this.cancel();
     this.revealedBounds.set(undefined);
+    this.selectionMap = this.map();
     this.selected.set(id);
     const item = this.selection();
     const map = this.map();

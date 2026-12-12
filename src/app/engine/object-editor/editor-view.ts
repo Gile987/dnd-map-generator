@@ -16,7 +16,8 @@ export function isEditableMap(map: MapDocument): map is EditableMapDocument {
     map.type === 'dungeon' ||
     map.type === 'courtyard' ||
     map.type === 'forest' ||
-    map.type === 'tower'
+    map.type === 'tower' ||
+    map.type === 'cavern'
   );
 }
 export function editorInstances(map: EditableMapDocument) {
@@ -29,6 +30,8 @@ export function editorInstances(map: EditableMapDocument) {
       return MAP_EDITORS.tower.instances(map);
     case 'courtyard':
       return MAP_EDITORS.courtyard.instances(map);
+    case 'cavern':
+      return MAP_EDITORS.cavern.instances(map);
     default:
       return assertNever(map);
   }
@@ -44,6 +47,8 @@ export function editorSelections(map: EditableMapDocument): readonly EditorSelec
         return MAP_EDITORS.tower.selections(map);
       case 'courtyard':
         return MAP_EDITORS.courtyard.selections(map);
+      case 'cavern':
+        return MAP_EDITORS.cavern.selections(map);
       default:
         return assertNever(map);
     }
@@ -73,6 +78,8 @@ export function editorOrderedObjects(map: EditableMapDocument) {
       return MAP_EDITORS.tower.ordered(map);
     case 'courtyard':
       return MAP_EDITORS.courtyard.ordered(map);
+    case 'cavern':
+      return MAP_EDITORS.cavern.ordered(map);
     default:
       return assertNever(map);
   }
@@ -100,6 +107,8 @@ export function resolveEditorMap(map: EditableMapDocument) {
       return MAP_EDITORS.tower.resolve(map);
     case 'courtyard':
       return MAP_EDITORS.courtyard.resolve(map);
+    case 'cavern':
+      return MAP_EDITORS.cavern.resolve(map);
     default:
       return assertNever(map);
   }

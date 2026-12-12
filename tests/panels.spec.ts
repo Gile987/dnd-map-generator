@@ -262,7 +262,9 @@ test('an export in progress disables both panels and preserves the pending draft
   await expect(settings.getByRole('spinbutton', { name: 'Rooms' })).toBeDisabled();
   await expect(settings.getByRole('button', { name: 'More rooms' })).toBeDisabled();
   await expect(settings.getByRole('button', { name: 'Reset changes' })).toBeDisabled();
-  await expect(settings.getByRole('button', { name: 'Shuffle details' })).toBeDisabled();
+  await expect(
+    page.locator('.map-toolbar').getByRole('button', { name: 'Shuffle details' }),
+  ).toBeDisabled();
   for (const radio of await settings.getByRole('radio').all()) await expect(radio).toBeDisabled();
   await expect(
     additions.getByRole('button', { name: 'Choose additions', exact: true }),
@@ -285,7 +287,7 @@ test('an export in progress disables both panels and preserves the pending draft
   const downloadPromise = page.waitForEvent('download');
   await page.evaluate(() => document.dispatchEvent(new Event('release-export')));
   expect((await downloadPromise).suggestedFilename()).toBe(
-    'encounter-mosslit-sanctum-mosslit-balanced-r0-v4.0.0.png',
+    'encounter-mosslit-sanctum-mosslit-balanced-r0-v5.0.0.png',
   );
   await expect(page.getByRole('button', { name: 'Quick export PNG', exact: true })).toBeEnabled();
   await expect(seed).toBeEnabled();

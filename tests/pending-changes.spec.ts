@@ -169,6 +169,8 @@ for (const width of [320, 390, 768, 1440]) {
     ]);
     const reset = summary(page).getByRole('button', { name: 'Reset changes', exact: true });
     await page.keyboard.press('Tab');
+    await expect(summary(page).locator('details > summary')).toBeFocused();
+    await page.keyboard.press('Tab');
     await expect(reset).toBeFocused();
     expect(await reset.evaluate((el) => el.matches(':focus-visible'))).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(

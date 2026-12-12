@@ -1,6 +1,7 @@
 import { parseTowerEdits } from '../engine/object-editor/parse-tower-edits';
 import { parseForestEdits } from '../engine/object-editor/parse-forest-edits';
 import { parseCourtyardEdits } from '../engine/object-editor/parse-courtyard-edits';
+import { parseCavernEdits } from '../engine/object-editor/parse-cavern-edits';
 import { parseDoorStates, withDoorStates } from '../engine/dungeon-doors';
 import { parseDungeonEdits } from '../engine/object-editor/parse-edits';
 import type { MapDocument } from '../engine/model';
@@ -12,6 +13,8 @@ import {
   ALL_ROOM_THEMES,
   COURTYARD_GENERATOR_VERSION,
   ALL_COURTYARD_CHARACTERS,
+  ALL_CAVERN_CHARACTERS,
+  CAVERN_GENERATOR_VERSION,
   ALL_DUNGEON_SCENES,
   ALL_DUNGEON_FURNITURE,
   ALL_DUNGEON_LANDMARKS,
@@ -30,9 +33,12 @@ import type { GeneratedMap } from '../engine/model';
 import { validateDungeon } from '../engine/validation';
 import { validateForest } from '../engine/forest-validation';
 import { validateCourtyard } from '../engine/courtyard-validation';
+import { validateCavern } from '../engine/cavern-validation';
 import { isDetailRevision } from '../engine/decoration-revision';
 
 export interface SaveVocabulary {
+  readonly cavernEditVersions?: readonly number[];
+  readonly cavernCharacters?: readonly string[];
   readonly towerEditVersions?: readonly number[];
   readonly forestEditVersions?: readonly number[];
   readonly courtyardEditVersions?: readonly number[];
@@ -202,6 +208,12 @@ export function mapUsesVocabulary(map: unknown, vocabulary: SaveVocabulary): boo
       return false;
   }
   if (
+    type === 'cavern' &&
+    (typeof decoration['character'] !== 'string' ||
+      !vocabulary.cavernCharacters?.includes(decoration['character']))
+  )
+    return false;
+  if (
     type === 'courtyard' &&
     (typeof decoration['fountain'] !== 'boolean' ||
       !vocabulary.courtyardFountains?.includes(decoration['fountain']))
@@ -367,6 +379,10 @@ function isForestLayout(value: unknown): boolean {
   );
 }
 
+function isCavernLayout(value: unknown): boolean {
+  return isForestLayout(value) && isObject(value) && isArea(value['encounter']);
+}
+
 function isArea(value: unknown): boolean {
   return (
     isPoint(value) &&
@@ -450,17 +466,29 @@ function isForestDecoration(value: unknown): boolean {
   );
 }
 
+function isCavernDecoration(value: unknown): boolean {
+  return (
+    isObject(value) &&
+    isDecorationBase(value) &&
+    typeof value['character'] === 'string' &&
+    isIn(value['character'], ALL_CAVERN_CHARACTERS)
+  );
+}
+
 function isGeneratedMap(value: unknown): value is GeneratedMap {
   if (!isObject(value)) return false;
   const { type, version, seed, surfaceSeed, layout, decoration } = value;
-  if (type !== 'dungeon' && type !== 'forest' && type !== 'courtyard') return false;
+  if (type !== 'dungeon' && type !== 'forest' && type !== 'courtyard' && type !== 'cavern')
+    return false;
   if (
     version !==
-    (type === 'courtyard'
-      ? COURTYARD_GENERATOR_VERSION
-      : type === 'dungeon'
-        ? DUNGEON_GENERATOR_VERSION
-        : GENERATOR_VERSION)
+    (type === 'cavern'
+      ? CAVERN_GENERATOR_VERSION
+      : type === 'courtyard'
+        ? COURTYARD_GENERATOR_VERSION
+        : type === 'dungeon'
+          ? DUNGEON_GENERATOR_VERSION
+          : GENERATOR_VERSION)
   )
     return false;
   if (typeof seed !== 'string' || !seed || seed !== seed.trim() || seed.length > 64) return false;
@@ -494,12 +522,14 @@ function isGeneratedMap(value: unknown): value is GeneratedMap {
       typeof decoration['character'] === 'string' &&
       isIn(decoration['character'], ALL_COURTYARD_CHARACTERS)
     );
+  if (type === 'cavern') return isCavernLayout(layout) && isCavernDecoration(decoration);
   return isForestLayout(layout) && isForestDecoration(decoration);
 }
 
 function validateMap(map: GeneratedMap): string | undefined {
   if (map.type === 'tower') return isUsableTower(map) ? undefined : 'Invalid tower.';
   if (map.type === 'courtyard') return validateCourtyard(map);
+  if (map.type === 'cavern') return validateCavern(map);
   return map.type === 'dungeon' ? validateDungeon(map) : validateForest(map);
 }
 
@@ -527,13 +557,20 @@ export function parseSavedMapBody(
     return states ? withDoorStates(parsed, states) : undefined;
   }
   if (isObject(map) && 'objectEdits' in map) {
-    if (map['type'] === 'courtyard' || map['type'] === 'forest' || map['type'] === 'tower') {
+    if (
+      map['type'] === 'courtyard' ||
+      map['type'] === 'forest' ||
+      map['type'] === 'tower' ||
+      map['type'] === 'cavern'
+    ) {
       const versions =
         map['type'] === 'tower'
           ? vocabulary.towerEditVersions
-          : map['type'] === 'forest'
-            ? vocabulary.forestEditVersions
-            : vocabulary.courtyardEditVersions;
+          : map['type'] === 'cavern'
+            ? vocabulary.cavernEditVersions
+            : map['type'] === 'forest'
+              ? vocabulary.forestEditVersions
+              : vocabulary.courtyardEditVersions;
       if (
         !isObject(map['objectEdits']) ||
         typeof map['objectEdits']['version'] !== 'number' ||
@@ -546,6 +583,8 @@ export function parseSavedMapBody(
         return parseTowerEdits(parsed, objectEdits);
       if (parsed?.type === 'forest' && !parsed.objectEdits)
         return parseForestEdits(parsed, objectEdits);
+      if (parsed?.type === 'cavern' && !parsed.objectEdits)
+        return parseCavernEdits(parsed, objectEdits, vocabulary.propKinds);
       return parsed?.type === 'courtyard' && !parsed.objectEdits
         ? parseCourtyardEdits(parsed, objectEdits, vocabulary.propKinds)
         : undefined;

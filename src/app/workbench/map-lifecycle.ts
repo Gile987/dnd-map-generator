@@ -15,11 +15,14 @@ import { dungeonBase } from '../engine/object-editor/document';
 import { forestBase } from '../engine/object-editor/forest-document';
 import { courtyardBase } from '../engine/object-editor/courtyard-document';
 import { towerBase } from '../engine/object-editor/tower-document';
+import { cavernBase } from '../engine/object-editor/cavern-document';
+import { generateCavern, shuffleCavernDetails } from '../engine/cavern-generate';
 import {
   dungeonDraftForMap,
   forestDraftForMap,
   courtyardDraftForMap,
   towerDraftForMap,
+  cavernDraftForMap,
 } from './settings-draft';
 import type { SettingsDrafts } from './settings-draft';
 import type { MapCollection } from './map-settings';
@@ -90,6 +93,14 @@ export const MAP_LIFECYCLE = {
     draft: towerDraftForMap,
     shuffle: (map) => shuffleTowerDetails(towerBase(map)),
   },
+  cavern: {
+    initial: () =>
+      requireMap(
+        generateCavern({ seed: 'echoing-depths', density: 'Balanced', character: 'Limestone' }),
+      ),
+    draft: cavernDraftForMap,
+    shuffle: (map) => shuffleCavernDetails(cavernBase(map)),
+  },
 } satisfies { readonly [K in MapType]: MapLifecycle<K> };
 
 export function initialMaps(): MapCollection {
@@ -98,6 +109,7 @@ export function initialMaps(): MapCollection {
     forest: MAP_LIFECYCLE.forest.initial(),
     courtyard: MAP_LIFECYCLE.courtyard.initial(),
     tower: MAP_LIFECYCLE.tower.initial(),
+    cavern: MAP_LIFECYCLE.cavern.initial(),
   };
 }
 
@@ -107,6 +119,7 @@ export function initialDrafts(maps: MapCollection): SettingsDrafts {
     forest: MAP_LIFECYCLE.forest.draft(maps.forest),
     courtyard: MAP_LIFECYCLE.courtyard.draft(maps.courtyard),
     tower: MAP_LIFECYCLE.tower.draft(maps.tower),
+    cavern: MAP_LIFECYCLE.cavern.draft(maps.cavern),
   };
 }
 
@@ -120,6 +133,8 @@ export function draftsForMap(drafts: SettingsDrafts, map: MapDocument): Settings
       return { ...drafts, courtyard: MAP_LIFECYCLE.courtyard.draft(map) };
     case 'tower':
       return { ...drafts, tower: MAP_LIFECYCLE.tower.draft(map) };
+    case 'cavern':
+      return { ...drafts, cavern: MAP_LIFECYCLE.cavern.draft(map) };
     default:
       return assertNever(map);
   }
@@ -135,6 +150,8 @@ export function shuffleMap(map: MapDocument): MapDocument {
       return MAP_LIFECYCLE.courtyard.shuffle(map);
     case 'tower':
       return MAP_LIFECYCLE.tower.shuffle(map);
+    case 'cavern':
+      return MAP_LIFECYCLE.cavern.shuffle(map);
     default:
       return assertNever(map);
   }

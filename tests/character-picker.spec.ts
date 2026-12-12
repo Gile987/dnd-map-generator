@@ -68,6 +68,8 @@ for (const type of ['Dungeon', 'Forest'] as const) {
     expect(await snapshot(page, 'Pending character')).toEqual(original);
     expect(await png(page)).toEqual(before);
     await page.getByRole('button', { name: `Generate ${type.toLowerCase()}`, exact: true }).click();
+    await expect(page.locator('.status')).toContainText('Settings applied.');
+    await expect(page.locator('.workbench')).toHaveAttribute('aria-busy', 'false');
     const accepted = await snapshot(page, 'Accepted character');
     expect(accepted.layout).toEqual(original.layout);
     expect(accepted.surfaceSeed).toBe(original.surfaceSeed);
@@ -173,7 +175,7 @@ test('courtyard offers its four ruin characters and applies a pending choice', a
   await page.goto('/');
   await openAppearance(page);
   await page.getByRole('radio', { name: 'Courtyard', exact: true }).check();
-  await expect(page.locator('.style-note')).toContainText('Overgrown ruin');
+  await expect(page.locator('#map-summary')).toContainText('Overgrown');
   const chooser = page.getByRole('button', { name: 'Choose character', exact: true });
   const picker = await openCharacters(page);
   await expect(picker.getByRole('radio')).toHaveCount(4);
@@ -192,12 +194,12 @@ test('courtyard offers its four ruin characters and applies a pending choice', a
   await expect(chooser).toHaveAccessibleDescription(/Sunbleached/);
   await expect(chooser.locator('.character-pending')).toHaveText('Pending');
   await expect(page.locator('#character-selection strong')).toHaveText('Sunbleached ruin');
-  await expect(page.locator('.style-note')).toContainText('Overgrown ruin');
+  await expect(page.locator('#map-summary')).toContainText('Overgrown');
   await page.getByRole('button', { name: 'Generate courtyard', exact: true }).click();
   await expect(chooser.locator('.character-pending')).toHaveCount(0);
   await expect(page.locator('#character-selection strong')).toHaveText('Sunbleached ruin');
-  await expect(page.locator('.style-note')).toContainText('Sunbleached ruin');
-  await expect(page.locator('.style-note')).toContainText('Sun-cracked paving');
+  await expect(page.locator('#map-summary')).toContainText('Sunbleached');
+  await expect(page.locator('#character-hint')).toContainText('Sun-cracked paving');
   const applied = await png(page);
   expect(applied.name).toContain('courtyard-sunbleached-');
   await snapshot(page, 'Sunbleached save');

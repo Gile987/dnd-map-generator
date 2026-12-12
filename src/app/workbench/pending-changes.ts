@@ -4,6 +4,7 @@ import { LANDMARK_CATALOG } from '../engine/landmark-catalog';
 import {
   CHARACTER_LABELS,
   COURTYARD_CHARACTER_LABELS,
+  CAVERN_CHARACTER_LABELS,
   PRESET_LABELS,
   TOWER_STAIR_LABELS,
 } from './presentation';
@@ -12,6 +13,7 @@ import {
   courtyardDraftForMap,
   dungeonDraftForMap,
   forestDraftForMap,
+  cavernDraftForMap,
 } from './settings-draft';
 import type { SettingsDraft } from './settings-draft';
 
@@ -41,6 +43,7 @@ function additionNames(draft: SettingsDraft): string {
         .filter(Boolean)
         .join(', ') || 'None'
     );
+  if (draft.type === 'cavern') return 'None';
   const names: string[] = [];
   if (draft.scene && draft.scene !== 'None') names.push(draft.scene);
   if (draft.landmark && draft.landmark !== 'None')
@@ -65,6 +68,8 @@ export function pendingSettingChanges(
         return forestDraftForMap(map);
       case 'courtyard':
         return courtyardDraftForMap(map);
+      case 'cavern':
+        return cavernDraftForMap(map);
       default:
         return assertNever(map);
     }
@@ -119,6 +124,12 @@ export function pendingSettingChanges(
       'Character',
       COURTYARD_CHARACTER_LABELS[accepted.character],
       COURTYARD_CHARACTER_LABELS[draft.character],
+    );
+  } else if (accepted.type === 'cavern' && draft.type === 'cavern') {
+    add(
+      'Character',
+      CAVERN_CHARACTER_LABELS[accepted.character],
+      CAVERN_CHARACTER_LABELS[draft.character],
     );
   }
   add('Additions', additionNames(accepted), additionNames(draft));

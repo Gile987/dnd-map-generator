@@ -4,8 +4,13 @@ import type { DoorToggleRequest } from '../../engine/dungeon-doors';
 import { ObjectEditor } from '../object-editor/object-editor';
 import type { ObjectEditRequest } from '../object-editor/object-editor';
 import { towerStairStyle } from '../../engine/tower';
-import { TOWER_STAIR_LABELS } from '../presentation';
-import { mapDimensions } from '../../engine/model';
+import {
+  MAP_DISPLAY_TITLES,
+  MAP_STAT_LABELS,
+  MAP_TYPE_ICONS,
+  TOWER_STAIR_LABELS,
+} from '../presentation';
+import { assertNever, mapDimensions } from '../../engine/model';
 import { LANDMARK_CATALOG } from '../../engine/landmark-catalog';
 import {
   ChangeDetectionStrategy,
@@ -66,6 +71,8 @@ export class MapPanel {
     return isEditableMap(map) ? map : undefined;
   });
   readonly map = input.required<MapDocument>();
+  protected readonly mapIcon = computed(() => MAP_TYPE_ICONS[this.map().type]);
+  protected readonly mapStatLabel = computed(() => MAP_STAT_LABELS[this.map().type]);
   readonly grid = input(true);
   readonly showSecrets = input(false);
   readonly secretsChanged = output<boolean>();
@@ -108,15 +115,7 @@ export class MapPanel {
     this.pinButton().nativeElement.focus({ preventScroll: true });
   }
 
-  protected readonly mapTypeLabel = computed(() =>
-    this.map().type === 'tower'
-      ? 'Wizard’s Tower'
-      : this.map().type === 'courtyard'
-        ? 'Ruined Courtyard'
-        : this.map().type === 'dungeon'
-          ? 'Stone Dungeon'
-          : 'Forest Clearing',
-  );
+  protected readonly mapTypeLabel = computed(() => MAP_DISPLAY_TITLES[this.map().type]);
   protected readonly mapSummary = computed(() => {
     const map = this.map();
     if (map.type === 'tower')
@@ -141,11 +140,20 @@ export class MapPanel {
         type: 'STONE DUNGEON',
       };
     }
-    return {
-      seed: map.seed,
-      rooms: map.decoration.scene === 'Abandoned camp' ? 'Abandoned camp' : 'Open clearing',
-      details: `${map.objectEdits ? 'Customized · ' : ''}${map.decoration.character}${map.decoration.fallenTree ? ' · Fallen ancient tree' : ''}${map.decoration.landmark && map.decoration.landmark !== 'None' ? ' · ' + LANDMARK_CATALOG[map.decoration.landmark].label : ''} · ${map.decoration.density} r${map.decoration.revision}`,
-      type: 'FOREST CLEARING',
-    };
+    if (map.type === 'cavern')
+      return {
+        seed: map.seed,
+        rooms: 'Connected chambers',
+        details: `${map.objectEdits ? 'Customized · ' : ''}${map.decoration.character} cavern · ${map.decoration.density} r${map.decoration.revision}`,
+        type: 'ECHOING CAVERN',
+      };
+    if (map.type === 'forest')
+      return {
+        seed: map.seed,
+        rooms: map.decoration.scene === 'Abandoned camp' ? 'Abandoned camp' : 'Open clearing',
+        details: `${map.objectEdits ? 'Customized · ' : ''}${map.decoration.character}${map.decoration.fallenTree ? ' · Fallen ancient tree' : ''}${map.decoration.landmark && map.decoration.landmark !== 'None' ? ' · ' + LANDMARK_CATALOG[map.decoration.landmark].label : ''} · ${map.decoration.density} r${map.decoration.revision}`,
+        type: 'FOREST CLEARING',
+      };
+    return assertNever(map);
   });
 }

@@ -1,6 +1,6 @@
 # Adding a map type
 
-The four current map types share a workbench, object editor, save library, preview,
+The five current map types share a workbench, object editor, save library, preview,
 and export path. They do not use a plug-in system: a new type needs a domain model
 and explicit integration. This guide names the integration points so the work is
 discoverable and reviewable. Do not make a new type the default branch of a
@@ -33,7 +33,11 @@ conditional; use an exhaustive switch and `assertNever` from `engine/model.ts`.
    `WorkbenchSession` reads this shared result for Generate availability and
    layout-versus-appearance changes. Describe changed values in
    `pending-changes.ts`. Add settings controls in `settings-panel/`, and the
-   labels, icon, and heading in `workbench/presentation.ts`.
+   labels, icon, map title, map stat label, object editor guidance, legend, and lifecycle status copy in
+   `workbench/presentation.ts`. These tables use `Record<MapType, ...>` so the
+   compiler requires an entry for every type. Audit any remaining UI branches
+   in `app.html`, `map-panel/`, `object-editor/`, `preview/`, and export controls.
+   Never let a generic `else` imply Forest, Tower, or another specific map.
 5. Add the map's initial generator settings, draft restoration, and detail
    shuffle to the typed registry in `workbench/map-lifecycle.ts`. Extend its
    exhaustive helpers for initial maps, drafts, and shuffle. Extend
@@ -53,30 +57,41 @@ conditional; use an exhaustive switch and `assertNever` from `engine/model.ts`.
 7. Decide the save-format policy before adding stored fields. This private build
    currently accepts only format 41.0.0; it has no historical migrations.
    Update the explicit vocabulary in `save/save-format.ts`, shape and semantic
-   parsing in `save/map-schema.ts`, and current-format fixtures when changing
-   the stored contract. Never infer supported saved kinds from the live engine
-   catalog alone.
+   parsing in `save/map-schema.ts`, and a frozen generated and edited example
+   in `save/fixtures/<type>-current.json` when changing the stored contract.
+   Include the fixture in `save/current-format.spec.ts`. Never infer supported
+   saved kinds from the live engine catalog alone.
 8. Add focused tests for deterministic generation, validation failures,
    edit/Undo behavior if supported, save and backup round trips, and rendering.
    Exercise preview and PNG export in a browser. Verify the new map can be
    selected, generated, saved, reopened, and exported without changing the
-   other four maps. `workbench/map-extension-contract.spec.ts` runs a shared
+   existing maps. Add the type and its own expected legend and generated-layout
+   status to `tests/map-type-copy.spec.ts`; that browser test must cover every
+   entry in `ALL_MAP_TYPES`. `workbench/map-extension-contract.spec.ts` runs a shared
    lifecycle check for every entry in `ALL_MAP_TYPES`; it also checks that map,
    editable-map, draft, and parsed-draft type unions cover those entries. It
-   must include the new type. Review generated artwork visually.
-9. Run `npm run typecheck:tests`, focused `npm test` files, `npm run build`, and
-   the relevant Playwright tests. Use a Node version accepted by `package.json`.
-   Update the README and this guide when integration points change.
+   must include the new type. Add a focused render comparison or reviewed pixel
+   baseline for the new renderer. Review generated artwork visually.
+9. Run `npm run typecheck:tests`, focused tests while implementing, then the
+   full `npm test`, `npm run test:e2e`, and `npm run build` before calling a new
+   map type complete. Use a Node version accepted by `package.json`. Report
+   failed or unavailable checks explicitly. Update the README and this guide
+   when integration points change.
 
 ## Extension target
 
-Adding a fifth type currently requires edits in several explicit dispatches.
-Typed definitions cover lifecycle, settings, generation, rendering, and editing.
-The session still needs typed storage; renderer and editor views, save parsing,
-and map-specific rules also need integration. A temporary fifth key in
-`ALL_MAP_TYPES` was checked with `npm run typecheck:tests`: the compiler reported
-missing registry entries, typed storage, and presentation labels. This is an
-early missing-wiring check, not proof that a complete fifth map works. A real
-fifth-type implementation and its lifecycle/browser tests are still needed to
-verify the full extension path. Do not claim automatic feature inheritance
-until those checks pass.
+Cavern is the fifth type and exercises this extension path. The typed registries
+identified missing lifecycle, settings, generation, rendering, editing, storage,
+and presentation entries during implementation. Cavern exposed two UI copy misses:
+its export legend showed Tower instructions and a new Cavern layout reported a
+Forest success message. Typed presentation tables and the browser copy test now
+guard those paths, including map titles, stat labels, and object editor guidance.
+New types receive shared history,
+pins, preview, and export once their contracts are wired, but their generator,
+validator, renderer, and object rules remain explicit domain work.
+
+For Cavern, the private-development save-format decision was additive: format
+41.0.0 gained a Cavern map type, two characters, a stalagmite prop kind, and
+version 1 object edits. Existing four-type snapshots retain their bodies and
+artwork. Older builds cannot understand Cavern maps in a library or backup.
+Revisit the format policy before another stored-contract change.

@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { createCanvas } from '@napi-rs/canvas';
+import { platformPixelBaseline } from '../../../tests/platform-pixel-baseline';
 import { expect, test } from 'vitest';
 import { generateForestClearing, shuffleForestDetails } from '../engine/forest-generate';
 import { renderMap } from './render-map';
@@ -31,7 +32,7 @@ test('Forest models, shuffles and pixels retain their pre-fallen-tree baseline a
     'b72e7cc9fbfa8d0712c08d3b1db8f8996ed646c8a555d559c54d86fd61696ee6',
   );
   expect(pixels.digest('hex')).toBe(
-    '546c4752935097a268b6e6032eed1dbfb3dc0e9008a554722a256b7d4a2b0c6a',
+    platformPixelBaseline('546c4752935097a268b6e6032eed1dbfb3dc0e9008a554722a256b7d4a2b0c6a'),
   );
 });
 test('surface patches avoid every square of a rotated fallen trunk', () => {

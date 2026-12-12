@@ -27,7 +27,7 @@ const courtyard = generateCourtyard({
   fountain: true,
 });
 if (!dungeon.ok || !forest.ok || !courtyard.ok) throw new Error('Missing browser fixtures');
-const maps: Readonly<Record<Exclude<MapType, 'tower'>, GeneratedMap>> = {
+const maps: Readonly<Record<Exclude<MapType, 'tower' | 'cavern'>, GeneratedMap>> = {
   dungeon: dungeon.map,
   forest: forest.map,
   courtyard: courtyard.map,
@@ -36,7 +36,7 @@ const maps: Readonly<Record<Exclude<MapType, 'tower'>, GeneratedMap>> = {
 function saved(
   id: string,
   name: string,
-  type: Exclude<MapType, 'tower'>,
+  type: Exclude<MapType, 'tower' | 'cavern'>,
   day: number,
   favorite = false,
 ) {

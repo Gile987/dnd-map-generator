@@ -216,6 +216,7 @@ test('export disables both history directions and recovers without losing histor
   const undo = page.getByRole('button', { name: /^Undo (shuffle|change)$/, exact: true });
   const redo = page.getByRole('button', { name: /^Redo (shuffle|change)$/, exact: true });
   await undo.click();
+  await expect(page.locator('.status')).toContainText('Change undone.');
   await settled(page);
   await page.getByLabel('World seed').fill('keep-history-draft');
   await page.evaluate(() => {

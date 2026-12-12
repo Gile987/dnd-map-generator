@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { createCanvas } from '@napi-rs/canvas';
+import { platformPixelBaseline } from '../../../tests/platform-pixel-baseline';
 import { expect, test } from 'vitest';
 import { generateCourtyard, shuffleCourtyardDetails } from '../engine/courtyard-generate';
 import { renderMap } from './render-map';
@@ -24,6 +25,6 @@ test('courtyard models, shuffles and pixels without a wagon retain their committ
     'dd1f5a0bc45070165769fee25d104524e51882ab4743ce645ce81ceff183f9d7',
   );
   expect(pixels.digest('hex')).toBe(
-    'a9816acf0e9b324f3d6810697ed4f66917cfcfbb5c7f72d63d8e6b01be9039fb',
+    platformPixelBaseline('a9816acf0e9b324f3d6810697ed4f66917cfcfbb5c7f72d63d8e6b01be9039fb'),
   );
 });

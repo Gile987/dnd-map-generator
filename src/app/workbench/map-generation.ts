@@ -15,6 +15,8 @@ import {
 } from '../engine/forest-generate';
 import { generateCourtyard, changeCourtyardAppearance } from '../engine/courtyard-generate';
 import { generateTower, changeTowerAppearance } from '../engine/tower';
+import { generateCavern, changeCavernAppearance } from '../engine/cavern-generate';
+import { cavernBase } from '../engine/object-editor/cavern-document';
 import type { MapCollection } from './map-settings';
 import type { ParsedDraft } from './settings-draft';
 
@@ -181,6 +183,19 @@ export const MAP_GENERATION = {
       };
     return { ok: true, map };
   }) satisfies MapGenerator<'tower'>,
+  cavern: ((current, settings, layoutChanged) => {
+    const base = cavernBase(current);
+    const result = layoutChanged
+      ? generateCavern(settings)
+      : { ok: true as const, map: changeCavernAppearance(base, settings) };
+    if (!result.ok) return result;
+    if (
+      result.map.decoration.density !== settings.density ||
+      result.map.decoration.character !== settings.character
+    )
+      return { ok: false, error: 'Those cavern details could not fit. Try another seed.' };
+    return result;
+  }) satisfies MapGenerator<'cavern'>,
 } satisfies { readonly [K in MapType]: MapGenerator<K> };
 
 export function generateForDraft(
@@ -197,6 +212,8 @@ export function generateForDraft(
       return MAP_GENERATION.courtyard(maps.courtyard, draft.settings, layoutChanged);
     case 'tower':
       return MAP_GENERATION.tower(maps.tower, draft.settings, layoutChanged);
+    case 'cavern':
+      return MAP_GENERATION.cavern(maps.cavern, draft.settings, layoutChanged);
     default:
       return assertNever(draft);
   }

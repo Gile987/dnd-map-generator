@@ -4,6 +4,7 @@ import { describe, expect, test } from 'vitest';
 import { shuffleDetails } from './decoration';
 import { generateDungeon } from './generate';
 import { generateForestClearing, shuffleForestDetails } from './forest-generate';
+import { generateCavern, shuffleCavernDetails } from './cavern-generate';
 import type { GeneratedMap } from './model';
 
 const dungeon = generateDungeon({
@@ -27,18 +28,25 @@ const courtyard = generateCourtyard({
   fountain: true,
 });
 if (!courtyard.ok) throw new Error(courtyard.error);
+const cavern = generateCavern({
+  seed: 'revision-limit',
+  density: 'Balanced',
+  character: 'Limestone',
+});
+if (!cavern.ok) throw new Error(cavern.error);
 
 function withRevision(map: GeneratedMap, revision: number): GeneratedMap {
   if (map.type === 'tower') return { ...map, decoration: { ...map.decoration, revision } };
   if (map.type === 'courtyard') return { ...map, decoration: { ...map.decoration, revision } };
-  return map.type === 'dungeon'
-    ? { ...map, decoration: { ...map.decoration, revision } }
-    : { ...map, decoration: { ...map.decoration, revision } };
+  if (map.type === 'cavern') return { ...map, decoration: { ...map.decoration, revision } };
+  if (map.type === 'forest') return { ...map, decoration: { ...map.decoration, revision } };
+  return { ...map, decoration: { ...map.decoration, revision } };
 }
 
 function shuffle(map: GeneratedMap): GeneratedMap {
   if (map.type === 'tower') return shuffleTowerDetails(map);
   if (map.type === 'courtyard') return shuffleCourtyardDetails(map);
+  if (map.type === 'cavern') return shuffleCavernDetails(map);
   return map.type === 'dungeon' ? shuffleDetails(map) : shuffleForestDetails(map);
 }
 
@@ -49,7 +57,7 @@ const tower = generateTower({
   density: 'Balanced',
 });
 if (!tower.ok) throw new Error(tower.error);
-describe.each([dungeon.map, forest.map, courtyard.map, tower.map])(
+describe.each([dungeon.map, forest.map, courtyard.map, tower.map, cavern.map])(
   '$type detail revision limits',
   (original) => {
     test('advances to the last safe revision, then rejects without changing the accepted map', () => {

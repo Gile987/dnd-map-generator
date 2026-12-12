@@ -5,6 +5,7 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { parseSavedMap, SAVE_STORAGE_KEY, SAVE_FORMAT_VERSION } from '../src/app/save/save-format';
 import { setAddition, selectedAddition } from './additions';
+import { openAppearance } from './settings';
 
 async function snapshot(page: Page, name: string) {
   await expect(page.locator('.workbench')).toHaveAttribute('aria-busy', 'false');
@@ -101,6 +102,7 @@ test('new forest surface art survives refresh, backup/share import and VTT expor
   });
   await page.reload();
   await page.locator('.saved-item').getByRole('button', { name: 'Open', exact: true }).click();
+  await openAppearance(page);
   await expect(selectedAddition(page, 'Abandoned camp')).toBeVisible();
   expect((await download(page, 'Quick export PNG')).bytes).toEqual(before.bytes);
   const shared = await download(page, 'Export this map');
@@ -169,6 +171,7 @@ test('surface details follow accepted character and additions while drafts, focu
   expect(fey.layout).toEqual(original.layout);
   await setAddition(page, 'Abandoned camp', false);
   await page.getByRole('button', { name: 'Generate forest', exact: true }).click();
+  await expect(page.locator('#map-summary')).not.toContainText('Abandoned camp');
   const open = await snapshot(page, 'Fey clearing');
   expect(open.decoration).not.toHaveProperty('scene');
   expect(open.decoration.props.some((p) => p.kind === 'fire_ring')).toBe(false);

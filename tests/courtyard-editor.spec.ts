@@ -270,7 +270,7 @@ test('Courtyard catalog, outdoor movement, pending settings, pins, undo and reco
     .click();
   await ready(page);
   expect((await snapshot(page, 'Generated replacement')).objectEdits).toBeUndefined();
-  await page.getByRole('button', { name: 'Undo change', exact: true }).click();
+  await page.getByRole('button', { name: 'Undo map change', exact: true }).click();
   await ready(page);
   expect(await snapshot(page, 'Recovered customization')).toEqual(expected);
 });
@@ -409,11 +409,14 @@ test('Courtyard layering names hidden objects and annotated previews match downl
   const dialog = page.getByRole('dialog', { name: 'Export options', exact: true }),
     toggle = dialog.getByRole('checkbox', { name: 'Show layer indicators', exact: true });
   await expect(toggle).not.toBeChecked();
+  const image = dialog.getByRole('img', { name: 'Full map PNG preview', exact: true });
+  await expect(image).toBeVisible();
+  const previousUrl = await image.getAttribute('src');
   await toggle.check();
+  if (previousUrl) await expect(image).not.toHaveAttribute('src', previousUrl);
   await expect(dialog.getByRole('button', { name: 'Download PNG', exact: true })).toBeEnabled({
     timeout: 10000,
   });
-  const image = dialog.getByRole('img', { name: 'Full map PNG preview', exact: true });
   const bytes = await image.evaluate(async (img: HTMLImageElement) =>
     Array.from(new Uint8Array(await (await fetch(img.src)).arrayBuffer())),
   );

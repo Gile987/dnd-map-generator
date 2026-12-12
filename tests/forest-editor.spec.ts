@@ -140,7 +140,7 @@ test('Forest catalog, independent movement, pending settings, pins and recoverab
     .click();
   await ready(page);
   expect(await snapshot(page, 'Replacement')).not.toHaveProperty('objectEdits');
-  await page.getByRole('button', { name: 'Undo change', exact: true }).click();
+  await page.getByRole('button', { name: 'Undo map change', exact: true }).click();
   await ready(page);
   expect(await snapshot(page, 'Recovered forest')).toEqual(expected);
 });
@@ -243,15 +243,17 @@ test('Forest named layers and annotated PNG previews retain complete JSON and ex
   const dialog = page.getByRole('dialog', { name: 'Export options', exact: true }),
     toggle = dialog.getByRole('checkbox', { name: 'Show layer indicators', exact: true });
   await expect(toggle).not.toBeChecked();
+  const preview = dialog.getByRole('img', { name: 'Full map PNG preview', exact: true });
+  await expect(preview).toBeVisible();
+  const previousUrl = await preview.getAttribute('src');
   await toggle.check();
+  if (previousUrl) await expect(preview).not.toHaveAttribute('src', previousUrl);
   await expect(dialog.getByRole('button', { name: 'Download PNG', exact: true })).toBeEnabled({
     timeout: 10000,
   });
-  const bytes = await dialog
-    .getByRole('img', { name: 'Full map PNG preview', exact: true })
-    .evaluate(async (img: HTMLImageElement) =>
-      Array.from(new Uint8Array(await (await fetch(img.src)).arrayBuffer())),
-    );
+  const bytes = await preview.evaluate(async (img: HTMLImageElement) =>
+    Array.from(new Uint8Array(await (await fetch(img.src)).arrayBuffer())),
+  );
   const download = page.waitForEvent('download');
   await dialog.getByRole('button', { name: 'Download PNG', exact: true }).click();
   const file = await download;

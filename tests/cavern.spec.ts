@@ -1,0 +1,80 @@
+import { expect, test } from '@playwright/test';
+import { openAppearance } from './settings';
+import { PNG } from './png';
+import {
+  changeCavernAppearance,
+  generateCavern,
+  shuffleCavernDetails,
+} from '../src/app/engine/cavern-generate';
+import { applyEditorCommand } from '../src/app/engine/object-editor/editor-commands';
+
+test('Cavern generates, edits, saves, reopens, and exports through the workbench', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('/');
+  await page.getByRole('radio', { name: 'Cavern', exact: true }).check();
+  await expect(page.locator('#map-summary')).toContainText('echoing-depths');
+  await expect(page.locator('#map-summary')).toContainText('CHAMBERS');
+  await openAppearance(page);
+  await expect(page.getByRole('button', { name: 'Choose additions' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Choose character', exact: true }).click();
+  const picker = page.getByRole('dialog', { name: 'Choose character', exact: true });
+  await picker.getByRole('radio', { name: 'Luminous fungal cave', exact: true }).check();
+  await picker.getByRole('button', { name: 'Done', exact: true }).click();
+  await expect(page.locator('#map-summary')).toContainText('Limestone');
+  await page.getByRole('button', { name: 'Generate cavern' }).click();
+  await expect(page.locator('#map-summary')).toContainText('Fungal');
+  await page.getByRole('button', { name: 'Shuffle details' }).click();
+  await expect(page.locator('#map-summary')).toContainText('r1');
+  await page.getByRole('button', { name: 'Edit objects', exact: true }).click();
+  await page.getByRole('button', { name: 'Add object', exact: true }).click();
+  await expect(page.getByRole('region', { name: 'Cavern object catalog' })).toBeVisible();
+  const base = generateCavern({
+    seed: 'echoing-depths',
+    density: 'Balanced',
+    character: 'Limestone',
+  });
+  if (!base.ok) throw new Error(base.error);
+  const current = shuffleCavernDetails(
+    changeCavernAppearance(base.map, {
+      seed: base.map.seed,
+      density: 'Balanced',
+      character: 'Fungal',
+    }),
+  );
+  const tile = current.layout.tiles.findIndex(
+    (walkable, index) =>
+      walkable &&
+      applyEditorCommand(current, {
+        kind: 'add',
+        propKind: 'stalagmite',
+        target: { x: index % 40, y: Math.floor(index / 40) },
+      }).ok,
+  );
+  expect(tile).toBeGreaterThanOrEqual(0);
+  await page.getByRole('button', { name: 'Add Stalagmite', exact: true }).click();
+  await page.getByRole('spinbutton', { name: 'Column', exact: true }).fill(String((tile % 40) + 1));
+  await page
+    .getByRole('spinbutton', { name: 'Row', exact: true })
+    .fill(String(Math.floor(tile / 40) + 1));
+  await page.getByRole('button', { name: 'Place object', exact: true }).click();
+  await expect(page.locator('#map-summary')).toContainText('Customized');
+  await page.locator('#save-name').fill('Fungal Cavern');
+  await page.getByRole('button', { name: 'Save map', exact: true }).click();
+  const saved = page
+    .locator('.saved-item')
+    .filter({ has: page.getByText('Fungal Cavern', { exact: true }) });
+  await expect(saved).toBeVisible();
+  await page.getByRole('radio', { name: 'Dungeon', exact: true }).check();
+  await saved.getByRole('button', { name: 'Open', exact: true }).click();
+  await expect(page.locator('#map-summary')).toContainText('Fungal');
+  await expect(page.locator('#map-summary')).toContainText('Customized');
+  const pending = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Quick export PNG' }).click();
+  const download = await pending;
+  expect(download.suggestedFilename()).toContain('cavern');
+  expect(await PNG.read(await download.path())).toEqual({ width: 2560, height: 1920 });
+  expect(errors).toEqual([]);
+});

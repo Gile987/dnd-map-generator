@@ -18,6 +18,8 @@ function runEditorCommand(
       return MAP_EDITORS.tower[operation](map, command);
     case 'courtyard':
       return MAP_EDITORS.courtyard[operation](map, command);
+    case 'cavern':
+      return MAP_EDITORS.cavern[operation](map, command);
     default:
       return assertNever(map);
   }

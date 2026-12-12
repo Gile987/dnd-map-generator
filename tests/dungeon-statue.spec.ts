@@ -127,6 +127,7 @@ test('statues survive refresh and backup import with their exact saved layout an
   const saved = await snapshot(page, 'Portable statue');
   await page.reload();
   await page.locator('.saved-item').getByRole('button', { name: 'Open', exact: true }).click();
+  await openAppearance(page);
   await expect(selectedAddition(page, 'Weathered statue')).toBeVisible();
   const pending = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download backup', exact: true }).click();
@@ -141,6 +142,7 @@ test('statues survive refresh and backup import with their exact saved layout an
     await fresh.setInputFiles('.import-label input', path);
     await expect(fresh.locator('.library-message .notice')).toHaveText('Imported 1 map.');
     await fresh.locator('.saved-item').getByRole('button', { name: 'Open', exact: true }).click();
+    await openAppearance(fresh);
     await expect(selectedAddition(fresh, 'Weathered statue')).toBeVisible();
     expect(await snapshot(fresh, 'Imported statue')).toEqual(saved);
   } finally {

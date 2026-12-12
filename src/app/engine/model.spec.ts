@@ -60,6 +60,7 @@ describe('production option constants', () => {
       'fallen_roots',
       'fallen_branch',
       'fallen_fungi',
+      'stalagmite',
       'low_rubble',
       'dry_fountain',
       'cauldron',

@@ -199,6 +199,7 @@ export class SettingsPanel {
         },
       ];
     }
+    if (draft.type === 'cavern') return [];
     return [
       {
         id: 'abandoned-camp',
@@ -245,6 +246,7 @@ export class SettingsPanel {
           dungeon: 'Forging your dungeon…',
           forest: 'Growing your clearing…',
           courtyard: 'Revealing your courtyard…',
+          cavern: 'Carving your cavern…',
         }[this.map().type]
       : this.customized()
         ? 'Replace customizations and generate'
@@ -307,7 +309,9 @@ export class SettingsPanel {
           ? draft.character
           : draft.type === 'courtyard'
             ? draft.character
-            : undefined;
+            : draft.type === 'cavern'
+              ? draft.character
+              : undefined;
     return this.characterOptions().find((choice) => choice.id === id);
   });
   protected readonly characterPending = computed(() => {
@@ -318,6 +322,8 @@ export class SettingsPanel {
     if (choice?.type === 'forest' && map.type === 'forest')
       return choice.id !== map.decoration.character;
     if (choice?.type === 'courtyard' && map.type === 'courtyard')
+      return choice.id !== map.decoration.character;
+    if (choice?.type === 'cavern' && map.type === 'cavern')
       return choice.id !== map.decoration.character;
     return false;
   });
@@ -340,7 +346,7 @@ export class SettingsPanel {
       this.selectedCharacter()?.label ?? 'Weathered stone',
       draft.density,
       draft.type === 'dungeon' ? (draft.roomTheme ?? 'General rooms') : '',
-      `${count} ${count === 1 ? 'addition' : 'additions'}`,
+      draft.type === 'cavern' ? '' : `${count} ${count === 1 ? 'addition' : 'additions'}`,
     ]
       .filter(Boolean)
       .join(' · ');

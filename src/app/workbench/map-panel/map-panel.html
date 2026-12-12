@@ -1,9 +1,6 @@
 <div class="map-toolbar">
   <div class="map-heading">
-    <span class="map-icon"
-      ><forge-icon
-        [name]="map().type === 'courtyard' ? 'ruin' : map().type === 'dungeon' || map().type === 'tower' ? 'layers' : 'tree'"
-    /></span>
+    <span class="map-icon"><forge-icon [name]="mapIcon()" /></span>
     <div>
       <h2 id="map-title" class="section-target map-target" tabindex="-1">{{ mapTypeLabel() }}</h2>
       <span
@@ -200,12 +197,7 @@
   <div>
     <span>GENERATED SEED</span><strong class="seed-summary">{{ mapSummary().seed }}</strong>
   </div>
-  <div>
-    <span
-      >{{ map().type === 'tower' ? 'FLOORS' : map().type === 'courtyard' ? 'ACCESS' : map().type ===
-      'dungeon' ? 'ROOMS' : 'CLEARING' }}</span
-    ><strong>{{ mapSummary().rooms }}</strong>
-  </div>
+  <div><span>{{ mapStatLabel() }}</span><strong>{{ mapSummary().rooms }}</strong></div>
   <div><span>DETAILS</span><strong>{{ mapSummary().details }}</strong></div>
   <div class="map-size">
     <span>MAP SIZE</span><strong>{{ dimensions().width }} × {{ dimensions().height }} tiles</strong>
