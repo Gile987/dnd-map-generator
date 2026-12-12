@@ -1,4 +1,9 @@
-import { ALL_CAVERN_CHARACTERS, ALL_COURTYARD_CHARACTERS, ALL_PRESETS, ALL_FOREST_CHARACTERS } from '../../engine/model';
+import {
+  ALL_CAVERN_CHARACTERS,
+  ALL_COURTYARD_CHARACTERS,
+  ALL_PRESETS,
+  ALL_FOREST_CHARACTERS,
+} from '../../engine/model';
 import type { CharacterSample } from '../../rendering/character-sample';
 import {
   CHARACTER_DESCRIPTIONS,

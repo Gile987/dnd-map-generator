@@ -13,7 +13,11 @@ import { towerFloorAt } from '../tower';
 import { makeSavedMap, parseBundle, parseSavedMap, serializeBundle } from '../../save/save-format';
 import type { ObjectCommand } from './object-command';
 
-const cavern = generateCavern({ seed: 'rotation-cavern', density: 'Balanced', character: 'Limestone' });
+const cavern = generateCavern({
+  seed: 'rotation-cavern',
+  density: 'Balanced',
+  character: 'Limestone',
+});
 if (!cavern.ok) throw new Error(cavern.error);
 const sources = {
   dungeon: editorFixture(),

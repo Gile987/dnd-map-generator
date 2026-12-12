@@ -51,7 +51,13 @@ export interface DoorDungeon extends Omit<Dungeon, 'doorStates'> {
 }
 export type DungeonDocument = Dungeon | DoorDungeon | AuthoredDungeon;
 export type MapDocument =
-  GeneratedMap | DoorDungeon | AuthoredDungeon | AuthoredCourtyard | AuthoredForest | AuthoredTower | AuthoredCavern;
+  | GeneratedMap
+  | DoorDungeon
+  | AuthoredDungeon
+  | AuthoredCourtyard
+  | AuthoredForest
+  | AuthoredTower
+  | AuthoredCavern;
 export type EditableMapDocument =
   DungeonDocument | CourtyardDocument | ForestDocument | TowerDocument | CavernDocument;
 export interface GroupArtworkTransform {

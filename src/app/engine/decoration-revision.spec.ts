@@ -28,7 +28,11 @@ const courtyard = generateCourtyard({
   fountain: true,
 });
 if (!courtyard.ok) throw new Error(courtyard.error);
-const cavern = generateCavern({ seed: 'revision-limit', density: 'Balanced', character: 'Limestone' });
+const cavern = generateCavern({
+  seed: 'revision-limit',
+  density: 'Balanced',
+  character: 'Limestone',
+});
 if (!cavern.ok) throw new Error(cavern.error);
 
 function withRevision(map: GeneratedMap, revision: number): GeneratedMap {

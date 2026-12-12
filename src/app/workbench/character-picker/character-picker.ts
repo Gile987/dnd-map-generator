@@ -44,9 +44,9 @@ export class CharacterPicker {
         ? { type: 'dungeon', changes: { preset: option.id } }
         : option.type === 'cavern'
           ? { type: 'cavern', changes: { character: option.id } }
-        : option.type === 'courtyard'
-          ? { type: 'courtyard', changes: { character: option.id } }
-          : { type: 'forest', changes: { character: option.id } },
+          : option.type === 'courtyard'
+            ? { type: 'courtyard', changes: { character: option.id } }
+            : { type: 'forest', changes: { character: option.id } },
     );
   }
 

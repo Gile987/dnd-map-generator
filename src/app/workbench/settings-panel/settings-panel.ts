@@ -311,7 +311,7 @@ export class SettingsPanel {
             ? draft.character
             : draft.type === 'cavern'
               ? draft.character
-            : undefined;
+              : undefined;
     return this.characterOptions().find((choice) => choice.id === id);
   });
   protected readonly characterPending = computed(() => {

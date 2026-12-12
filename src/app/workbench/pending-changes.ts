@@ -126,7 +126,11 @@ export function pendingSettingChanges(
       COURTYARD_CHARACTER_LABELS[draft.character],
     );
   } else if (accepted.type === 'cavern' && draft.type === 'cavern') {
-    add('Character', CAVERN_CHARACTER_LABELS[accepted.character], CAVERN_CHARACTER_LABELS[draft.character]);
+    add(
+      'Character',
+      CAVERN_CHARACTER_LABELS[accepted.character],
+      CAVERN_CHARACTER_LABELS[draft.character],
+    );
   }
   add('Additions', additionNames(accepted), additionNames(draft));
   add('Decoration', accepted.density, draft.density);

@@ -294,7 +294,9 @@ describe('current artwork baselines', () => {
   ] as const)(
     'courtyard pixels are unchanged for %s (%s) with grid=%s',
     (_kind, character, grid, expected) => {
-      expect(courtyardHash(generatedCourtyard(character), grid)).toBe(platformPixelBaseline(expected));
+      expect(courtyardHash(generatedCourtyard(character), grid)).toBe(
+        platformPixelBaseline(expected),
+      );
     },
   );
 
@@ -352,7 +354,9 @@ describe('current artwork baselines', () => {
   ] as const)(
     'courtyard well pixels are unchanged for %s (%s) with grid=%s',
     (_kind, character, grid, expected) => {
-      expect(courtyardHash(generatedCourtyard(character, true), grid)).toBe(platformPixelBaseline(expected));
+      expect(courtyardHash(generatedCourtyard(character, true), grid)).toBe(
+        platformPixelBaseline(expected),
+      );
     },
   );
 

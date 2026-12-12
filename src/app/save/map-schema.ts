@@ -478,16 +478,17 @@ function isCavernDecoration(value: unknown): boolean {
 function isGeneratedMap(value: unknown): value is GeneratedMap {
   if (!isObject(value)) return false;
   const { type, version, seed, surfaceSeed, layout, decoration } = value;
-  if (type !== 'dungeon' && type !== 'forest' && type !== 'courtyard' && type !== 'cavern') return false;
+  if (type !== 'dungeon' && type !== 'forest' && type !== 'courtyard' && type !== 'cavern')
+    return false;
   if (
     version !==
     (type === 'cavern'
       ? CAVERN_GENERATOR_VERSION
       : type === 'courtyard'
-      ? COURTYARD_GENERATOR_VERSION
-      : type === 'dungeon'
-        ? DUNGEON_GENERATOR_VERSION
-        : GENERATOR_VERSION)
+        ? COURTYARD_GENERATOR_VERSION
+        : type === 'dungeon'
+          ? DUNGEON_GENERATOR_VERSION
+          : GENERATOR_VERSION)
   )
     return false;
   if (typeof seed !== 'string' || !seed || seed !== seed.trim() || seed.length > 64) return false;
@@ -556,15 +557,20 @@ export function parseSavedMapBody(
     return states ? withDoorStates(parsed, states) : undefined;
   }
   if (isObject(map) && 'objectEdits' in map) {
-    if (map['type'] === 'courtyard' || map['type'] === 'forest' || map['type'] === 'tower' || map['type'] === 'cavern') {
+    if (
+      map['type'] === 'courtyard' ||
+      map['type'] === 'forest' ||
+      map['type'] === 'tower' ||
+      map['type'] === 'cavern'
+    ) {
       const versions =
         map['type'] === 'tower'
           ? vocabulary.towerEditVersions
           : map['type'] === 'cavern'
             ? vocabulary.cavernEditVersions
             : map['type'] === 'forest'
-            ? vocabulary.forestEditVersions
-            : vocabulary.courtyardEditVersions;
+              ? vocabulary.forestEditVersions
+              : vocabulary.courtyardEditVersions;
       if (
         !isObject(map['objectEdits']) ||
         typeof map['objectEdits']['version'] !== 'number' ||

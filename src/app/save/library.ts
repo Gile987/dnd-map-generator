@@ -119,7 +119,11 @@ export class Library {
       } catch {
         throw new Error('A thumbnail for this map could not be created. Please try again.');
       }
-      const record = await this.store.add(map, this.name().trim() || defaultMapName(map), thumbnail);
+      const record = await this.store.add(
+        map,
+        this.name().trim() || defaultMapName(map),
+        thumbnail,
+      );
       this.name.set('');
       return `Saved “${record.name}”.`;
     });

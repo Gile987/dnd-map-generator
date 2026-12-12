@@ -22,49 +22,56 @@ function draftFor(map: MapDocument): SettingsDraft {
       : courtyardDraftForMap(map);
 }
 
-describe.each(['dungeon', 'forest', 'courtyard', 'cavern'] as const)('%s pending changes', (type) => {
-  test('describes only semantic edits without mutating the accepted map or raw draft', () => {
-    const session = new WorkbenchSession();
-    session.selectMapType(type);
-    const map = session.map();
-    const original = structuredClone(map);
-    const draft = Object.freeze({ ...draftFor(map), seed: `  ${map.seed}  ` });
-    expect(pendingSettingChanges(map, draft)).toEqual([]);
-    const edited = Object.freeze({ ...draft, seed: '  new-layout  ', density: 'Sparse' as const });
-    expect(pendingSettingChanges(map, edited)).toEqual([
-      { label: 'World seed', before: map.seed, after: 'new-layout' },
-      { label: 'Decoration', before: 'Balanced', after: 'Sparse' },
-    ]);
-    expect(map).toEqual(original);
-    expect(edited.seed).toBe('  new-layout  ');
-  });
+describe.each(['dungeon', 'forest', 'courtyard', 'cavern'] as const)(
+  '%s pending changes',
+  (type) => {
+    test('describes only semantic edits without mutating the accepted map or raw draft', () => {
+      const session = new WorkbenchSession();
+      session.selectMapType(type);
+      const map = session.map();
+      const original = structuredClone(map);
+      const draft = Object.freeze({ ...draftFor(map), seed: `  ${map.seed}  ` });
+      expect(pendingSettingChanges(map, draft)).toEqual([]);
+      const edited = Object.freeze({
+        ...draft,
+        seed: '  new-layout  ',
+        density: 'Sparse' as const,
+      });
+      expect(pendingSettingChanges(map, edited)).toEqual([
+        { label: 'World seed', before: map.seed, after: 'new-layout' },
+        { label: 'Decoration', before: 'Balanced', after: 'Sparse' },
+      ]);
+      expect(map).toEqual(original);
+      expect(edited.seed).toBe('  new-layout  ');
+    });
 
-  test('the impact matches actual generation and reset/acceptance clears the changes', () => {
-    const session = new WorkbenchSession();
-    session.selectMapType(type);
-    const map = session.map();
-    session.updateDraft({ type, changes: { density: 'Sparse' } });
-    expect(session.generationEffect()).toBe('appearance');
-    expect(session.generate()).toEqual({ ok: true, layoutChanged: false });
-    expect(session.map().layout).toBe(map.layout);
-    expect(pendingSettingChanges(session.map(), session.draft())).toEqual([]);
-    session.updateDraft({ type, changes: { seed: 'pending-summary-layout' } });
-    expect(session.generationEffect()).toBe('layout');
-    expect(session.generate()).toEqual({ ok: true, layoutChanged: true });
-    expect(session.map().layout).not.toBe(map.layout);
-    session.updateDraft({ type, changes: { seed: '' } });
-    expect(session.generationEffect()).toBe('invalid');
-    expect(pendingSettingChanges(session.map(), session.draft())).toEqual([
-      { label: 'World seed', before: 'pending-summary-layout', after: 'Not set' },
-    ]);
-    const accepted = session.map();
-    expect(session.generate().ok).toBe(false);
-    expect(session.map()).toBe(accepted);
-    session.resetChanges();
-    expect(session.pending()).toBe(false);
-    expect(pendingSettingChanges(session.map(), session.draft())).toEqual([]);
-  });
-});
+    test('the impact matches actual generation and reset/acceptance clears the changes', () => {
+      const session = new WorkbenchSession();
+      session.selectMapType(type);
+      const map = session.map();
+      session.updateDraft({ type, changes: { density: 'Sparse' } });
+      expect(session.generationEffect()).toBe('appearance');
+      expect(session.generate()).toEqual({ ok: true, layoutChanged: false });
+      expect(session.map().layout).toBe(map.layout);
+      expect(pendingSettingChanges(session.map(), session.draft())).toEqual([]);
+      session.updateDraft({ type, changes: { seed: 'pending-summary-layout' } });
+      expect(session.generationEffect()).toBe('layout');
+      expect(session.generate()).toEqual({ ok: true, layoutChanged: true });
+      expect(session.map().layout).not.toBe(map.layout);
+      session.updateDraft({ type, changes: { seed: '' } });
+      expect(session.generationEffect()).toBe('invalid');
+      expect(pendingSettingChanges(session.map(), session.draft())).toEqual([
+        { label: 'World seed', before: 'pending-summary-layout', after: 'Not set' },
+      ]);
+      const accepted = session.map();
+      expect(session.generate().ok).toBe(false);
+      expect(session.map()).toBe(accepted);
+      session.resetChanges();
+      expect(session.pending()).toBe(false);
+      expect(pendingSettingChanges(session.map(), session.draft())).toEqual([]);
+    });
+  },
+);
 
 test('dungeon character and all additions use the displayed vocabulary', () => {
   const session = new WorkbenchSession();

@@ -16,8 +16,8 @@ export function isEditableMap(map: MapDocument): map is EditableMapDocument {
     map.type === 'dungeon' ||
     map.type === 'courtyard' ||
     map.type === 'forest' ||
-    map.type === 'tower'
-    || map.type === 'cavern'
+    map.type === 'tower' ||
+    map.type === 'cavern'
   );
 }
 export function editorInstances(map: EditableMapDocument) {

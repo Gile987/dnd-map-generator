@@ -95,7 +95,9 @@ export const MAP_LIFECYCLE = {
   },
   cavern: {
     initial: () =>
-      requireMap(generateCavern({ seed: 'echoing-depths', density: 'Balanced', character: 'Limestone' })),
+      requireMap(
+        generateCavern({ seed: 'echoing-depths', density: 'Balanced', character: 'Limestone' }),
+      ),
     draft: cavernDraftForMap,
     shuffle: (map) => shuffleCavernDetails(cavernBase(map)),
   },

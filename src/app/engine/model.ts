@@ -423,8 +423,7 @@ export type ForestGenerationResult =
   | { readonly ok: false; readonly error: string };
 
 export type CavernGenerationResult =
-  | { readonly ok: true; readonly map: Cavern }
-  | { readonly ok: false; readonly error: string };
+  { readonly ok: true; readonly map: Cavern } | { readonly ok: false; readonly error: string };
 
 export const indexOf = (x: number, y: number): number => y * WIDTH + x;
 

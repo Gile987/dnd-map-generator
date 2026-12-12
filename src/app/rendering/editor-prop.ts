@@ -12,7 +12,8 @@ import { drawDungeonProp } from './dungeon-prop-layer';
 import { drawProp } from './props';
 import { drawCaveMushroom } from './cavern-props';
 
-export type EditorDrawing = DungeonDrawing | CourtyardDrawing | ForestDrawing | TowerDrawing | CavernDrawing;
+export type EditorDrawing =
+  DungeonDrawing | CourtyardDrawing | ForestDrawing | TowerDrawing | CavernDrawing;
 /** Accepted artwork and placement ghosts use exactly the same anchors and scale. */
 export function drawEditorProp(ctx: DrawingContext, prop: Prop, map: EditorDrawing): void {
   if (map.type === 'dungeon') return drawDungeonProp(ctx, prop, map);
