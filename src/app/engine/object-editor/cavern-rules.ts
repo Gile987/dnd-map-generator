@@ -3,34 +3,49 @@ import type { Prop } from '../model';
 import { gridDistances } from '../grid-traversal';
 import { areasOverlap } from '../feature-reservation';
 import { propBounds, propCells } from '../prop-footprint';
-import { cavernInstances } from './cavern-document';
+import { cavernInstances, currentCavernGroups } from './cavern-document';
 import type { CavernDocument } from './cavern-document';
 import { cavernCapability, isCavernSurface } from './cavern-catalog';
 import type { ObjectSelection } from './object-selection';
 
-export function cavernObjectLock(
-  _map: CavernDocument,
-  _id: string,
-  prop: Prop,
-): string | undefined {
+export function cavernObjectLock(map: CavernDocument, id: string, prop: Prop): string | undefined {
+  if (currentCavernGroups(map).some((group) => group.members.includes(id)))
+    return 'Select the complete addition.';
   const capability = cavernCapability(prop.kind);
   return capability?.editable ? undefined : (capability?.reason ?? 'This object is protected.');
 }
 
 export function cavernSelections(map: CavernDocument): readonly ObjectSelection[] {
-  return cavernInstances(map).map((item) => {
-    const lock = cavernObjectLock(map, item.id, item.prop);
-    return {
-      id: item.id,
-      label: cavernCapability(item.prop.kind)?.label ?? item.prop.kind,
-      position: item.prop,
-      area: propBounds(item.prop),
-      members: [item.id],
-      props: [item.prop],
-      removable: !lock,
-      lock,
-    };
-  });
+  const items = cavernInstances(map);
+  const groups = currentCavernGroups(map);
+  return [
+    ...groups.map((group) => ({
+      id: `group-${group.id}`,
+      groupId: group.id,
+      label: group.label,
+      rotation: map.objectEdits?.groups.find((move) => move.id === group.id)?.rotation ?? 0,
+      position: group.area,
+      area: group.area,
+      members: group.members,
+      props: items.filter((item) => group.members.includes(item.id)).map((item) => item.prop),
+      removable: false,
+    })),
+    ...items
+      .filter((item) => !groups.some((group) => group.members.includes(item.id)))
+      .map((item) => {
+        const lock = cavernObjectLock(map, item.id, item.prop);
+        return {
+          id: item.id,
+          label: cavernCapability(item.prop.kind)?.label ?? item.prop.kind,
+          position: item.prop,
+          area: propBounds(item.prop),
+          members: [item.id],
+          props: [item.prop],
+          removable: !lock,
+          lock,
+        };
+      }),
+  ];
 }
 
 function collide(a: Prop, b: Prop): boolean {

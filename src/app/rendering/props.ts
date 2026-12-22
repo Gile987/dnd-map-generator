@@ -65,7 +65,7 @@ import {
   drawStump,
   drawTree,
 } from './forest-props';
-import { drawStalagmite } from './cavern-props';
+import { drawCavernPool, drawCrystalGrotto, drawStalagmite } from './cavern-props';
 
 type PropDrawer = (
   ctx: DrawingContext,
@@ -101,6 +101,9 @@ const PROP_DRAWERS: Readonly<Record<PropKind, PropDrawer>> = {
   tree: (ctx, prop, forest) => drawTree(ctx, prop, forest.trees(prop.variation)),
   boulder: (ctx, prop, forest) => drawBoulder(ctx, prop, forest.boulderMoss),
   stalagmite: drawStalagmite,
+  crystal_grotto: drawCrystalGrotto,
+  shallow_pool: (ctx, prop) => drawCavernPool(ctx, prop, false),
+  deep_pool: (ctx, prop) => drawCavernPool(ctx, prop, true),
   fern: drawFern,
   mushroom: drawMushroom,
   bush: drawBush,

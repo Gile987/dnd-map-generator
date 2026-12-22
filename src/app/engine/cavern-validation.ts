@@ -21,6 +21,12 @@ export function validateCavernSettings(settings: CavernSettings): string | undef
   if (!ALL_DENSITIES.includes(settings.density)) return 'Choose a valid decoration density.';
   if (!ALL_CAVERN_CHARACTERS.includes(settings.character))
     return 'Choose a valid cavern character.';
+  if (
+    [settings.crystalGrotto, settings.shallowPool, settings.deepPool].some(
+      (selected) => selected !== undefined && typeof selected !== 'boolean',
+    )
+  )
+    return 'Choose valid cavern additions.';
   return undefined;
 }
 
@@ -91,6 +97,12 @@ export function validateCavern(map: Cavern): string | undefined {
     return 'Invalid cavern surface seed.';
   const layoutError = cavernLayoutError(map.layout);
   if (layoutError) return layoutError;
+  for (const selected of [
+    map.decoration.crystalGrotto,
+    map.decoration.shallowPool,
+    map.decoration.deepPool,
+  ])
+    if (selected !== undefined && selected !== true) return 'Invalid cavern addition setting.';
   const occupied = new Set<number>();
   const blocked = new Set<number>();
   const route = new Set(map.layout.route);
@@ -121,6 +133,13 @@ export function validateCavern(map: Cavern): string | undefined {
       }
     }
   }
+  for (const [selected, kind] of [
+    [map.decoration.crystalGrotto, 'crystal_grotto'],
+    [map.decoration.shallowPool, 'shallow_pool'],
+    [map.decoration.deepPool, 'deep_pool'],
+  ] as const)
+    if (map.decoration.props.filter((prop) => prop.kind === kind).length !== (selected ? 1 : 0))
+      return 'A cavern addition is missing or duplicated.';
   const open = map.layout.tiles.filter(Boolean).length;
   if (blocked.size > Math.floor(open * DENSITY_BUDGETS[map.decoration.density]))
     return 'Cavern decoration exceeds its blocking budget.';

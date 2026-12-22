@@ -20,6 +20,8 @@ import { hashSeed, Random, shuffleInPlace } from './random';
 import { gridDistances } from './grid-traversal';
 import { nextDetailRevision } from './decoration-revision';
 import { validateCavern, validateCavernSettings } from './cavern-validation';
+import { placeCavernAdditions } from './cavern-additions';
+import { propCells } from './prop-footprint';
 
 function caveSeed(seed: string, stream: string, ...parts: (string | number)[]): number {
   return hashSeed([CAVERN_GENERATOR_VERSION, seed, stream, ...parts].join(':'));
@@ -124,7 +126,8 @@ function decorateCavern(
   character: CavernCharacter,
   density: Density,
   revision: number,
-): Cavern['decoration'] {
+  additions: Pick<CavernSettings, 'crystalGrotto' | 'shallowPool' | 'deepPool'>,
+): Cavern['decoration'] | undefined {
   const random = new Random(caveSeed(seed, 'decoration', character, density, revision));
   const route = new Set(layout.route);
   const open = layout.tiles.filter(Boolean).length;
@@ -165,7 +168,44 @@ function decorateCavern(
     occupied.add(tile);
     cover++;
   }
-  return { props, density, character, revision };
+  if (!additions.crystalGrotto && !additions.shallowPool && !additions.deepPool)
+    return { props, density, character, revision };
+  const features = placeCavernAdditions(layout, seed, { ...additions, density }, revision);
+  if (!features) return undefined;
+  const reserved = new Set(
+    features.flatMap((prop) => propCells(prop).map((p) => indexOf(p.x, p.y))),
+  );
+  const selectedBlocked = new Set(
+    features
+      .filter((prop) => prop.blocking)
+      .flatMap((prop) => propCells(prop).map((p) => indexOf(p.x, p.y))),
+  );
+  const budget = Math.floor(open * DENSITY_BUDGETS[density]);
+  if (selectedBlocked.size > budget) return undefined;
+  const ordinary: Prop[] = [];
+  for (const prop of props) {
+    const cells = propCells(prop).map((p) => indexOf(p.x, p.y));
+    if (cells.some((tile) => reserved.has(tile))) continue;
+    if (prop.blocking) {
+      const next = new Set([...selectedBlocked, ...cells]);
+      if (
+        next.size > budget ||
+        gridDistances(layout.tiles, layout.pathStart, next).size !== open - next.size
+      )
+        continue;
+      for (const tile of cells) selectedBlocked.add(tile);
+    }
+    ordinary.push(prop);
+  }
+  return {
+    props: [...ordinary, ...features],
+    density,
+    character,
+    revision,
+    ...(additions.crystalGrotto ? { crystalGrotto: true as const } : {}),
+    ...(additions.shallowPool ? { shallowPool: true as const } : {}),
+    ...(additions.deepPool ? { deepPool: true as const } : {}),
+  };
 }
 
 export function generateCavern(settings: CavernSettings): CavernGenerationResult {
@@ -174,13 +214,22 @@ export function generateCavern(settings: CavernSettings): CavernGenerationResult
   const seed = settings.seed.trim();
   for (let attempt = 0; attempt < 16; attempt++) {
     const layout = createCavernLayout(seed, attempt);
+    const decoration = decorateCavern(
+      layout,
+      seed,
+      settings.character,
+      settings.density,
+      0,
+      settings,
+    );
+    if (!decoration) continue;
     const map: Cavern = {
       type: 'cavern',
       version: CAVERN_GENERATOR_VERSION,
       seed,
       layout,
       surfaceSeed: caveSeed(seed, 'surface'),
-      decoration: decorateCavern(layout, seed, settings.character, settings.density, 0),
+      decoration,
     };
     if (!validateCavern(map)) return { ok: true, map };
   }
@@ -188,29 +237,35 @@ export function generateCavern(settings: CavernSettings): CavernGenerationResult
 }
 
 export function shuffleCavernDetails(map: Cavern): Cavern {
+  const decoration = decorateCavern(
+    map.layout,
+    map.seed,
+    map.decoration.character,
+    map.decoration.density,
+    nextDetailRevision(map.decoration.revision),
+    map.decoration,
+  );
+  if (!decoration) return map;
   const updated: Cavern = {
     ...map,
-    decoration: decorateCavern(
-      map.layout,
-      map.seed,
-      map.decoration.character,
-      map.decoration.density,
-      nextDetailRevision(map.decoration.revision),
-    ),
+    decoration,
   };
   return validateCavern(updated) ? map : updated;
 }
 
 export function changeCavernAppearance(map: Cavern, settings: CavernSettings): Cavern {
+  const decoration = decorateCavern(
+    map.layout,
+    map.seed,
+    settings.character,
+    settings.density,
+    map.decoration.revision,
+    settings,
+  );
+  if (!decoration) return map;
   const updated: Cavern = {
     ...map,
-    decoration: decorateCavern(
-      map.layout,
-      map.seed,
-      settings.character,
-      settings.density,
-      map.decoration.revision,
-    ),
+    decoration,
   };
   return validateCavern(updated) ? map : updated;
 }

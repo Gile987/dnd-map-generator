@@ -115,7 +115,10 @@ export const MAP_SETTINGS = {
       pending:
         layoutPending ||
         draft.density !== map.decoration.density ||
-        draft.character !== map.decoration.character,
+        draft.character !== map.decoration.character ||
+        Boolean(draft.crystalGrotto) !== Boolean(map.decoration.crystalGrotto) ||
+        Boolean(draft.shallowPool) !== Boolean(map.decoration.shallowPool) ||
+        Boolean(draft.deepPool) !== Boolean(map.decoration.deepPool),
     };
   },
 } satisfies { readonly [K in MapType]: MapSettingsDefinition<K> };

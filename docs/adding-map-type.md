@@ -92,6 +92,12 @@ validator, renderer, and object rules remain explicit domain work.
 
 For Cavern, the private-development save-format decision was additive: format
 41.0.0 gained a Cavern map type, two characters, a stalagmite prop kind, and
-version 1 object edits. Existing four-type snapshots retain their bodies and
-artwork. Older builds cannot understand Cavern maps in a library or backup.
-Revisit the format policy before another stored-contract change.
+version 1 object edits. The optional Crystal grotto, Shallow pool, and Deep pool
+were later added to the same private-development vocabulary with explicit
+setting flags, prop kinds, and footprints. Pool footprints later gained several
+explicitly accepted sizes; the original saved sizes retain their artwork. Existing four-type snapshots retain
+their bodies and artwork. Rotation of complete Cavern additions is accepted in
+the existing version 1 object-edit sidecar; it adds no stored field or base-prop
+rotation. Older builds cannot understand Cavern maps or these additions in a
+library or backup. Revisit the format policy before another stored-contract
+change.

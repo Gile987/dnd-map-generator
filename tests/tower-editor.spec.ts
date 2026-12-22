@@ -65,8 +65,11 @@ async function position(page: Page, target: Point) {
   const row = page.getByRole('spinbutton', { name: 'Row', exact: true });
   const x = String(target.x + 1);
   const y = String(target.y + 1);
-  if ((await column.inputValue()) !== x) await column.fill(x);
-  if ((await row.inputValue()) !== y) await row.fill(y);
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if ((await column.inputValue()) !== x) await column.fill(x);
+    if ((await row.inputValue()) !== y) await row.fill(y);
+    if ((await column.inputValue()) === x && (await row.inputValue()) === y) break;
+  }
   await expect(column).toHaveValue(x);
   await expect(row).toHaveValue(y);
 }

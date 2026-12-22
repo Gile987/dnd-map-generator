@@ -78,6 +78,7 @@ export const MAP_LEGENDS: Readonly<Record<MapType, readonly MapLegendItem[]>> = 
   cavern: [
     { icon: 'ruin', text: 'Stalagmites, boulders & rockfall block' },
     { text: 'Moss & mushrooms are passable' },
+    { text: 'Shallow water is walkable; deep water blocks' },
   ],
 };
 

@@ -191,7 +191,10 @@ export const MAP_GENERATION = {
     if (!result.ok) return result;
     if (
       result.map.decoration.density !== settings.density ||
-      result.map.decoration.character !== settings.character
+      result.map.decoration.character !== settings.character ||
+      Boolean(result.map.decoration.crystalGrotto) !== Boolean(settings.crystalGrotto) ||
+      Boolean(result.map.decoration.shallowPool) !== Boolean(settings.shallowPool) ||
+      Boolean(result.map.decoration.deepPool) !== Boolean(settings.deepPool)
     )
       return { ok: false, error: 'Those cavern details could not fit. Try another seed.' };
     return result;

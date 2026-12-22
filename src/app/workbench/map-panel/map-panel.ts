@@ -144,7 +144,7 @@ export class MapPanel {
       return {
         seed: map.seed,
         rooms: 'Connected chambers',
-        details: `${map.objectEdits ? 'Customized · ' : ''}${map.decoration.character} cavern · ${map.decoration.density} r${map.decoration.revision}`,
+        details: `${map.objectEdits ? 'Customized · ' : ''}${map.decoration.character} cavern${map.decoration.crystalGrotto ? ' · Crystal grotto' : ''}${map.decoration.shallowPool ? ' · Shallow pool' : ''}${map.decoration.deepPool ? ' · Deep pool' : ''} · ${map.decoration.density} r${map.decoration.revision}`,
         type: 'ECHOING CAVERN',
       };
     if (map.type === 'forest')

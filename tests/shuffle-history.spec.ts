@@ -66,6 +66,7 @@ for (const type of ['Dungeon', 'Forest'] as const) {
     await expect(page.locator('#map-summary')).toContainText('r0');
     await setAddition(page, type === 'Dungeon' ? 'Dining table' : 'Abandoned camp');
     await page.getByRole('button', { name: `Generate ${type.toLowerCase()}`, exact: true }).click();
+    await expect(page.getByRole('region', { name: 'Pending changes', exact: true })).toHaveCount(0);
     const original = await snapshot(page, 'Before shuffling');
     const originalPng = await png(page);
     const pixels = () =>
