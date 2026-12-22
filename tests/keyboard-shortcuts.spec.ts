@@ -128,10 +128,16 @@ for (const base of sources)
     expect(editorInstances(turned).find((other) => other.id === item.id)?.prop.artRotation).toBe(3);
     await canvas.focus();
     await page.keyboard.press('Control+z');
+    await expect(
+      page.getByRole('button', { name: 'Redo map change', exact: true }),
+    ).toHaveAttribute('title', 'Redo change (1 available)');
     const undone = await saved(page, 'Undone');
     expect(undone).toEqual(source);
     await canvas.focus();
     await page.keyboard.press('Control+Shift+z');
+    await expect(
+      page.getByRole('button', { name: 'Undo map change', exact: true }),
+    ).toHaveAttribute('title', 'Undo change (1 available)');
     const redone = await saved(page, 'Redone');
     expect(redone).toEqual(turned);
     await select.selectOption(item.id);

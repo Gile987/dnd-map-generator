@@ -53,6 +53,7 @@ for (const width of [1440, 320])
     );
     expect(await save(page, 'Still pending')).toEqual(original);
     await page.getByRole('button', { name: 'Generate dungeon', exact: true }).click();
+    await expect(page.getByRole('region', { name: 'Pending changes', exact: true })).toHaveCount(0);
     await ready(page);
     const mixed = await save(page, 'Mixed rooms');
     expect(mixed.layout).toEqual(original.layout);
@@ -62,6 +63,7 @@ for (const width of [1440, 320])
     await page.screenshot({ path: `artifacts/room-purpose/${width}-mixed.png`, fullPage: true });
     await control.selectOption('Storerooms');
     await page.getByRole('button', { name: 'Shuffle details', exact: true }).click();
+    await expect(page.locator('#map-summary')).toContainText('r1');
     await ready(page);
     const shuffled = await save(page, 'Shuffled rooms');
     expect(shuffled.decoration).toMatchObject({
@@ -70,9 +72,11 @@ for (const width of [1440, 320])
     });
     await expect(control).toHaveValue('Storerooms');
     await page.getByRole('button', { name: /^Undo (shuffle|change)$/, exact: true }).click();
+    await expect(page.locator('#map-summary')).toContainText('r0');
     await ready(page);
     expect(await save(page, 'Undo furnishing')).toEqual(mixed);
     await page.getByRole('button', { name: 'Generate dungeon', exact: true }).click();
+    await expect(page.getByRole('region', { name: 'Pending changes', exact: true })).toHaveCount(0);
     await ready(page);
     const stores = await save(page, 'Storerooms');
     expect(stores.decoration.roomPurposes?.every((entry) => entry.purpose === 'Storeroom')).toBe(

@@ -4,11 +4,25 @@ import courtyard from './fixtures/courtyard-current.json';
 import tower from './fixtures/tower-current.json';
 import study from './fixtures/study-current.json';
 import cavern from './fixtures/cavern-current.json';
+import cavernAdditions from './fixtures/cavern-additions-current.json';
+import cavernVariedPools from './fixtures/cavern-varied-pools-current.json';
 import { parseBundle, parseSavedMap, SAVE_FORMAT_VERSION, serializeBundle } from './save-format';
 
 const baseCavern = cavern.maps[0];
 if (!baseCavern) throw Error('Missing base Cavern snapshot');
-const snapshots = [...forest.maps, ...courtyard.maps, ...tower.maps, ...study.maps, baseCavern];
+const baseCavernAdditions = cavernAdditions.maps[0];
+if (!baseCavernAdditions) throw Error('Missing Cavern additions snapshot');
+const baseVariedPools = cavernVariedPools.maps[0];
+if (!baseVariedPools) throw Error('Missing varied Cavern pools snapshot');
+const snapshots = [
+  ...forest.maps,
+  ...courtyard.maps,
+  ...tower.maps,
+  ...study.maps,
+  baseCavern,
+  baseCavernAdditions,
+  baseVariedPools,
+];
 
 test.each(snapshots)(
   'current $map.type snapshots round-trip without changing their model',
@@ -27,20 +41,22 @@ test.each(snapshots)(
   },
 );
 
-test('edited Cavern snapshot reopens without changing its saved values', () => {
-  const record = cavern.maps[1];
-  if (!record) throw Error('Missing edited Cavern snapshot');
-  const before = structuredClone(record);
-  const parsed = parseSavedMap(record);
-  expect(parsed).toEqual(record);
-  expect(record).toEqual(before);
-  if (!parsed) throw Error('Expected edited Cavern record');
-  expect(parseBundle(serializeBundle([parsed]))).toEqual({
-    ok: true,
-    maps: [record],
-    skipped: 0,
-  });
-});
+test.each([cavern.maps[1], cavernAdditions.maps[1], cavernVariedPools.maps[1]])(
+  'edited Cavern snapshot reopens without changing its saved values',
+  (record) => {
+    if (!record) throw Error('Missing edited Cavern snapshot');
+    const before = structuredClone(record);
+    const parsed = parseSavedMap(record);
+    expect(parsed).toEqual(record);
+    expect(record).toEqual(before);
+    if (!parsed) throw Error('Expected edited Cavern record');
+    expect(parseBundle(serializeBundle([parsed]))).toEqual({
+      ok: true,
+      maps: [record],
+      skipped: 0,
+    });
+  },
+);
 
 test.each([
   ['dungeon', study.maps[0], ['1.0.0', '2.0.0', '3.0.0']],

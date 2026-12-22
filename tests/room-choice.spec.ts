@@ -164,6 +164,10 @@ test('reroll one room, confirm a second reroll, undo, and reopen the saved resul
   const second = await save(page, 'Second reroll');
   expect(second).not.toEqual(first);
   await page.getByRole('button', { name: 'Undo map change', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Undo map change', exact: true })).toHaveAttribute(
+    'title',
+    'Undo change (1 available)',
+  );
   expect(await save(page, 'Undo second reroll')).toEqual(first);
   await page.reload();
   await page

@@ -158,6 +158,9 @@ export interface CavernSettings {
   readonly seed: string;
   readonly density: Density;
   readonly character: CavernCharacter;
+  readonly crystalGrotto?: boolean;
+  readonly shallowPool?: boolean;
+  readonly deepPool?: boolean;
 }
 
 export interface CourtyardSettings {
@@ -252,7 +255,16 @@ export const FOREST_PROP_KINDS = [
   ...FALLEN_TREE_PROP_KINDS,
 ] as const;
 
-export const CAVERN_PROP_KINDS = ['stalagmite', 'boulder', 'rubble', 'mushroom', 'moss'] as const;
+export const CAVERN_PROP_KINDS = [
+  'stalagmite',
+  'boulder',
+  'rubble',
+  'mushroom',
+  'moss',
+  'crystal_grotto',
+  'shallow_pool',
+  'deep_pool',
+] as const;
 export type CavernPropKind = (typeof CAVERN_PROP_KINDS)[number];
 
 export type DungeonPropKind = (typeof DUNGEON_PROP_KINDS)[number];
@@ -384,6 +396,9 @@ export interface Cavern {
     readonly density: Density;
     readonly character: CavernCharacter;
     readonly revision: number;
+    readonly crystalGrotto?: true;
+    readonly shallowPool?: true;
+    readonly deepPool?: true;
   };
   readonly surfaceSeed: number;
 }
@@ -459,6 +474,8 @@ export function isBlockingProp(kind: PropKind): boolean {
     kind === 'abandoned_brazier' ||
     kind === 'boulder' ||
     kind === 'stalagmite' ||
+    kind === 'crystal_grotto' ||
+    kind === 'deep_pool' ||
     kind === 'tent' ||
     kind === 'supply_bundle' ||
     kind === 'dining_table' ||

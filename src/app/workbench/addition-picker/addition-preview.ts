@@ -16,7 +16,10 @@ export type AdditionId =
   | 'alchemist-laboratory'
   | 'tower-observatory'
   | 'collapsed-wagon'
-  | 'fallen-ancient-tree';
+  | 'fallen-ancient-tree'
+  | 'crystal-grotto'
+  | 'shallow-pool'
+  | 'deep-pool';
 
 function prop(kind: PropKind, x: number, y: number, variation = 0.3): Prop {
   return { kind, x, y, variation, blocking: isBlockingProp(kind) };
@@ -24,8 +27,29 @@ function prop(kind: PropKind, x: number, y: number, variation = 0.3): Prop {
 
 // Illustrations reuse the actual prop artwork without generating or changing a map.
 const illustrations: Readonly<
-  Record<AdditionId, { width: number; height: number; forest?: boolean; props: readonly Prop[] }>
+  Record<
+    AdditionId,
+    { width: number; height: number; forest?: boolean; cavern?: boolean; props: readonly Prop[] }
+  >
 > = {
+  'crystal-grotto': {
+    width: 4,
+    height: 4,
+    cavern: true,
+    props: [{ ...prop('crystal_grotto', 1, 1), footprint: { width: 2, height: 2 }, rotation: 0 }],
+  },
+  'shallow-pool': {
+    width: 7,
+    height: 5,
+    cavern: true,
+    props: [{ ...prop('shallow_pool', 1, 1), footprint: { width: 5, height: 3 }, rotation: 0 }],
+  },
+  'deep-pool': {
+    width: 6,
+    height: 4,
+    cavern: true,
+    props: [{ ...prop('deep_pool', 1, 1), footprint: { width: 4, height: 2 }, rotation: 0 }],
+  },
   'ritual-site': {
     width: 5,
     height: 5,
@@ -145,22 +169,26 @@ export class AdditionPreview {
     canvas.height = 300;
     const ctx = canvas.getContext('2d');
     if (!ctx) return '';
-    ctx.fillStyle = scene.forest ? '#506847' : '#536863';
+    ctx.fillStyle = scene.cavern ? '#344d55' : scene.forest ? '#506847' : '#536863';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     const scale = Math.min(440 / scene.width, 260 / scene.height);
     ctx.translate((480 - scene.width * scale) / 2, (300 - scene.height * scale) / 2);
     ctx.scale(scale, scale);
-    ctx.strokeStyle = scene.forest ? '#354c3440' : '#334b4840';
+    ctx.strokeStyle = scene.cavern ? '#88b9bb30' : scene.forest ? '#354c3440' : '#334b4840';
     ctx.lineWidth = 0.018;
     for (let y = 0; y < scene.height; y++)
       for (let x = 0; x < scene.width; x++) {
-        ctx.fillStyle = scene.forest
+        ctx.fillStyle = scene.cavern
           ? (x + y) % 2
-            ? '#6e82551f'
-            : '#80956b1f'
-          : (x + y) % 2
-            ? '#8aa19a28'
-            : '#a1aca020';
+            ? '#86aeb528'
+            : '#628b9420'
+          : scene.forest
+            ? (x + y) % 2
+              ? '#6e82551f'
+              : '#80956b1f'
+            : (x + y) % 2
+              ? '#8aa19a28'
+              : '#a1aca020';
         ctx.fillRect(x, y, 1, 1);
         ctx.strokeRect(x, y, 1, 1);
       }

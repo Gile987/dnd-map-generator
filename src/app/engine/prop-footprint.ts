@@ -10,6 +10,25 @@ export const MULTI_TILE_PROPS = {
   dining_table: { width: 2, height: 1 },
   dry_fountain: { width: 3, height: 3 },
   stone_well: { width: 2, height: 2 },
+  crystal_grotto: { width: 2, height: 2 },
+  shallow_pool: { width: 4, height: 2 },
+  deep_pool: { width: 3, height: 2 },
+} as const;
+
+// The first size is the original saved footprint; new Cavern pools use the others.
+export const POOL_FOOTPRINTS = {
+  shallow_pool: [
+    { width: 4, height: 2 },
+    { width: 3, height: 2 },
+    { width: 5, height: 2 },
+    { width: 4, height: 3 },
+  ],
+  deep_pool: [
+    { width: 3, height: 2 },
+    { width: 2, height: 2 },
+    { width: 4, height: 2 },
+    { width: 3, height: 3 },
+  ],
 } as const;
 export const QUARTER_TURNS: readonly QuarterTurn[] = [0, 1, 2, 3];
 
@@ -23,9 +42,16 @@ export function propFootprintError(prop: Prop): string | undefined {
       ? 'This prop does not support an explicit footprint or rotation.'
       : undefined;
   const expected = MULTI_TILE_PROPS[prop.kind];
+  const allowed =
+    prop.kind === 'shallow_pool'
+      ? POOL_FOOTPRINTS.shallow_pool
+      : prop.kind === 'deep_pool'
+        ? POOL_FOOTPRINTS.deep_pool
+        : [expected];
   if (
-    prop.footprint?.width !== expected.width ||
-    prop.footprint?.height !== expected.height ||
+    !allowed.some(
+      (size) => prop.footprint?.width === size.width && prop.footprint?.height === size.height,
+    ) ||
     prop.rotation === undefined ||
     !QUARTER_TURNS.includes(prop.rotation)
   )

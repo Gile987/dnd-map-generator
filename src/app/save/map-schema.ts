@@ -39,6 +39,9 @@ import { isDetailRevision } from '../engine/decoration-revision';
 export interface SaveVocabulary {
   readonly cavernEditVersions?: readonly number[];
   readonly cavernCharacters?: readonly string[];
+  readonly cavernCrystalGrottos?: readonly boolean[];
+  readonly cavernShallowPools?: readonly boolean[];
+  readonly cavernDeepPools?: readonly boolean[];
   readonly towerEditVersions?: readonly number[];
   readonly forestEditVersions?: readonly number[];
   readonly courtyardEditVersions?: readonly number[];
@@ -60,7 +63,12 @@ export interface SaveVocabulary {
   readonly propFootprints?: Readonly<
     Record<
       string,
-      { readonly width: number; readonly height: number; readonly rotations: readonly number[] }
+      {
+        readonly width: number;
+        readonly height: number;
+        readonly rotations: readonly number[];
+        readonly sizes?: readonly { readonly width: number; readonly height: number }[];
+      }
     >
   >;
   readonly dungeonLandmarks?: readonly string[];
@@ -213,6 +221,18 @@ export function mapUsesVocabulary(map: unknown, vocabulary: SaveVocabulary): boo
       !vocabulary.cavernCharacters?.includes(decoration['character']))
   )
     return false;
+  for (const [field, allowed] of [
+    ['crystalGrotto', vocabulary.cavernCrystalGrottos],
+    ['shallowPool', vocabulary.cavernShallowPools],
+    ['deepPool', vocabulary.cavernDeepPools],
+  ] as const)
+    if (
+      decoration[field] !== undefined &&
+      (type !== 'cavern' ||
+        typeof decoration[field] !== 'boolean' ||
+        !allowed?.includes(decoration[field]))
+    )
+      return false;
   if (
     type === 'courtyard' &&
     (typeof decoration['fountain'] !== 'boolean' ||
@@ -240,8 +260,9 @@ export function mapUsesVocabulary(map: unknown, vocabulary: SaveVocabulary): boo
         if (
           !spec ||
           !isObject(footprint) ||
-          footprint['width'] !== spec.width ||
-          footprint['height'] !== spec.height ||
+          !(spec.sizes ?? [spec]).some(
+            (size) => footprint['width'] === size.width && footprint['height'] === size.height,
+          ) ||
           typeof prop['rotation'] !== 'number' ||
           !spec.rotations.includes(prop['rotation'])
         )
@@ -471,7 +492,10 @@ function isCavernDecoration(value: unknown): boolean {
     isObject(value) &&
     isDecorationBase(value) &&
     typeof value['character'] === 'string' &&
-    isIn(value['character'], ALL_CAVERN_CHARACTERS)
+    isIn(value['character'], ALL_CAVERN_CHARACTERS) &&
+    (value['crystalGrotto'] === undefined || value['crystalGrotto'] === true) &&
+    (value['shallowPool'] === undefined || value['shallowPool'] === true) &&
+    (value['deepPool'] === undefined || value['deepPool'] === true)
   );
 }
 

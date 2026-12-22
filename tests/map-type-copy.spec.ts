@@ -35,7 +35,11 @@ const maps = {
     label: 'Cavern',
     title: 'Echoing Cavern',
     stat: 'CHAMBERS',
-    legend: ['Stalagmites, boulders & rockfall block', 'Moss & mushrooms are passable'],
+    legend: [
+      'Stalagmites, boulders & rockfall block',
+      'Moss & mushrooms are passable',
+      'Shallow water is walkable; deep water blocks',
+    ],
     generated: 'A new cavern is ready. Explore the connected chambers.',
   },
 } as const satisfies Record<

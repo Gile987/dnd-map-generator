@@ -50,7 +50,7 @@ export function exportFilename(map: MapDocument, showSecrets = false, towerFloor
     return `encounter-${seed}-forest-${map.decoration.character.toLowerCase()}${map.decoration.landmark && map.decoration.landmark !== 'None' ? '-' + map.decoration.landmark : ''}${scene}${map.decoration.fallenTree ? '-fallen-ancient-tree' : ''}${map.objectEdits ? '-customized' : ''}-${map.decoration.density.toLowerCase()}-r${map.decoration.revision}-v${map.version}.png`;
   }
   if (type === 'cavern')
-    return `encounter-${seed}-cavern-${map.decoration.character.toLowerCase()}${map.objectEdits ? '-customized' : ''}-${map.decoration.density.toLowerCase()}-r${map.decoration.revision}-v${map.version}.png`;
+    return `encounter-${seed}-cavern-${map.decoration.character.toLowerCase()}${map.decoration.crystalGrotto ? '-crystal-grotto' : ''}${map.decoration.shallowPool ? '-shallow-pool' : ''}${map.decoration.deepPool ? '-deep-pool' : ''}${map.objectEdits ? '-customized' : ''}-${map.decoration.density.toLowerCase()}-r${map.decoration.revision}-v${map.version}.png`;
   return assertNever(map);
 }
 

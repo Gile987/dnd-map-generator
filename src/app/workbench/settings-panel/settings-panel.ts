@@ -199,7 +199,30 @@ export class SettingsPanel {
         },
       ];
     }
-    if (draft.type === 'cavern') return [];
+    if (draft.type === 'cavern')
+      return [
+        {
+          id: 'crystal-grotto',
+          label: 'Crystal grotto',
+          description: 'A bright cluster of large crystals that blocks a two-by-two area.',
+          checked: Boolean(draft.crystalGrotto),
+          change: { type: 'cavern', changes: { crystalGrotto: !draft.crystalGrotto } },
+        },
+        {
+          id: 'shallow-pool',
+          label: 'Shallow pool',
+          description: 'An irregular pool of clear, walkable water in varying sizes.',
+          checked: Boolean(draft.shallowPool),
+          change: { type: 'cavern', changes: { shallowPool: !draft.shallowPool } },
+        },
+        {
+          id: 'deep-pool',
+          label: 'Deep pool',
+          description: 'An irregular dark pool in varying sizes that blocks movement.',
+          checked: Boolean(draft.deepPool),
+          change: { type: 'cavern', changes: { deepPool: !draft.deepPool } },
+        },
+      ];
     return [
       {
         id: 'abandoned-camp',
@@ -346,7 +369,7 @@ export class SettingsPanel {
       this.selectedCharacter()?.label ?? 'Weathered stone',
       draft.density,
       draft.type === 'dungeon' ? (draft.roomTheme ?? 'General rooms') : '',
-      draft.type === 'cavern' ? '' : `${count} ${count === 1 ? 'addition' : 'additions'}`,
+      `${count} ${count === 1 ? 'addition' : 'additions'}`,
     ]
       .filter(Boolean)
       .join(' · ');

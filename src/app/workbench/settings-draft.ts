@@ -64,6 +64,9 @@ export interface SettingsDrafts {
 export interface CavernDraft extends CommonDraft {
   readonly type: 'cavern';
   readonly character: CavernCharacter;
+  readonly crystalGrotto?: boolean;
+  readonly shallowPool?: boolean;
+  readonly deepPool?: boolean;
 }
 
 export function cavernDraftForMap(map: CavernDocument): CavernDraft {
@@ -72,6 +75,9 @@ export function cavernDraftForMap(map: CavernDocument): CavernDraft {
     seed: map.seed,
     density: map.decoration.density,
     character: map.decoration.character,
+    crystalGrotto: Boolean(map.decoration.crystalGrotto),
+    shallowPool: Boolean(map.decoration.shallowPool),
+    deepPool: Boolean(map.decoration.deepPool),
   };
 }
 
@@ -166,6 +172,9 @@ export function parseDraft(draft: SettingsDraft): ParsedDraft {
       seed: draft.seed,
       density: draft.density,
       character: draft.character,
+      crystalGrotto: draft.crystalGrotto,
+      shallowPool: draft.shallowPool,
+      deepPool: draft.deepPool,
     };
     const error = validateCavernSettings(settings);
     return error ? { ok: false, error } : { ok: true, type: 'cavern', settings };

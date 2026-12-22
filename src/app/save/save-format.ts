@@ -38,6 +38,9 @@ const CURRENT_VOCABULARY: SaveVocabulary = {
   forestCharacters: ['Verdant', 'Autumn', 'Pines', 'Fey'],
   courtyardCharacters: ['Overgrown', 'Sunbleached', 'Frostbound', 'Desecrated'],
   cavernCharacters: ['Limestone', 'Fungal'],
+  cavernCrystalGrottos: [true],
+  cavernShallowPools: [true],
+  cavernDeepPools: [true],
   forestScenes: ['None', 'Abandoned camp'],
   forestLandmarks: ['None', 'standing-stone-circle'],
   dungeonRoomThemes: ['General rooms', 'Mixed rooms', 'Barracks', 'Storerooms'],
@@ -109,6 +112,9 @@ const CURRENT_VOCABULARY: SaveVocabulary = {
     'stone_well',
     'abandoned_brazier',
     'stalagmite',
+    'crystal_grotto',
+    'shallow_pool',
+    'deep_pool',
     'treasure_chest',
     'supply_sacks',
     'weapon_rack',
@@ -125,6 +131,29 @@ const CURRENT_VOCABULARY: SaveVocabulary = {
     collapsed_wagon: { width: 3, height: 2, rotations: [0, 1] },
     fallen_trunk: { width: 4, height: 1, rotations: [0, 1] },
     stone_well: { width: 2, height: 2, rotations: [0] },
+    crystal_grotto: { width: 2, height: 2, rotations: [0] },
+    shallow_pool: {
+      width: 4,
+      height: 2,
+      rotations: [0],
+      sizes: [
+        { width: 4, height: 2 },
+        { width: 3, height: 2 },
+        { width: 5, height: 2 },
+        { width: 4, height: 3 },
+      ],
+    },
+    deep_pool: {
+      width: 3,
+      height: 2,
+      rotations: [0],
+      sizes: [
+        { width: 3, height: 2 },
+        { width: 2, height: 2 },
+        { width: 4, height: 2 },
+        { width: 3, height: 3 },
+      ],
+    },
   },
 };
 
@@ -268,7 +297,7 @@ export function makeSavedMap(
 
 export function mapSummary(map: MapDocument): string {
   if (map.type === 'cavern')
-    return `${map.objectEdits ? 'Customized · ' : ''}${map.decoration.character} cavern · ${map.decoration.density} r${map.decoration.revision}`;
+    return `${map.objectEdits ? 'Customized · ' : ''}${map.decoration.character} cavern${map.decoration.crystalGrotto ? ' · Crystal grotto' : ''}${map.decoration.shallowPool ? ' · Shallow pool' : ''}${map.decoration.deepPool ? ' · Deep pool' : ''} · ${map.decoration.density} r${map.decoration.revision}`;
   if (map.type === 'tower')
     return `${map.objectEdits ? 'Customized · ' : ''}${map.layout.floors.length} floors · ${TOWER_STAIR_LABELS[towerStairStyle(map)]} · Wizard’s tower${map.decoration.laboratoryFloor !== undefined ? ' · Laboratory on floor ' + map.decoration.laboratoryFloor : ''}${map.decoration.observatoryFloor !== undefined ? ' · Observatory on floor ' + map.decoration.observatoryFloor : ''} · ${map.decoration.density} r${map.decoration.revision}`;
   if (map.type === 'courtyard')

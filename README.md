@@ -114,23 +114,26 @@ For reproduction, record the **generated seed, map type, room count and Room use
 ## Cavern map
 
 For Cavern reproduction, record its seed, Limestone or Fungal character, density,
-detail revision, generator version `1.0.0`, and any object edits. Cavern has no
-room-count or addition settings.
+selected Crystal grotto, Shallow pool, and Deep pool additions, detail revision,
+generator version `1.0.0`, and any object edits. Cavern has no room-count setting.
 
-Cavern is a 40 × 30 cave with three irregular chambers and connecting passages. It has west and east entrances, a protected route between them, and a clear 5 × 5 encounter area. Choose **Limestone** for pale rock and sparse moss or **Fungal** for cooler stone and glowing mushrooms. Seed, character, and density stay pending until Generate. Shuffle rearranges stalagmites, boulders, rockfall, and ground cover while keeping the chambers, entrances, surface texture, and accepted character. Edit objects supports cave props and shared furniture; placement keeps all chambers reachable and respects the blocking budget. Cavern has no map additions yet. Undo/Redo, pins, saves, backups, thumbnails, and PNG export use the shared workbench paths.
+Cavern is a 40 × 30 cave with three irregular chambers and connecting passages. It has west and east entrances, a protected route between them, and a clear 5 × 5 encounter area. Choose **Limestone** for pale rock and sparse moss or **Fungal** for cooler stone and glowing mushrooms. Seed, character, density, and additions stay pending until Generate. Shuffle rearranges cave details and selected additions while keeping the chambers, entrances, surface texture, and accepted character. **Choose additions** offers a blocking 2 × 2 Crystal grotto, a walkable Shallow pool, and a blocking Deep pool. New pools vary in footprint size and have irregular shorelines. Either pool may be beside a cave wall or farther inside a chamber; placement does not require wall contact or an empty clearance tile. Generated blocking additions preserve the route and encounter area. The object editor lets you move and rotate each addition as a complete group and place cave props and shared furniture; placement keeps all chambers reachable and respects the blocking budget. Undo/Redo, pins, saves, backups, thumbnails, and PNG export use the shared workbench paths.
 
-The current private-development save vocabulary adds Cavern to format **41.0.0** without changing existing Dungeon, Forest, Courtyard, or Tower map bodies. Older builds do not understand Cavern maps; use the current build when opening a library or backup containing them. Cavern generator version is **1.0.0**.
+The current private-development save vocabulary adds Cavern and its optional additions to format **41.0.0** without changing existing Dungeon, Forest, Courtyard, or Tower map bodies. Older builds do not understand Cavern maps or these additions; use the current build when opening a library or backup containing them. Cavern generator version is **1.0.0**.
 
 Shared map-type legends and lifecycle messages are declared as exhaustive typed
 tables in `src/app/workbench/presentation.ts`. `tests/map-type-copy.spec.ts`
 checks the rendered legend and new-layout message for every entry in
 `ALL_MAP_TYPES`. Frozen Limestone and edited Fungal saves live in
-`src/app/save/fixtures/cavern-current.json` and are read by the current-format
-round-trip tests. The older feature-specific browser and rendering suites below
+`src/app/save/fixtures/cavern-current.json`. Generated and edited additions
+examples live in `src/app/save/fixtures/cavern-additions-current.json`, and
+varied-pool examples live in `src/app/save/fixtures/cavern-varied-pools-current.json`.
+All six records are read by the current-format round-trip tests. The older feature-specific browser and rendering suites below
 retain their stated original-map coverage; they do not automatically include
 Cavern. `src/app/rendering/cavern-renderer.spec.ts` compares the shared renderer
 with Cavern's direct renderer at thumbnail and export scales, and checks two
-visually reviewed Windows pixel baselines. Linux still gets the renderer parity
+visually reviewed original Windows pixel baselines plus the original saved-pool
+PNG bytes. Linux still gets the renderer parity
 and save tests; a Linux Cavern hash has not been captured. Character previews and
 PNG export load renderer code when needed, keeping the initial build under its
 500 kB budget.

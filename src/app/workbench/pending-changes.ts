@@ -43,7 +43,16 @@ function additionNames(draft: SettingsDraft): string {
         .filter(Boolean)
         .join(', ') || 'None'
     );
-  if (draft.type === 'cavern') return 'None';
+  if (draft.type === 'cavern')
+    return (
+      [
+        draft.crystalGrotto ? 'Crystal grotto' : '',
+        draft.shallowPool ? 'Shallow pool' : '',
+        draft.deepPool ? 'Deep pool' : '',
+      ]
+        .filter(Boolean)
+        .join(', ') || 'None'
+    );
   const names: string[] = [];
   if (draft.scene && draft.scene !== 'None') names.push(draft.scene);
   if (draft.landmark && draft.landmark !== 'None')
