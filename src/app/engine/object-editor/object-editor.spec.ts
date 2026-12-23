@@ -133,6 +133,40 @@ describe.each(ALL_PRESETS)('%s authored documents', (preset) => {
   });
 });
 
+test('Dungeon density feedback names solid squares even when paths remain open', () => {
+  let document: DungeonDocument = editorFixture();
+  const limit = Math.floor(
+    document.layout.tiles.filter(Boolean).length * DENSITY_BUDGETS[document.decoration.density],
+  );
+  const solidSquares = (map: DungeonDocument) =>
+    new Set(
+      dungeonInstances(map)
+        .filter((item) => item.prop.blocking)
+        .flatMap((item) => propCells(item.prop))
+        .map((cell) => indexOf(cell.x, cell.y)),
+    ).size;
+  while (solidSquares(document) < limit) {
+    document = accept(
+      document,
+      validCommand(document, (target) => ({ kind: 'add', propKind: 'crate', target })),
+    );
+  }
+  const rejected = Array.from({ length: 30 * 40 }, (_, tile) => ({
+    x: tile % 40,
+    y: Math.floor(tile / 40),
+  }))
+    .map((target) => applyObjectCommand(document, { kind: 'add', propKind: 'crate', target }))
+    .find((result) => !result.ok && result.error.includes('solid-object squares'));
+  expect(rejected).toEqual({
+    ok: false,
+    error: `This dungeon allows ${limit} solid-object squares at Balanced density; this edit would use ${limit + 1}. Paths may still be clear. Remove a solid object or choose a passable item.`,
+  });
+  const passable = validCommand(document, (target) => ({ kind: 'add', propKind: 'moss', target }));
+  const added = accept(document, passable);
+  expect(solidSquares(added)).toBe(limit);
+  expect(parseDungeonEdits(dungeonBase(added), added.objectEdits)).toEqual(added);
+});
+
 test('refused placement, overlap, protected source, unsupported item and malformed coordinates leave the input intact and permit retry', () => {
   const base = editorFixture(),
     before = structuredClone(base);
