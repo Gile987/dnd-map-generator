@@ -25,5 +25,5 @@ export const COURTYARD_EDITOR: ArrangementAdapter<RuinedCourtyard, CourtyardGrou
   rotatable: (id) => id !== 'fountain' && id !== 'well',
   placementError: courtyardPlacementError,
   unsupportedObject: 'That object cannot be added individually to a courtyard.',
-  unsupportedRotation: 'Only the complete wagon supports quarter-turn rotation.',
+  unsupportedRotation: 'Only the complete wagon or market supports quarter-turn rotation.',
 };

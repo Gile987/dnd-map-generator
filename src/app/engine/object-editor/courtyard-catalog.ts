@@ -25,6 +25,10 @@ const COURTYARD_OBJECTS_V1 = {
 const COURTYARD_OBJECTS_CURRENT = {
   ...COURTYARD_OBJECTS_V1,
   abandoned_brazier: { label: 'Abandoned brazier', category: 'Stonework', editable: true },
+  market_stall: { label: 'Ruined stall', category: 'Protected', editable: false },
+  market_crate: { label: 'Market crate', category: 'Protected', editable: false },
+  market_barrel: { label: 'Market barrel', category: 'Protected', editable: false },
+  market_goods: { label: 'Scattered goods', category: 'Protected', editable: false },
 } as const satisfies Partial<Record<PropKind, ObjectCapability>>;
 
 export function courtyardCapability(kind: PropKind): ObjectCapability | undefined {

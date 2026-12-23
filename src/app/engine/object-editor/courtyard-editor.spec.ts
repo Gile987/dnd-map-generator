@@ -189,7 +189,7 @@ test('the stone well moves as one complete addition and rejects editorial rotati
   });
   expect(rotated.ok).toBe(false);
   if (!rotated.ok)
-    expect(rotated.error).toBe('Only the complete wagon supports quarter-turn rotation.');
+    expect(rotated.error).toBe('Only the complete wagon or market supports quarter-turn rotation.');
   expect(courtyardCapability('stone_well')?.editable).toBe(false);
 });
 

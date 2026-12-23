@@ -7,16 +7,17 @@ import type { ObjectCommand, ObjectEditResult } from './object-command';
 import type { RuinedCourtyard } from '../model';
 
 /** Project version-2 sidecars to the shared version-1 arrangement reducer;
- * the well adds no extra fields, so only the marker needs reinstating.
+ * well and market add no extra sidecar fields, so only the marker needs reinstating.
  */
 function courtyardArrangementReducerInput(
   map: CourtyardDocument,
-): RuinedCourtyard | AuthoredArrangement<RuinedCourtyard, 'fountain' | 'wagon' | 'well'> {
+):
+  RuinedCourtyard | AuthoredArrangement<RuinedCourtyard, 'fountain' | 'wagon' | 'well' | 'market'> {
   if (!map.objectEdits) return courtyardBase(map);
   return {
     ...map,
     objectEdits: { ...map.objectEdits, version: 1 },
-  } as AuthoredArrangement<RuinedCourtyard, 'fountain' | 'wagon' | 'well'>;
+  } as AuthoredArrangement<RuinedCourtyard, 'fountain' | 'wagon' | 'well' | 'market'>;
 }
 
 export type CourtyardEditResult = ObjectEditResult<CourtyardDocument>;
@@ -30,10 +31,13 @@ export function proposeCourtyardCommand(
     result = proposeArrangementCommand(objects, command, COURTYARD_EDITOR);
   if (!result.ok) return result;
   if (result.document === objects) return { ok: true, document: map };
-  // Well documents carry the version-2 sidecar vocabulary; other edits keep
+  // Well and market documents carry the version-2 sidecar vocabulary; other edits keep
   // the incoming sidecar version, and fresh edits stay version 1 (tower
   // precedent: only features that add sidecar fields force a bump).
-  const version = courtyardBase(map).decoration.well ? 2 : (map.objectEdits?.version ?? 1);
+  const version =
+    courtyardBase(map).decoration.well || courtyardBase(map).decoration.market
+      ? 2
+      : (map.objectEdits?.version ?? 1);
   if (version === 1) return { ok: true, document: result.document };
   return {
     ok: true,
@@ -54,7 +58,10 @@ export function applyCourtyardCommand(
   const error =
     COURTYARD_EDITOR.commandError?.(input, command) ??
     COURTYARD_EDITOR.placementError(
-      result.document as AuthoredArrangement<RuinedCourtyard, 'fountain' | 'wagon' | 'well'>,
+      result.document as AuthoredArrangement<
+        RuinedCourtyard,
+        'fountain' | 'wagon' | 'well' | 'market'
+      >,
     );
   return error ? { ok: false, error } : result;
 }

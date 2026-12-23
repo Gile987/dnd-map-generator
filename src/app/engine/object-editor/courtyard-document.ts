@@ -1,6 +1,6 @@
 import { isCourtyardSurface } from './courtyard-catalog';
 import { orderedObjects } from './drawing-order';
-import { WAGON_PROP_KINDS } from '../model';
+import { WAGON_PROP_KINDS, MARKET_PROP_KINDS } from '../model';
 import type { RuinedCourtyard, Prop, QuarterTurn } from '../model';
 import { propBounds } from '../prop-footprint';
 import { transformedGroup } from './group-rotation';
@@ -9,7 +9,7 @@ import type { AddedObject } from './document';
 import { arrangementInstances, arrangementArtTurns } from './arrangement';
 import type { ArrangementEdits } from './arrangement';
 
-export const COURTYARD_GROUP_IDS = ['fountain', 'wagon', 'well'] as const;
+export const COURTYARD_GROUP_IDS = ['fountain', 'wagon', 'well', 'market'] as const;
 export type CourtyardGroupId = (typeof COURTYARD_GROUP_IDS)[number];
 export type CourtyardEditsV1 = ArrangementEdits<CourtyardGroupId>;
 export type CourtyardEditsV2 = Omit<CourtyardEditsV1, 'version'> & { readonly version: 2 };
@@ -58,6 +58,23 @@ export function courtyardGroups(base: RuinedCourtyard): readonly ObjectGroup<Cou
       id: 'wagon',
       label: 'Collapsed wagon',
       members: wagon.map((item) => item.id),
+      area: {
+        x,
+        y,
+        width: Math.max(...bounds.map((b) => b.x + b.width)) - x,
+        height: Math.max(...bounds.map((b) => b.y + b.height)) - y,
+      },
+    });
+  }
+  const market = items.filter((item) => MARKET_PROP_KINDS.some((kind) => kind === item.prop.kind));
+  if (market.length) {
+    const bounds = market.map((item) => propBounds(item.prop));
+    const x = Math.min(...bounds.map((b) => b.x)),
+      y = Math.min(...bounds.map((b) => b.y));
+    groups.push({
+      id: 'market',
+      label: 'Ruined market',
+      members: market.map((item) => item.id),
       area: {
         x,
         y,

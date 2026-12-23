@@ -80,7 +80,8 @@ export const MAP_SETTINGS = {
         draft.character !== decoration.character ||
         draft.fountain !== decoration.fountain ||
         Boolean(draft.wagon) !== Boolean(decoration.wagon) ||
-        Boolean(draft.well) !== Boolean(decoration.well),
+        Boolean(draft.well) !== Boolean(decoration.well) ||
+        Boolean(draft.market) !== Boolean(decoration.market),
     };
   },
   tower: (draft: TowerDraft, map: TowerDocument): MapSettingsState => {

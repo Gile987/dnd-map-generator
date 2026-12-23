@@ -25,6 +25,7 @@ export type SeedStream =
   | 'courtyard-layout'
   | 'courtyard-decoration'
   | 'courtyard-wagon'
+  | 'courtyard-market'
   | 'courtyard-well'
   | 'courtyard-surface';
 

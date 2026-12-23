@@ -166,6 +166,7 @@ export interface CavernSettings {
 export interface CourtyardSettings {
   readonly wagon?: boolean;
   readonly well?: boolean;
+  readonly market?: boolean;
   readonly seed: string;
   readonly density: Density;
   readonly character: CourtyardCharacter;
@@ -200,6 +201,7 @@ export interface RuinedCourtyard {
     readonly fountain: boolean;
     readonly wagon?: true;
     readonly well?: true;
+    readonly market?: true;
     readonly revision: number;
   };
 }
@@ -277,9 +279,16 @@ export const WAGON_PROP_KINDS = [
 ] as const;
 
 export const WELL_PROP_KINDS = ['stone_well'] as const;
+export const MARKET_PROP_KINDS = [
+  'market_stall',
+  'market_crate',
+  'market_barrel',
+  'market_goods',
+] as const;
 
 export const COURTYARD_PROP_KINDS = [
   ...WAGON_PROP_KINDS,
+  ...MARKET_PROP_KINDS,
   'stone_well',
   'abandoned_brazier',
   'broken_column',
@@ -304,7 +313,8 @@ export type PropKind =
   | 'instrument_cabinet'
   | 'star_charts'
   | (typeof WAGON_PROP_KINDS)[number]
-  | (typeof WELL_PROP_KINDS)[number];
+  | (typeof WELL_PROP_KINDS)[number]
+  | (typeof MARKET_PROP_KINDS)[number];
 
 export const ALL_PROP_KINDS: readonly PropKind[] = [
   ...new Set<PropKind>([
@@ -320,6 +330,7 @@ export const ALL_PROP_KINDS: readonly PropKind[] = [
     'star_charts',
     ...WAGON_PROP_KINDS,
     ...WELL_PROP_KINDS,
+    ...MARKET_PROP_KINDS,
     'abandoned_brazier',
     ...SHARED_PROP_KINDS,
   ]),
@@ -490,6 +501,9 @@ export function isBlockingProp(kind: PropKind): boolean {
     kind === 'collapsed_wagon' ||
     kind === 'spilled_crate' ||
     kind === 'stone_well' ||
+    kind === 'market_stall' ||
+    kind === 'market_crate' ||
+    kind === 'market_barrel' ||
     kind === 'cauldron'
   );
 }

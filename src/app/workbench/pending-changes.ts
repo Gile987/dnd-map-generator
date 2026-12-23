@@ -39,6 +39,7 @@ function additionNames(draft: SettingsDraft): string {
         draft.fountain ? 'Dry fountain' : '',
         draft.wagon ? 'Collapsed wagon' : '',
         draft.well ? 'Stone well' : '',
+        draft.market ? 'Ruined market' : '',
       ]
         .filter(Boolean)
         .join(', ') || 'None'

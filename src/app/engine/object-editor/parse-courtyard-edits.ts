@@ -7,15 +7,16 @@ function record(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-/** Courtyard sidecars exist in frozen version 1 and version 2; the version 2
- * vocabulary adds the stone-well group and nothing else. Other versions stay
- * rejected.
+/** Courtyard sidecars exist in frozen version 1 and version 2. Well and market
+ * maps use version 2 for fresh edits; market maps reject version 1 sidecars.
+ * Other versions stay rejected.
  */
 export function parseCourtyardEdits(
   base: RuinedCourtyard,
   value: unknown,
   allowedKinds?: readonly string[],
 ): AuthoredCourtyard | undefined {
+  if (base.decoration.market && (!record(value) || value['version'] !== 2)) return undefined;
   if (record(value) && value['version'] === 2) {
     const authored = parseArrangementEdits(base, value, COURTYARD_EDITOR, {
       allowedVersion: 2,

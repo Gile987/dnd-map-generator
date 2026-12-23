@@ -10,6 +10,7 @@ export const MULTI_TILE_PROPS = {
   dining_table: { width: 2, height: 1 },
   dry_fountain: { width: 3, height: 3 },
   stone_well: { width: 2, height: 2 },
+  market_stall: { width: 3, height: 2 },
   crystal_grotto: { width: 2, height: 2 },
   shallow_pool: { width: 4, height: 2 },
   deep_pool: { width: 3, height: 2 },

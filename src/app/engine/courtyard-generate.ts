@@ -12,6 +12,7 @@ import { nextDetailRevision } from './decoration-revision';
 import { propCells } from './prop-footprint';
 import { placeCollapsedWagon } from './courtyard-wagon';
 import { placeStoneWell } from './courtyard-well';
+import { placeRuinedMarket } from './courtyard-market';
 import { DEFAULT_COURTYARD_CHARACTER } from './model';
 import { gridDistances } from './grid-traversal';
 import {
@@ -222,11 +223,14 @@ function decorateBase(
 function decorate(
   layout: CourtyardLayout,
   seed: string,
-  settings: Pick<CourtyardSettings, 'density' | 'fountain' | 'character' | 'wagon' | 'well'>,
+  settings: Pick<
+    CourtyardSettings,
+    'density' | 'fountain' | 'character' | 'wagon' | 'well' | 'market'
+  >,
   revision: number,
 ):
   | { ok: true; decoration: RuinedCourtyard['decoration'] }
-  | { ok: false; missing: 'well' | 'wagon' } {
+  | { ok: false; missing: 'well' | 'wagon' | 'market' } {
   const base = decorateBase(layout, seed, settings, revision);
   // The fountain reserve always stays clear, whether the fountain is selected or not.
   const reserve = courtyardProtectedCells(layout),
@@ -239,11 +243,15 @@ function decorate(
   const wagon = settings.wagon ? placeCollapsedWagon(layout, seed, reserve) : undefined;
   if (settings.wagon && !wagon) return { ok: false, missing: 'wagon' };
   for (const tile of wagon?.reserve ?? []) reserve.add(tile);
+  const market = settings.market ? placeRuinedMarket(layout, seed, reserve) : undefined;
+  if (settings.market && !market) return { ok: false, missing: 'market' };
+  for (const tile of market?.reserve ?? []) reserve.add(tile);
   // Only the addition reserves strip ordinary props; the fountain prop stays
   // in the base decoration even though its 5 × 5 site reserves space.
   const reserved = new Set<number>();
   for (const tile of well?.reserve ?? []) reserved.add(tile);
   for (const tile of wagon?.reserve ?? []) reserved.add(tile);
+  for (const tile of market?.reserve ?? []) reserved.add(tile);
   let ordinary = base.props.filter(
     (p) => !propCells(p).some((cell) => reserved.has(indexOf(cell.x, cell.y))),
   );
@@ -251,7 +259,12 @@ function decorate(
   // or spawned braziers. Remove only ordinary blocking props, without
   // consuming another random draw.
   while (true) {
-    const props = [...ordinary, ...(well?.props ?? []), ...(wagon?.props ?? [])];
+    const props = [
+      ...ordinary,
+      ...(well?.props ?? []),
+      ...(wagon?.props ?? []),
+      ...(market?.props ?? []),
+    ];
     const blocked = new Set(
       props
         .filter((p) => p.blocking)
@@ -267,6 +280,7 @@ function decorate(
           ...base,
           ...(well ? { well: true as const } : {}),
           ...(wagon ? { wagon: true as const } : {}),
+          ...(market ? { market: true as const } : {}),
           props,
         },
       };
@@ -276,7 +290,8 @@ function decorate(
         last = i;
         break;
       }
-    if (last < 0) return { ok: false, missing: settings.wagon ? 'wagon' : 'well' };
+    if (last < 0)
+      return { ok: false, missing: settings.market ? 'market' : settings.wagon ? 'wagon' : 'well' };
     ordinary = ordinary.filter((_, i) => i !== last);
   }
 }
@@ -305,15 +320,20 @@ export function generateCourtyard(
   };
   const attempt = decorate(map.layout, seed, settings, 0);
   if (!attempt.ok)
-    return attempt.missing === 'well'
+    return attempt.missing === 'market'
       ? {
           ok: false,
-          error: 'The stone well could not fit. Try another seed or remove the well.',
+          error: 'The ruined market could not fit. Try another seed or remove the market.',
         }
-      : {
-          ok: false,
-          error: 'The collapsed wagon could not fit. Try another seed or remove the wagon.',
-        };
+      : attempt.missing === 'well'
+        ? {
+            ok: false,
+            error: 'The stone well could not fit. Try another seed or remove the well.',
+          }
+        : {
+            ok: false,
+            error: 'The collapsed wagon could not fit. Try another seed or remove the wagon.',
+          };
   const next = { ...map, decoration: attempt.decoration };
   const invalid = validateCourtyard(next);
   return invalid ? { ok: false, error: invalid } : { ok: true, map: next };
@@ -321,7 +341,10 @@ export function generateCourtyard(
 
 export function changeCourtyardAppearance(
   map: RuinedCourtyard,
-  settings: Pick<CourtyardSettings, 'density' | 'fountain' | 'character' | 'wagon' | 'well'>,
+  settings: Pick<
+    CourtyardSettings,
+    'density' | 'fountain' | 'character' | 'wagon' | 'well' | 'market'
+  >,
 ): RuinedCourtyard {
   if (
     validateCourtyardSettings({
@@ -331,6 +354,7 @@ export function changeCourtyardAppearance(
       fountain: settings.fountain,
       wagon: settings.wagon,
       well: settings.well,
+      market: settings.market,
     })
   )
     return map;
@@ -351,6 +375,7 @@ export function shuffleCourtyardDetails(map: RuinedCourtyard): RuinedCourtyard {
       fountain: map.decoration.fountain,
       wagon: map.decoration.wagon,
       well: map.decoration.well,
+      market: map.decoration.market,
     },
     revision,
   );

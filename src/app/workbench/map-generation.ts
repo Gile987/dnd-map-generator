@@ -146,6 +146,7 @@ export const MAP_GENERATION = {
       map.decoration.fountain !== settings.fountain ||
       Boolean(map.decoration.wagon) !== Boolean(settings.wagon) ||
       Boolean(map.decoration.well) !== Boolean(settings.well) ||
+      Boolean(map.decoration.market) !== Boolean(settings.market) ||
       map.decoration.density !== settings.density
     )
       return {
