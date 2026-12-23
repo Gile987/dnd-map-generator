@@ -47,11 +47,11 @@ export function layeredDungeonError(
       .flatMap((item) => propCells(item.prop))
       .map((point) => indexOf(point.x, point.y)),
   );
-  if (
-    blocked.size >
-    Math.floor(base.layout.tiles.filter(Boolean).length * DENSITY_BUDGETS[base.decoration.density])
-  )
-    return 'This dungeon has reached its blocking limit. Remove an object or choose a passable item.';
+  const limit = Math.floor(
+    base.layout.tiles.filter(Boolean).length * DENSITY_BUDGETS[base.decoration.density],
+  );
+  if (blocked.size > limit)
+    return `This dungeon allows ${limit} solid-object squares at ${base.decoration.density} density; this edit would use ${blocked.size}. Paths may still be clear. Remove a solid object or choose a passable item.`;
   if (!isTraversable(base.layout, blocked))
     return 'Keep every floor area reachable and a clear 2 × 2 space in each room.';
   for (const group of groups)
