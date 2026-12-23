@@ -100,6 +100,16 @@
       ><span class="reset-short" aria-hidden="true">Reset</span>
     </button>
   </div>
+  <div class="brush-tools">
+    <button
+      type="button"
+      [attr.aria-pressed]="brushMode()"
+      (click)="toggleBrush()"
+      [disabled]="disabled()"
+    >
+      Paint brush
+    </button>
+  </div>
   @if (paletteOpen()) {
   <section id="object-catalog" [attr.aria-label]="catalogLabel()" class="catalog">
     <label
@@ -111,8 +121,9 @@
         [disabled]="disabled()"
     /></label>
     <p>
-      Drag an item onto the map, or choose it and tap a destination. {{ editorGuidance() }} Surfaces
-      move independently.
+      Drag an item onto the map, or choose it and tap a destination. In Paint brush mode, choose an
+      item and drag across squares; release to place valid objects in one Undo step. {{
+      editorGuidance() }} Surfaces move independently.
     </p>
     <div class="object-cards">
       @for (item of palette(); track item.kind) {

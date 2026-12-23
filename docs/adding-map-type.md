@@ -48,7 +48,10 @@ conditional; use an exhaustive switch and `assertNever` from `engine/model.ts`.
 6. Add a map-specific catalog, validation rules, command adapter, and document
    resolver under `engine/object-editor/`. Register
    its typed operations in `map-editors.ts`; shared command and view dispatchers
-   use that table. Reuse shared object metadata and arrangement helpers where
+   use that table. The shared paint command applies visited squares through each
+   map's existing individual-object `add` command and commits one history entry.
+   It uses existing `objectEdits.added` records, with no new save field; complete
+   additions are not brushable. Reuse shared object metadata and arrangement helpers where
    their collision and layering semantics match. All current map types support
    editing; changing that contract needs an explicit capability design.
 

@@ -51,6 +51,8 @@ import {
   applyEditorCommand,
   proposeEditorCommand,
 } from '../../engine/object-editor/editor-commands';
+import type { EditorCommand } from '../../engine/object-editor/editor-commands';
+import { MAX_AUTHORED_OBJECTS } from '../../engine/object-editor/object-command';
 import type { ObjectCommand } from '../../engine/object-editor/commands';
 import { areaContains, shapeContains } from '../../engine/feature-reservation';
 import { authoredObjectArea } from '../../engine/object-editor/object-geometry';
@@ -61,7 +63,7 @@ import { MAP_OBJECT_EDITOR_GUIDANCE, MAP_TYPE_LABELS } from '../presentation';
 
 export interface ObjectEditRequest {
   readonly source: MapDocument;
-  readonly command: ObjectCommand;
+  readonly command: EditorCommand;
 }
 interface Placement {
   readonly source: EditableMapDocument;
@@ -248,6 +250,8 @@ export class ObjectEditor {
     () => this.editing() && !this.disabled() && !this.readOnly(),
   );
   protected readonly paletteOpen = signal(false);
+  protected readonly brushMode = signal(false);
+  protected readonly brushKind = signal<PropKind | undefined>(undefined);
   protected readonly query = signal('');
   protected readonly selected = signal('');
   protected readonly placement = signal<Placement | undefined>(undefined);
@@ -517,6 +521,7 @@ export class ObjectEditor {
   private palettePointer:
     { id: number; x: number; y: number; kind: PropKind; dragging: boolean } | undefined;
   private suppressClick = false;
+  private brushStroke?: { source: EditableMapDocument; targets: Point[]; last?: Point };
   private keepSelection = false;
   private previousMap?: EditableMapDocument;
   private selectionMap?: EditableMapDocument;
@@ -544,6 +549,7 @@ export class ObjectEditor {
           this.editing.set(false);
           this.paletteOpen.set(false);
           this.query.set('');
+          this.brushKind.set(undefined);
         }
         if (this.towerHiddenConnections()) this.editing.set(false);
         if (!this.towerFloors().some((f) => f.number === this.floorNumber()))
@@ -579,6 +585,7 @@ export class ObjectEditor {
   }
   protected select(id: string): void {
     this.cancel();
+    this.brushKind.set(undefined);
     this.revealedBounds.set(undefined);
     this.selectionMap = this.map();
     this.selected.set(id);
@@ -596,9 +603,23 @@ export class ObjectEditor {
       return;
     }
     if (!this.active()) return;
+    this.brushKind.set(this.brushMode() ? kind : undefined);
     this.arm(kind);
     this.paletteOpen.set(false);
-    this.message.set('Click or tap a floor square, or set column and row, then place the object.');
+    this.message.set(
+      this.brushMode()
+        ? 'Drag across map squares to paint. Release to place valid objects as one Undo step.'
+        : 'Click or tap a floor square, or set column and row, then place the object.',
+    );
+  }
+  protected toggleBrush(): void {
+    if (!this.active()) return;
+    this.cancel();
+    this.brushMode.update((value) => !value);
+    this.brushKind.set(undefined);
+    this.message.set(
+      this.brushMode() ? 'Choose an object from Add object to paint.' : 'Brush off.',
+    );
   }
   private arm(kind: PropKind): void {
     this.selected.set('');
@@ -617,6 +638,17 @@ export class ObjectEditor {
     if (!this.active()) return;
     if (event.phase === 'cancel') {
       this.cancel();
+      return;
+    }
+    if (this.brushMode() && this.brushKind()) {
+      if (event.phase === 'start') {
+        this.arm(this.brushKind()!);
+        this.brushStroke = { source: this.map(), targets: [] };
+        this.paintPoint(event.point);
+      } else if (this.brushStroke) {
+        this.paintPoint(event.point);
+        if (event.phase === 'end') this.finishStroke();
+      }
       return;
     }
     if (event.phase === 'start') {
@@ -668,6 +700,66 @@ export class ObjectEditor {
       this.setTarget(event.point);
       if (event.phase === 'end') this.commit();
     }
+  }
+  private paintPoint(point: Point): void {
+    const stroke = this.brushStroke;
+    if (!stroke) return;
+    const next = { x: Math.floor(point.x), y: Math.floor(point.y) };
+    const start = stroke.last ?? next;
+    let x = start.x;
+    let y = start.y;
+    const dx = Math.abs(next.x - x);
+    const dy = -Math.abs(next.y - y);
+    const sx = x < next.x ? 1 : -1;
+    const sy = y < next.y ? 1 : -1;
+    let error = dx + dy;
+    const bounds = mapDimensions(stroke.source);
+    while (stroke.targets.length < MAX_AUTHORED_OBJECTS) {
+      if (
+        x >= 0 &&
+        x < bounds.width &&
+        y >= 0 &&
+        y < bounds.height &&
+        !stroke.targets.some((target) => target.x === x && target.y === y)
+      )
+        stroke.targets.push({ x, y });
+      if (x === next.x && y === next.y) break;
+      const step = 2 * error;
+      if (step >= dy) {
+        error += dy;
+        x += sx;
+      }
+      if (step <= dx) {
+        error += dx;
+        y += sy;
+      }
+    }
+    stroke.last = next;
+    this.setTarget(point);
+  }
+  private finishStroke(): void {
+    const stroke = this.brushStroke;
+    const kind = this.brushKind();
+    if (!stroke || !kind || stroke.source !== this.map()) {
+      this.cancel();
+      return;
+    }
+    const floor = this.towerFloor();
+    const command: EditorCommand = {
+      kind: 'paint',
+      propKind: kind,
+      targets: stroke.targets,
+      ...(floor ? { floor: floor.number } : {}),
+    };
+    const result = applyEditorCommand(stroke.source, command);
+    if (result.ok) {
+      const count = editorInstances(result.document).length - editorInstances(stroke.source).length;
+      this.changed.emit({ source: stroke.source, command });
+      this.message.set(
+        `Painted ${count} object${count === 1 ? '' : 's'}; skipped ${stroke.targets.length - count} square${stroke.targets.length - count === 1 ? '' : 's'}. Undo removes the stroke.`,
+      );
+    } else this.message.set(result.error);
+    this.cancel();
   }
   private setTarget(point: Point): void {
     const placement = this.placement();
@@ -749,6 +841,7 @@ export class ObjectEditor {
   }
   protected cancel(): void {
     this.placement.set(undefined);
+    this.brushStroke = undefined;
     this.grab = undefined;
     this.palettePointer = undefined;
   }
@@ -757,6 +850,7 @@ export class ObjectEditor {
     event.preventDefault();
     event.stopPropagation();
     this.cancel();
+    this.brushKind.set(undefined);
     this.paletteOpen.set(false);
     this.message.set('Placement canceled. Accepted objects are unchanged.');
   }
