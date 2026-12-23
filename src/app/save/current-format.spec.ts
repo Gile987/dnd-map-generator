@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import forest from './fixtures/forest-current.json';
 import courtyard from './fixtures/courtyard-current.json';
+import courtyardMarket from './fixtures/courtyard-market-current.json';
 import tower from './fixtures/tower-current.json';
 import study from './fixtures/study-current.json';
 import cavern from './fixtures/cavern-current.json';
@@ -14,9 +15,12 @@ const baseCavernAdditions = cavernAdditions.maps[0];
 if (!baseCavernAdditions) throw Error('Missing Cavern additions snapshot');
 const baseVariedPools = cavernVariedPools.maps[0];
 if (!baseVariedPools) throw Error('Missing varied Cavern pools snapshot');
+const baseCourtyardMarket = courtyardMarket.maps[0];
+if (!baseCourtyardMarket) throw Error('Missing market Courtyard snapshot');
 const snapshots = [
   ...forest.maps,
   ...courtyard.maps,
+  baseCourtyardMarket,
   ...tower.maps,
   ...study.maps,
   baseCavern,
@@ -41,22 +45,24 @@ test.each(snapshots)(
   },
 );
 
-test.each([cavern.maps[1], cavernAdditions.maps[1], cavernVariedPools.maps[1]])(
-  'edited Cavern snapshot reopens without changing its saved values',
-  (record) => {
-    if (!record) throw Error('Missing edited Cavern snapshot');
-    const before = structuredClone(record);
-    const parsed = parseSavedMap(record);
-    expect(parsed).toEqual(record);
-    expect(record).toEqual(before);
-    if (!parsed) throw Error('Expected edited Cavern record');
-    expect(parseBundle(serializeBundle([parsed]))).toEqual({
-      ok: true,
-      maps: [record],
-      skipped: 0,
-    });
-  },
-);
+test.each([
+  cavern.maps[1],
+  cavernAdditions.maps[1],
+  cavernVariedPools.maps[1],
+  courtyardMarket.maps[1],
+])('edited current-format snapshot reopens without changing its saved values', (record) => {
+  if (!record) throw Error('Missing edited current-format snapshot');
+  const before = structuredClone(record);
+  const parsed = parseSavedMap(record);
+  expect(parsed).toEqual(record);
+  expect(record).toEqual(before);
+  if (!parsed) throw Error('Expected edited current-format record');
+  expect(parseBundle(serializeBundle([parsed]))).toEqual({
+    ok: true,
+    maps: [record],
+    skipped: 0,
+  });
+});
 
 test.each([
   ['dungeon', study.maps[0], ['1.0.0', '2.0.0', '3.0.0']],

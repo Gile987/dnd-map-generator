@@ -129,7 +129,7 @@ export class MapPanel {
       return {
         seed: map.seed,
         rooms: '4 open approaches',
-        details: `${map.objectEdits ? 'Customized · ' : ''}${map.decoration.character} ruin${map.decoration.fountain ? ' · Dry fountain' : ''}${map.decoration.wagon ? ' · Collapsed wagon' : ''}${map.decoration.well ? ' · Stone well' : ''} · ${map.decoration.density} r${map.decoration.revision}`,
+        details: `${map.objectEdits ? 'Customized · ' : ''}${map.decoration.character} ruin${map.decoration.fountain ? ' · Dry fountain' : ''}${map.decoration.wagon ? ' · Collapsed wagon' : ''}${map.decoration.well ? ' · Stone well' : ''}${map.decoration.market ? ' · Ruined market' : ''} · ${map.decoration.density} r${map.decoration.revision}`,
         type: 'RUINED COURTYARD',
       };
     if (map.type === 'dungeon') {

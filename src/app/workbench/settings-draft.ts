@@ -84,6 +84,7 @@ export function cavernDraftForMap(map: CavernDocument): CavernDraft {
 export interface CourtyardDraft extends CommonDraft {
   readonly wagon?: boolean;
   readonly well?: boolean;
+  readonly market?: boolean;
   readonly type: 'courtyard';
   readonly character: CourtyardCharacter;
   readonly fountain: boolean;
@@ -211,6 +212,7 @@ export function parseDraft(draft: SettingsDraft): ParsedDraft {
     const settings: CourtyardSettings = {
       wagon: draft.wagon,
       well: draft.well,
+      market: draft.market,
       seed: draft.seed,
       density: draft.density,
       character: draft.character,
@@ -255,6 +257,7 @@ export function courtyardDraftForMap(map: CourtyardDocument): CourtyardDraft {
     type: 'courtyard',
     wagon: Boolean(map.decoration.wagon),
     well: Boolean(map.decoration.well),
+    market: Boolean(map.decoration.market),
     seed: map.seed,
     density: map.decoration.density,
     character: map.decoration.character,

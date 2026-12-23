@@ -50,6 +50,7 @@ const CURRENT_VOCABULARY: SaveVocabulary = {
   courtyardFountains: [false, true],
   courtyardWagons: [true],
   courtyardWells: [true],
+  courtyardMarkets: [true],
   forestFallenTrees: [true],
   studySurfaces: [1],
   forestSurfaces: [1],
@@ -110,6 +111,10 @@ const CURRENT_VOCABULARY: SaveVocabulary = {
     'fallen_branch',
     'fallen_fungi',
     'stone_well',
+    'market_stall',
+    'market_crate',
+    'market_barrel',
+    'market_goods',
     'abandoned_brazier',
     'stalagmite',
     'crystal_grotto',
@@ -131,6 +136,7 @@ const CURRENT_VOCABULARY: SaveVocabulary = {
     collapsed_wagon: { width: 3, height: 2, rotations: [0, 1] },
     fallen_trunk: { width: 4, height: 1, rotations: [0, 1] },
     stone_well: { width: 2, height: 2, rotations: [0] },
+    market_stall: { width: 3, height: 2, rotations: [0] },
     crystal_grotto: { width: 2, height: 2, rotations: [0] },
     shallow_pool: {
       width: 4,
@@ -301,7 +307,7 @@ export function mapSummary(map: MapDocument): string {
   if (map.type === 'tower')
     return `${map.objectEdits ? 'Customized · ' : ''}${map.layout.floors.length} floors · ${TOWER_STAIR_LABELS[towerStairStyle(map)]} · Wizard’s tower${map.decoration.laboratoryFloor !== undefined ? ' · Laboratory on floor ' + map.decoration.laboratoryFloor : ''}${map.decoration.observatoryFloor !== undefined ? ' · Observatory on floor ' + map.decoration.observatoryFloor : ''} · ${map.decoration.density} r${map.decoration.revision}`;
   if (map.type === 'courtyard')
-    return `${map.objectEdits ? 'Customized · ' : ''}${map.decoration.character} ruin${map.decoration.fountain ? ' · Dry fountain' : ''}${map.decoration.wagon ? ' · Collapsed wagon' : ''}${map.decoration.well ? ' · Stone well' : ''} · ${map.decoration.density} r${map.decoration.revision}`;
+    return `${map.objectEdits ? 'Customized · ' : ''}${map.decoration.character} ruin${map.decoration.fountain ? ' · Dry fountain' : ''}${map.decoration.wagon ? ' · Collapsed wagon' : ''}${map.decoration.well ? ' · Stone well' : ''}${map.decoration.market ? ' · Ruined market' : ''} · ${map.decoration.density} r${map.decoration.revision}`;
   if (map.type === 'dungeon') {
     const scene = map.decoration.scene === 'Forgotten study' ? ' · Forgotten study' : '';
     return `${map.objectEdits ? 'Customized · ' : ''}${map.layout.rooms.length} rooms · ${map.decoration.preset}${map.decoration.roomTheme ? ' · ' + map.decoration.roomTheme : ''}${map.decoration.ritual ? ' · Ritual site' : ''}${map.decoration.furniture === 'dining-table' ? ' · Dining table' : ''}${map.decoration.landmark && map.decoration.landmark !== 'None' ? ' · ' + LANDMARK_CATALOG[map.decoration.landmark].label : ''}${scene} · ${map.decoration.density} r${map.decoration.revision}`;

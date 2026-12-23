@@ -77,6 +77,7 @@ export interface SaveVocabulary {
   readonly studySurfaces?: readonly number[];
   readonly courtyardWagons?: readonly boolean[];
   readonly courtyardWells?: readonly boolean[];
+  readonly courtyardMarkets?: readonly boolean[];
   readonly courtyardFountains?: readonly boolean[];
   readonly courtyardCharacters?: readonly string[];
   readonly propKinds: readonly string[];
@@ -100,6 +101,13 @@ export function mapUsesVocabulary(map: unknown, vocabulary: SaveVocabulary): boo
     (type !== 'courtyard' ||
       typeof decoration['well'] !== 'boolean' ||
       !vocabulary.courtyardWells?.includes(decoration['well']))
+  )
+    return false;
+  if (
+    decoration['market'] !== undefined &&
+    (type !== 'courtyard' ||
+      typeof decoration['market'] !== 'boolean' ||
+      !vocabulary.courtyardMarkets?.includes(decoration['market']))
   )
     return false;
   if ('brazier' in decoration) return false;
@@ -535,6 +543,7 @@ function isGeneratedMap(value: unknown): value is GeneratedMap {
     return false;
   if (type !== 'courtyard' && decoration['wagon'] !== undefined) return false;
   if (type !== 'courtyard' && decoration['well'] !== undefined) return false;
+  if (type !== 'courtyard' && decoration['market'] !== undefined) return false;
   if (type !== 'courtyard' && decoration['brazier'] !== undefined) return false;
   if (type === 'dungeon') return isDungeonLayout(layout) && isDungeonDecoration(decoration);
   if (type === 'courtyard')

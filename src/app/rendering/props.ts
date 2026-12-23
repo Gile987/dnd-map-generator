@@ -66,6 +66,7 @@ import {
   drawTree,
 } from './forest-props';
 import { drawCavernPool, drawCrystalGrotto, drawStalagmite } from './cavern-props';
+import { drawMarketStall, drawMarketGoods } from './market-props';
 
 type PropDrawer = (
   ctx: DrawingContext,
@@ -132,6 +133,10 @@ const PROP_DRAWERS: Readonly<Record<PropKind, PropDrawer>> = {
   wagon_wheel: drawWagonWheel,
   spilled_crate: drawSpilledCrate,
   spilled_goods: drawSpilledGoods,
+  market_stall: drawMarketStall,
+  market_crate: drawSpilledCrate,
+  market_barrel: drawBarrel,
+  market_goods: drawMarketGoods,
   cauldron: drawCauldron,
   telescope: drawTelescope,
   star_chart_table: drawStarChartTable,

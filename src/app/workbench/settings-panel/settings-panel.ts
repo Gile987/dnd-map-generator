@@ -156,6 +156,14 @@ export class SettingsPanel {
           checked: Boolean(draft.well),
           change: { type: 'courtyard', changes: { well: !draft.well } },
         },
+        {
+          id: 'ruined-market',
+          label: 'Ruined market',
+          description:
+            'A torn stall, scattered goods, crate, and barrel in one of two arrangements. The stall and storage block eight squares.',
+          checked: Boolean(draft.market),
+          change: { type: 'courtyard', changes: { market: !draft.market } },
+        },
       ];
     if (draft.type === 'dungeon') {
       return [

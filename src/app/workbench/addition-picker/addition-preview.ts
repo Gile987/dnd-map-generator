@@ -16,6 +16,7 @@ export type AdditionId =
   | 'alchemist-laboratory'
   | 'tower-observatory'
   | 'collapsed-wagon'
+  | 'ruined-market'
   | 'fallen-ancient-tree'
   | 'crystal-grotto'
   | 'shallow-pool'
@@ -69,6 +70,16 @@ const illustrations: Readonly<
       prop('spilled_crate', 5, 0, 0.35),
       prop('wagon_wheel', 5, 3, 0.35),
       prop('spilled_goods', 0, 0, 0.35),
+    ],
+  },
+  'ruined-market': {
+    width: 6,
+    height: 5,
+    props: [
+      { ...prop('market_stall', 1, 1, 0.25), footprint: { width: 3, height: 2 }, rotation: 0 },
+      prop('market_crate', 5, 4, 0.25),
+      prop('market_barrel', 4, 1, 0.25),
+      prop('market_goods', 0, 0, 0.25),
     ],
   },
   'dry-fountain': {

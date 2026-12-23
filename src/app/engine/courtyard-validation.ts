@@ -1,8 +1,10 @@
 import { placeCollapsedWagon } from './courtyard-wagon';
 import { placeStoneWell } from './courtyard-well';
+import { placeRuinedMarket } from './courtyard-market';
 import {
   ALL_DENSITIES,
   WAGON_PROP_KINDS,
+  MARKET_PROP_KINDS,
   COURTYARD_PROP_KINDS,
   DENSITY_BUDGETS,
   HEIGHT,
@@ -69,6 +71,8 @@ export function validateCourtyardSettings(settings: CourtyardSettings): string |
     return 'Choose whether to add a collapsed wagon.';
   if (settings.well !== undefined && typeof settings.well !== 'boolean')
     return 'Choose whether to add a stone well.';
+  if (settings.market !== undefined && typeof settings.market !== 'boolean')
+    return 'Choose whether to add a ruined market.';
   if (typeof settings.fountain !== 'boolean') return 'Choose whether to add a dry fountain.';
   return undefined;
 }
@@ -137,12 +141,15 @@ export function validateCourtyard(map: RuinedCourtyard): string | undefined {
     fountain: map.decoration.fountain,
     wagon: map.decoration.wagon,
     well: map.decoration.well,
+    market: map.decoration.market,
   });
   if (settingsError) return settingsError;
   if (map.decoration.wagon !== undefined && map.decoration.wagon !== true)
     return 'Invalid collapsed wagon selection.';
   if (map.decoration.well !== undefined && map.decoration.well !== true)
     return 'Invalid stone well selection.';
+  if (map.decoration.market !== undefined && map.decoration.market !== true)
+    return 'Invalid ruined market selection.';
   const layoutError = validateCourtyardLayout(map.layout);
   if (layoutError) return layoutError;
   if (!isDetailRevision(map.decoration.revision))
@@ -174,13 +181,30 @@ export function validateCourtyard(map: RuinedCourtyard): string | undefined {
     : undefined;
   if (map.decoration.wagon && !wagon)
     return 'The collapsed wagon could not fit outside protected areas.';
+  const market = map.decoration.market
+    ? placeRuinedMarket(
+        map.layout,
+        map.seed,
+        new Set([
+          ...protectedCells,
+          ...fountainReserve,
+          ...(well?.reserve ?? []),
+          ...(wagon?.reserve ?? []),
+        ]),
+      )
+    : undefined;
+  if (map.decoration.market && !market)
+    return 'The ruined market could not fit outside protected areas.';
   const expectedWell = well?.props[0];
   const expectedWagon = new Map(wagon?.props.map((p) => [p.kind, p]) ?? []);
+  const expectedMarket = new Map(market?.props.map((p) => [p.kind, p]) ?? []);
   const seenWagon = new Set<string>();
+  const seenMarket = new Set<string>();
   let seenWell = false;
   for (const prop of map.decoration.props) {
     const isWellProp = prop.kind === 'stone_well';
     const isWagonProp = WAGON_PROP_KINDS.some((kind) => kind === prop.kind);
+    const isMarketProp = MARKET_PROP_KINDS.some((kind) => kind === prop.kind);
     if (isWellProp) {
       if (seenWell || !expectedWell)
         return 'The stone well must retain its complete canonical arrangement.';
@@ -210,6 +234,21 @@ export function validateCourtyard(map: RuinedCourtyard): string | undefined {
       )
         return 'The collapsed wagon must retain its complete canonical arrangement.';
       seenWagon.add(prop.kind);
+    } else if (isMarketProp) {
+      const expected = expectedMarket.get(prop.kind);
+      if (
+        !expected ||
+        seenMarket.has(prop.kind) ||
+        prop.x !== expected.x ||
+        prop.y !== expected.y ||
+        prop.blocking !== expected.blocking ||
+        prop.variation !== expected.variation ||
+        prop.rotation !== expected.rotation ||
+        prop.footprint?.width !== expected.footprint?.width ||
+        prop.footprint?.height !== expected.footprint?.height
+      )
+        return 'The ruined market must retain its complete canonical arrangement.';
+      seenMarket.add(prop.kind);
     }
 
     const footprintError = propFootprintError(prop);
@@ -238,6 +277,8 @@ export function validateCourtyard(map: RuinedCourtyard): string | undefined {
         return 'The stone well needs clear circulation around its rim.';
       if (wagon && !isWagonProp && wagon.reserve.has(tile))
         return 'The collapsed wagon needs clear circulation and space for its scattered objects.';
+      if (market && !isMarketProp && market.reserve.has(tile))
+        return 'The ruined market needs clear space for its stalls and goods.';
       occupied.add(tile);
       if (prop.blocking) blocked.add(tile);
     }
@@ -248,6 +289,8 @@ export function validateCourtyard(map: RuinedCourtyard): string | undefined {
       : 'The stone well must be present exactly once.';
   if (seenWagon.size !== expectedWagon.size)
     return 'The selected collapsed wagon must be complete.';
+  if (seenMarket.size !== expectedMarket.size)
+    return 'The selected ruined market must be complete.';
   if (
     blocked.size >
     Math.floor(map.layout.tiles.filter(Boolean).length * DENSITY_BUDGETS[map.decoration.density])
