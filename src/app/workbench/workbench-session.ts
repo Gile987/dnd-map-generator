@@ -1,9 +1,10 @@
 import type { RoomPurposeRequest } from '../engine/object-editor/room-purpose-command';
 import { isEditableMap } from '../engine/object-editor/editor-view';
 import { applyEditorCommand } from '../engine/object-editor/editor-commands';
+import type { EditorCommand } from '../engine/object-editor/editor-commands';
 import type { MapEditResult } from '../engine/object-editor/editor-commands';
 import { toggleDungeonDoor } from '../engine/dungeon-doors';
-import type { ObjectCommand, EditResult } from '../engine/object-editor/commands';
+import type { EditResult } from '../engine/object-editor/commands';
 import { Injectable, computed, signal } from '@angular/core';
 import { assertNever } from '../engine/model';
 import type { MapDocument, MapType } from '../engine/model';
@@ -237,7 +238,7 @@ export class WorkbenchSession {
     }));
   }
 
-  editObjects(source: MapDocument, command: ObjectCommand): MapEditResult {
+  editObjects(source: MapDocument, command: EditorCommand): MapEditResult {
     const current = this.currentMap();
     if (!isEditableMap(current) || current !== source || this.comparison().selected !== 'current')
       return { ok: false, error: 'The displayed map changed. Select the object again.' };

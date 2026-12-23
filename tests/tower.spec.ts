@@ -275,6 +275,7 @@ test('new seeds vary the shared stairwell, portal endpoints and secret floor, in
   await openAppearance(page);
   await page.getByRole('radio', { name: 'Sparse', exact: true }).check();
   await page.getByRole('button', { name: 'Generate tower', exact: true }).click();
+  await expect(page.locator('#map-summary')).toContainText('Sparse r0');
   await settled(page);
   expect((await snapshot(page, 'Sparse source eight')).map.layout).toEqual(accepted.map.layout);
   await page.getByLabel(/^Floors/).selectOption('3');
