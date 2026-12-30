@@ -1,106 +1,146 @@
 # Adding a map type
 
-The five current map types share a workbench, object editor, save library, preview,
-and export path. They do not use a plug-in system: a new type needs a domain model
-and explicit integration. This guide names the integration points so the work is
-discoverable and reviewable. Do not make a new type the default branch of a
-conditional; use an exhaustive switch and `assertNever` from `engine/model.ts`.
+Dungeon, Forest, Courtyard, Tower and Cavern share a workbench, object editor,
+library, preview and export path. A new type needs explicit domain work and typed
+registrations; there is no runtime plug-in loader. Read the README's
+[architecture and action flow](../README.md#architecture-and-action-flow) first.
+For editor work, also follow the [object editor skill](../.agents/skills/encounter-map-editor/SKILL.md).
 
-## Define the map
+## Integration ownership
 
-1. Add the map type to `ALL_MAP_TYPES` in `engine/model.ts`. Define its settings,
-   generated model, generator version, and document type. Add it to `GeneratedMap`
-   and `MapDocument`. Keep the map's unique layout and decoration rules in its
-   engine module.
-2. Implement deterministic generation, appearance changes, detail shuffle,
-   settings validation, map validation, and dimensions. Use separate seeded
-   streams for independent choices; check access, protected areas, and blocking
-   budgets. A generated map should reproduce from its seed, accepted settings,
-   revision, and generator version. Add its typed generation and fit-check
-   definition to `workbench/map-generation.ts`; the session commits only a
-   successful result.
-3. Add a renderer and register its typed resolver/renderer pair in
-   `rendering/map-renderers.ts`; `render-map.ts` dispatches through that table.
-   Preview, thumbnails, and PNGs use this entry point. Check export bounds and
-   filenames.
+Paths below are relative to `src/app/` unless shown otherwise. The registries use
+mapped `satisfies` contracts, binding each map tag to its exact input/output types.
+Shared dispatchers still narrow unions with explicit branches; use `assertNever`
+for exhaustive switches rather than treating an unknown tag as another map.
 
-## Connect the workbench
+| Contract                                   | Integration point                                                                                                                        |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Tags, generated models and dimensions      | `engine/model.ts`: `ALL_MAP_TYPES`, `GeneratedMap`, `MapSettings`, `mapDimensions`                                                       |
+| Accepted and editable documents            | `engine/object-editor/document.ts`: `MapDocument`, `EditableMapDocument`; `workbench/map-settings.ts`: `MapCollection`                   |
+| Drafts and parsed settings                 | `workbench/settings-draft.ts`: map-specific draft, `SettingsDrafts`, `SettingsDraft`, `ParsedDraft`, conversion helpers and `parseDraft` |
+| Pending comparison                         | `workbench/map-settings.ts`: `MAP_SETTINGS`, `mapSettingsState`                                                                          |
+| Generation and fit checks                  | `workbench/map-generation.ts`: `MAP_GENERATION`, `generateForDraft`                                                                      |
+| Initial state, restored drafts and shuffle | `workbench/map-lifecycle.ts`: `MAP_LIFECYCLE`, `initialMaps`, `initialDrafts`, `draftsForMap`, `shuffleMap`                              |
+| Session storage, pins and history          | `workbench/workbench-session.ts`: `initialState`, `mapsWith` and shared session commands                                                 |
+| Editing and drawing resolution             | `engine/object-editor/map-editors.ts`: `MAP_EDITORS`; exhaustive helpers in `editor-view.ts` and `editor-commands.ts`                    |
+| Shared rendering                           | `rendering/map-renderers.ts`: `MAP_RENDERERS`; `rendering/render-map.ts`: `renderMap`                                                    |
+| UI vocabulary                              | `workbench/presentation.ts`: typed labels, icons, headings, stat labels, legends, editor guidance and lifecycle messages                 |
+| Persistence                                | `save/save-format.ts`: explicit vocabulary; `save/map-schema.ts`: shape, vocabulary, semantic validation and sidecar parsing             |
 
-4. Add a typed draft and conversion in `workbench/settings-draft.ts`; its mapped
-   `DraftChange` and shared `updateDrafts` helper apply draft changes by type.
-   Add the new map's typed pending-change definition in
-   `workbench/map-settings.ts`.
-   `WorkbenchSession` reads this shared result for Generate availability and
-   layout-versus-appearance changes. Describe changed values in
-   `pending-changes.ts`. Add settings controls in `settings-panel/`, and the
-   labels, icon, map title, map stat label, object editor guidance, legend, and lifecycle status copy in
-   `workbench/presentation.ts`. These tables use `Record<MapType, ...>` so the
-   compiler requires an entry for every type. Audit any remaining UI branches
-   in `app.html`, `map-panel/`, `object-editor/`, `preview/`, and export controls.
-   Never let a generic `else` imply Forest, Tower, or another specific map.
-5. Add the map's initial generator settings, draft restoration, and detail
-   shuffle to the typed registry in `workbench/map-lifecycle.ts`. Extend its
-   exhaustive helpers for initial maps, drafts, and shuffle. Extend
-   `WorkbenchSession` for typed map storage and history initialization. The
-   shared session owns draft updates, Undo/Redo, pins, and opening a save;
-   generation choices and fit messages live in `map-generation.ts`, while map
-   rules stay in the engine.
-6. Add a map-specific catalog, validation rules, command adapter, and document
-   resolver under `engine/object-editor/`. Register
-   its typed operations in `map-editors.ts`; shared command and view dispatchers
-   use that table. The shared paint command applies visited squares through each
-   map's existing individual-object `add` command and commits one history entry.
-   It uses existing `objectEdits.added` records, with no new save field; complete
-   additions are not brushable. Reuse shared object metadata and arrangement helpers where
-   their collision and layering semantics match. All current map types support
-   editing; changing that contract needs an explicit capability design.
+## Define the domain and drawing
 
-## Save and verify
+1. Define the type, settings, canonical model, generator version, document union
+   membership and dimensions. Generated bases must exclude authored sidecars;
+   resolved drawings are temporary renderer inputs, never saved models. Keep
+   `engine/` pure TypeScript without Angular or browser APIs.
+2. Implement deterministic generation, settings validation, completed-map
+   validation, appearance changes and detail shuffle. Keep unique geometry,
+   blocking, reachability, protected areas and fit constraints in domain modules.
+   Seed, accepted settings, detail revision and generator version reproduce the
+   generated result; use independent streams where choices should not perturb
+   each other. Bound attempts and preserve caller-owned inputs.
+3. Add a typed generator in `MAP_GENERATION`. Distinguish structural changes from
+   appearance-only changes; strip sidecars before generation. Verify requested
+   settings and additions actually applied: a generator returning the old map is
+   a refused change, not successful acceptance of a mismatched draft. Session
+   state must remain unchanged on failure.
+4. Pair the document resolver with its renderer in `MAP_RENDERERS` and extend
+   `renderMap`. Preview, thumbnail and PNG export must use this same drawing path.
+   Audit `rendering/editor-prop.ts`, catalog artwork, character samples and addition
+   illustrations when props or palettes differ. Check dimensions, export bounds,
+   filenames and VTT guidance; Tower's variable sheet and floor cropping are
+   explicit special cases, not assumptions for a new type.
 
-7. Decide the save-format policy before adding stored fields. This private build
-   currently accepts only format 41.0.0; it has no historical migrations.
-   Update the explicit vocabulary in `save/save-format.ts`, shape and semantic
-   parsing in `save/map-schema.ts`, and a frozen generated and edited example
-   in `save/fixtures/<type>-current.json` when changing the stored contract.
-   Include the fixture in `save/current-format.spec.ts`. Never infer supported
-   saved kinds from the live engine catalog alone.
-8. Add focused tests for deterministic generation, validation failures,
-   edit/Undo behavior if supported, save and backup round trips, and rendering.
-   Exercise preview and PNG export in a browser. Verify the new map can be
-   selected, generated, saved, reopened, and exported without changing the
-   existing maps. Add the type and its own expected legend and generated-layout
-   status to `tests/map-type-copy.spec.ts`; that browser test must cover every
-   entry in `ALL_MAP_TYPES`. `workbench/map-extension-contract.spec.ts` runs a shared
-   lifecycle check for every entry in `ALL_MAP_TYPES`; it also checks that map,
-   editable-map, draft, and parsed-draft type unions cover those entries. It
-   must include the new type. Add a focused render comparison or reviewed pixel
-   baseline for the new renderer. Review generated artwork visually.
-9. Run `npm run typecheck:tests`, focused tests while implementing, then the
-   full `npm test`, `npm run test:e2e`, and `npm run build` before calling a new
-   map type complete. Use a Node version accepted by `package.json`. Report
-   failed or unavailable checks explicitly. Update the README and this guide
-   when integration points change.
+## Connect settings, lifecycle and controls
 
-## Extension target
+5. Add the raw draft, accepted-to-draft conversion and parsed settings branch in
+   `settings-draft.ts`. `DraftChange` is mapped from `SettingsDrafts`; shared
+   `updateDrafts` applies the identified type without a second draft store. Add the
+   comparator to `MAP_SETTINGS` and descriptions to `pending-changes.ts`. Seed
+   normalization must not create false differences; invalid raw inputs must
+   remain available for correction.
+6. Add initial settings, draft restoration and shuffle to `MAP_LIFECYCLE`, then
+   extend its exhaustive helpers. Initial maps are generated eagerly once per
+   session. Extend `MapCollection`, session `mapsWith`, initial histories and
+   comparisons. Keep successful acceptance, history, pins and stale-source guards
+   in the session rather than duplicating these in the registry or component.
+7. Add actual settings controls and addition/character choices. Cover type
+   selectors, draft summaries, pending changes, labels, icons, map titles/stat
+   labels, lifecycle messages, legends and editor guidance. Audit `app.html`,
+   `settings-panel/`, `map-panel/`, `object-editor/`, `preview/`, character/addition
+   pickers, export controls and library filters/summaries. Exhaustive tables catch
+   missing entries; handwritten UI branches and accessible copy need review too.
+8. Supply a map-specific catalog, document resolver, selections, command adapter,
+   edit parser and placement rules under `engine/object-editor/`. Register typed
+   operations in `MAP_EDITORS` and extend shared dispatchers. Reuse arrangement
+   helpers only when semantics match. All current types are editable; changing
+   that contract requires an explicit capability design.
 
-Cavern is the fifth type and exercises this extension path. The typed registries
-identified missing lifecycle, settings, generation, rendering, editing, storage,
-and presentation entries during implementation. Cavern exposed two UI copy misses:
-its export legend showed Tower instructions and a new Cavern layout reported a
-Forest success message. Typed presentation tables and the browser copy test now
-guard those paths, including map titles, stat labels, and object editor guidance.
-New types receive shared history,
-pins, preview, and export once their contracts are wired, but their generator,
-validator, renderer, and object rules remain explicit domain work.
+The shared paint command runs visited targets through the registered individual
+`add` command in sequence, skips refused squares and commits the final accepted
+document as one history entry. It uses ordinary `objectEdits.added` records, not a
+new brush sidecar. Registering the editor enables the domain path, but browser
+stroke, cancellation, floor and pointer behavior still need verification. Complete
+additions remain outside the brush catalog and cannot be inserted or removed by it.
 
-For Cavern, the private-development save-format decision was additive: format
-41.0.0 gained a Cavern map type, two characters, a stalagmite prop kind, and
-version 1 object edits. The optional Crystal grotto, Shallow pool, and Deep pool
-were later added to the same private-development vocabulary with explicit
-setting flags, prop kinds, and footprints. Pool footprints later gained several
-explicitly accepted sizes; the original saved sizes retain their artwork. Existing four-type snapshots retain
-their bodies and artwork. Rotation of complete Cavern additions is accepted in
-the existing version 1 object-edit sidecar; it adds no stored field or base-prop
-rotation. Older builds cannot understand Cavern maps or these additions in a
-library or backup. Revisit the format policy before another stored-contract
-change.
+## Persist and verify
+
+9. Decide the stored-contract policy explicitly. The current private build accepts
+   only format `41.0.0` and each map's current generator; it has no migrations.
+   `save/save-format.ts` intentionally lists stored kinds, fields, footprint sizes
+   and sidecar versions separately from live engine catalogs. Update that
+   vocabulary **and** shape/semantic parsing in `save/map-schema.ts`, per-map edit
+   parsers and fixture coverage. Validate canonical bases separately from resolved
+   arrangements. Never save the `objectEdits: 'resolved'` drawing marker or infer
+   persisted support solely from `ALL_PROP_KINDS` or the editor catalog.
+10. Freeze generated and edited records under `save/fixtures/<type>-current.json`
+    and register both in `save/current-format.spec.ts`. Test exact values and
+    non-mutating rejection, including forged fields on the wrong map type,
+    incomplete addition membership, malformed footprints/turns, stale IDs and
+    invalid resolved geometry. Preserve readable records and recovery data when a
+    browser library contains unsupported data; do not migrate or rewrite it.
+11. Extend `workbench/map-extension-contract.spec.ts` and its union-agreement checks.
+    They iterate `ALL_MAP_TYPES` through initial state, rendering, invalid editing,
+    save round-trip, shuffle/history, opening and seed generation. Add independent
+    expected UI copy to `tests/map-type-copy.spec.ts`, also for every type. Add
+    focused deterministic generator, placement and rendering checks, then browser
+    coverage for select/generate, pending versus accepted state, valid/rejected
+    edits, Undo/Redo, pins, save/reopen, backup and PNG export. Check keyboard and
+    narrow layouts where the new controls appear.
+12. Before calling a **new map type** complete, run `npm run typecheck:tests`,
+    `npm test -- --maxWorkers=1`, `npm run test:e2e`, `npm run build` and
+    `npm run format:check`. Inspect artwork and keep model/pixel baselines
+    independent of current production constants. Use hashes or `Buffer.equals`
+    for large image comparisons rather than deeply comparing PNG buffers. Report
+    failed/unavailable checks and platform gaps. This full integration gate does
+    not require full suites for every later small change or documentation edit.
+13. Update README behavior, object availability, supported versions and verification
+    scope, then this guide and the editor skill if their integration paths changed.
+    Keep planning in the existing ignored local plan. Standard formatting excludes
+    this guide and the skill: explicitly run Prettier on both. Do not create a PR;
+    provide branch, commit and PR-text suggestions for the user.
+
+## Current extension example: Cavern
+
+Cavern is the fifth explicit integration. Its domain is in `cavern-generate.ts`,
+`cavern-additions.ts`, `cavern-validation.ts` and `object-editor/cavern-*`; drawing
+is in `rendering/cavern-renderer.ts` and `cavern-props.ts`. It demonstrated why
+registration alone is insufficient: the original integration showed Tower's
+legend and Forest's generation message. Typed presentation tables and the rendered
+copy test now guard those paths for every map.
+
+The private-development format decision was additive within `41.0.0`: Cavern added
+its map tag, Limestone/Fungal characters, native prop kinds and version-1 edits;
+Crystal grotto and pools added optional flags, explicit footprints and accepted
+sizes. Original-size pools still use their original artwork. Rotation lives in
+complete-group transforms, with canonical prop rotation remaining 0. Current
+snapshots of the other maps retain their models and artwork. Older builds cannot
+read the new vocabulary; this is not historical-format support or a migration.
+Revisit the version decision for every future stored-contract change.
+
+Cavern generation protects its route and encounter reserve; manual placement
+checks actual entrance/free-floor connectivity instead of reserving those same
+squares forever. Its domain adapter and save parser both enforce that distinction.
+Ruined market similarly extends the current Courtyard vocabulary with an optional
+flag and four prop kinds: the canonical seeded arrangement is validated first,
+then version-2 sidecar transforms, rather than treating a modified base as an edit.
