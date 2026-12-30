@@ -111,7 +111,9 @@ test('one map history toolbar uses Current while Pinned is displayed and stays a
   await page.getByRole('button', { name: 'Remove object', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Undo map change', exact: true })).toHaveCount(1);
   await page.getByRole('button', { name: 'Pinned', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Shuffle details', exact: true })).toBeDisabled();
+  await expect(
+    page.getByRole('button', { name: 'Shuffle unlocked rooms', exact: true }),
+  ).toBeEnabled();
   await page.getByRole('button', { name: 'Undo change', exact: true }).click();
   await expect(page.locator('.status')).toContainText('Change undone.');
   await ready(page);

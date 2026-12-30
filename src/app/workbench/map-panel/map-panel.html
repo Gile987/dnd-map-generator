@@ -14,11 +14,12 @@
       <button
         class="shuffle-button"
         type="button"
-        (click)="!disabled() && !shuffleBlocked() && shuffleRequested.emit()"
-        [disabled]="disabled() || shuffleBlocked()"
-        [attr.aria-describedby]="shuffleBlocked() ? 'map-shuffle-hint' : null"
+        (click)="requestShuffle()"
+        [disabled]="disabled() || shuffleUnavailable()"
+        [attr.aria-describedby]="shuffleUnavailable() || selectiveShuffle() ? 'map-shuffle-hint' : null"
       >
-        <forge-icon name="shuffle" />Shuffle details
+        <forge-icon name="shuffle" />{{ selectiveShuffle() ? 'Shuffle unlocked rooms' : 'Shuffle
+        details' }}
       </button>
       <button
         class="history-button"
@@ -86,7 +87,14 @@
     </button>
   </div>
 </div>
-@if (shuffleBlocked()) {
+@if (selectiveShuffle()) {
+<p class="map-history-hint" id="map-shuffle-hint">
+  {{ lockedRoomCount() }} {{ lockedRoomCount() === 1 ? 'room' : 'rooms' }} locked for Shuffle.
+  Entrance/objective rooms and complete additions stay fixed. @if (shuffleRooms()?.length === 0) {
+  Unlock an ordinary room to shuffle. } @else { Unlocked rooms are refurnished at their accepted
+  purpose; the global detail revision stays unchanged. }
+</p>
+} @else if (shuffleBlocked()) {
 <p class="map-history-hint" id="map-shuffle-hint">
   Shuffle is unavailable while Current has customizations. Undo them, or reset customizations in
   Edit objects, to shuffle.
@@ -173,6 +181,7 @@
   [readOnly]="candidate() === 'pinned'"
   (changed)="objectEditRequested.emit($event)"
   (roomPurposeRequested)="roomPurposeRequested.emit($event)"
+  (roomLockRequested)="roomLockRequested.emit($event)"
   (doorToggleRequested)="doorToggleRequested.emit($event)"
 />
 } @loading {
@@ -203,3 +212,22 @@
     <span>MAP SIZE</span><strong>{{ dimensions().width }} × {{ dimensions().height }} tiles</strong>
   </div>
 </div>
+
+<dialog
+  #shuffleDialog
+  class="shuffle-dialog"
+  aria-labelledby="shuffle-dialog-title"
+  aria-describedby="shuffle-dialog-description"
+  (close)="shuffleClosed()"
+>
+  <h3 id="shuffle-dialog-title">Replace unlocked room customizations?</h3>
+  <p id="shuffle-dialog-description">
+    Shuffle refurnishes eligible unlocked rooms, replacing their manual object edits and earlier
+    room arrangements. Locked rooms, complete additions, entrance/objective rooms, doors and objects
+    outside these rooms stay unchanged. Undo restores the whole change.
+  </p>
+  <div class="shuffle-dialog-actions">
+    <button type="button" autofocus (click)="closeShuffle()">Cancel</button>
+    <button type="button" (click)="confirmShuffle()">Replace and shuffle rooms</button>
+  </div>
+</dialog>

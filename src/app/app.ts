@@ -1,3 +1,4 @@
+import type { RoomLockRequest, RoomShuffleRequest } from './engine/object-editor/room-locks';
 import type { RoomPurposeRequest } from './engine/object-editor/room-purpose-command';
 import { doorIsOpen } from './engine/dungeon-doors';
 import type { DoorToggleRequest } from './engine/dungeon-doors';
@@ -170,6 +171,16 @@ export class App {
     });
   }
 
+  protected lockRoom(request: RoomLockRequest): void {
+    if (this.busy()) return;
+    const result = this.session.lockRoom(request);
+    this.error.set(result.ok ? '' : result.error);
+    if (result.ok)
+      this.status.set(
+        `Room ${request.roomId + 1} ${request.locked ? 'locked for Shuffle' : 'unlocked'}. Undo restores the previous state. Save to keep your changes.`,
+      );
+  }
+
   protected editObjects(request: ObjectEditRequest): void {
     if (this.busy()) return;
     const result = this.session.editObjects(request.source, request.command);
@@ -190,8 +201,18 @@ export class App {
       );
   }
 
-  protected async shuffle(): Promise<void> {
-    await this.run('details', () => {
+  protected async shuffle(request: RoomShuffleRequest): Promise<void> {
+    await this.run('details', async () => {
+      if (request.source !== this.currentMap())
+        throw new Error('Current changed. Choose Shuffle again.');
+      if (request.source.type === 'dungeon' && request.source.objectEdits) {
+        const result = await this.session.shuffleRooms(request);
+        if (!result.ok) throw new Error(result.error);
+        this.status.set(
+          'Unlocked rooms shuffled. Locked rooms, additions, doors, layout and pending settings are preserved. Undo restores the previous arrangement.',
+        );
+        return;
+      }
       if (!this.session.shuffle())
         throw new Error('Those details could not be shuffled. Your displayed map is unchanged.');
       this.status.set(MAP_SHUFFLED_STATUS[this.map().type]);

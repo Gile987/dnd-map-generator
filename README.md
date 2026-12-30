@@ -78,7 +78,7 @@ sections so fields needing correction are visible.
 - **Stone well** (Courtyard): select it independently through **Choose additions**, with or without the other additions. The **2 × 2** well body blocks movement and a clear circulation tile surrounds its rim; the rim uses the same stone artwork across courtyard characters, and its site stays seeded and clear of approaches, gathering space, walls, fountain circulation and wagon objects. Generate applies or removes it while retaining the accepted layout, surface texture, and detail revision; Edit objects translates it as one complete 2 × 2 group and it has no rotation control. The well scene stays fixed when ordinary details shuffle and survives Reset, type switching, Undo/Redo, saves, backups, and exports. Removing it recreates the original decoration byte-identically. A request that cannot fit retains the accepted map and editable draft.
 - **Ruined market** (Courtyard): select it independently through **Choose additions**. A torn 3 × 2 stall, crate, barrel, and scattered goods form one of two seeded arrangements. The stall, crate, and barrel block eight squares; the goods are passable. The market avoids standing walls, approaches, the gathering space, and other additions. Generate applies or removes it without changing the layout or surface texture. Shuffle keeps the market fixed while ordinary details change. Edit objects moves and rotates the entire market as one group; its parts cannot be edited separately. Save, backup, preview, and PNG export retain the arrangement. Existing courtyards without a market keep their earlier decoration and artwork.
 
-The market extends the private-development 41.0.0 save vocabulary with an optional `market: true` field and four market prop kinds. Older builds cannot open maps containing a market. Courtyards without one retain their saved bodies and generated artwork.
+The current 42.0.0 save vocabulary includes the market with an optional `market: true` field and four market prop kinds. Older builds cannot open maps containing a market. Courtyards without one retain their saved bodies and generated artwork.
 
 For a Courtyard reproduction, also record whether Ruined market was selected. Its seed determines which of the two arrangements appears.
 
@@ -86,7 +86,7 @@ For a Courtyard reproduction, also record whether Ruined market was selected. It
 - **Alchemist’s laboratory** (Tower): select it through **Choose additions**, then choose its **Laboratory floor**. One fixed arrangement adds a bubbling cauldron, workbench, bookshelf, scrolls, and candles; the cauldron, desk, and bookshelf each block one square. It supports both staircase styles and any floor, including a secret floor. Generate applies or removes the laboratory as an appearance change, retaining the accepted floor plans, connections, surface texture, and detail revision. Placement protects stairs, portal landings, caption space, movement across the floor, and a clear 2 × 2 space. Ordinary details on that floor may be removed to keep access and blocking budgets safe; other floors keep their exact decoration. The laboratory stays fixed when details shuffle. Undo, Reset, type switching, saved maps, backups, and exports retain the accepted choice. A requested arrangement that cannot fit is rejected with the accepted map and draft intact.
 - **Tower observatory:** choose it through **Choose additions**, then assign its **Observatory floor**. A brass telescope, star-chart table, instrument cabinet, and scattered charts form a fixed arrangement. Telescope, table, and cabinet each block one square; charts are passable. It supports both staircase styles and any floor, including a secret floor. It can accompany the laboratory on a different floor; each selector disables the other addition’s chosen floor. Generate applies it without rebuilding the layout or changing surface texture/detail revision, and Shuffle keeps the instruments fixed. Placement preserves connections, movement, blocking budgets, and a clear 2 × 2 encounter space. Unrelated floors keep their exact objects. The default is the highest floor not selected for the laboratory. Reset, type switching, undo, saves, backups, and whole/single-floor exports retain the accepted choice. Secret-floor observatories are omitted from player artwork, accessible descriptions, and PNG filenames.
 - **Tower secrets:** **Show secrets** starts off. Player view omits the entire hidden chamber, its heading, and both portal markers from the image while keeping the other floors in place. Turning it on shows the GM view in the preview and Quick export. Export options captures that choice when opened and lets you change it independently for the prepared image. Secret-tower filenames end in `-player` or `-gm-secrets` before any export preset/grid suffix. Library thumbnails always hide secrets. **JSON saves, backups, and shared map files always contain the complete tower**; use the player PNG when sharing with players. This is image preparation, not fog of war or a secrecy mechanism for JSON files. Refresh starts with secrets hidden.
-- **Shuffle details:** the map-header action immediately advances Current’s detail revision, changing props and accents while preserving every tile, Dungeon connection and entrance/objective, Forest path, Courtyard walls/approaches, Tower floor/connection and Cavern passage. Dungeon, Forest and Cavern additions may relocate; Courtyard additions and Tower laboratory/observatory arrangements stay fixed. It uses Current’s accepted settings and leaves pending edits untouched; when Pinned is displayed, Shuffle brings Current back into view. A refused shuffle leaves the map and history unchanged and reports the problem.
+- **Shuffle details:** on an uncustomized map, the map-header action immediately advances Current’s detail revision, changing props and accents while preserving every tile, Dungeon connection and entrance/objective, Forest path, Courtyard walls/approaches, Tower floor/connection and Cavern passage. Dungeon, Forest and Cavern additions may relocate; Courtyard additions and Tower laboratory/observatory arrangements stay fixed. It uses Current’s accepted settings and leaves pending edits untouched; when Pinned is displayed, Shuffle brings Current back into view. A refused shuffle leaves the map and history unchanged and reports the problem. Customized Dungeons use [Shuffle unlocked rooms](#lock-rooms-and-shuffle-the-rest), preserving complete additions and the global revision; other customized map types retain the existing Shuffle restriction.
 - **Undo / Redo:** the shared arrow buttons beside Shuffle in the map header are available in Explore and editing modes and restore exact accepted snapshots, including object positions, orientation, artwork, and detail revision. Each map type retains up to 20 recent successful changes during the current session. Pending settings stay untouched; Save and Export use the restored map. Switching types, editing/resetting drafts, saving, and exporting retain history. A new successful Shuffle or object edit after Undo replaces the redo branch. Applying settings with Generate or opening a saved map starts a fresh history only for that type (replacing object customizations or open-door states instead retains a recoverable history entry); rejected actions and unchanged-settings submissions retain it. Refresh starts a new session and clears all histories. The limit is shown beside the controls, and unavailable actions are announced as disabled while remaining keyboard-focusable.
 - **Pin and compare:** **Pin** in the map header keeps an exact snapshot while you explore another candidate. Switch **Current / Pinned** above the preview; Save, Quick export PNG, and Export options use the displayed candidate and its accepted settings/artwork. Settings, pending changes, and shuffle history always belong to Current, with an explanation shown while viewing Pinned. Successful Generate, Shuffle, Undo/Redo, and opening a save bring Current into view without replacing the pin; failures and unchanged Generate submissions retain the selection. Switching candidates retains drafts, unfinished library inputs, grid, zoom, and pan. Each map type keeps one pin and its own selection through type switches for this page session. **Replace pin** explicitly replaces the pin with Current; it is unavailable while viewing Pinned. **Clear pin** returns to Current and focuses Pin without changing maps or library records. Pins are kept in memory until cleared/replaced or the page refreshes; save a candidate to keep it permanently. Comparison remains available in Focus map and is guarded during generation/export.
 - **Grid:** controls the workbench preview and Quick export PNG action. It starts enabled.
@@ -99,7 +99,7 @@ For a Courtyard reproduction, also record whether Ruined market was selected. It
 - **Tower editing and secrets:** when a tower has a hidden floor, enable **Show secrets** to edit with all connections visible. The disabled **Edit objects** button displays this requirement beside it and includes it in its accessible description. Turning it off cancels placement and removes hidden-floor objects, group choices, layer badges, inspection details and selection messages. Player previews, thumbnails and PNGs omit secret-floor artwork and its annotations; GM exports retain them. Individual-floor export keeps the original grid scale and independently applies the player/GM choice. JSON always retains the complete tower.
 - **Drawing order (all map types):** select an object or complete addition in Edit objects, then use **Bring forward** or **Send backward** to step past an overlapping object. For example, a rug can cover two boxes; each step passes one overlapping object or complete addition. Components of an addition keep their internal drawing order. Changes are accepted immediately and can be undone, saved, pinned and reopened. Drawing order never changes movement blocking: the boxes still occupy their squares. Surfaces and collision rules retain their normal defaults when objects are inserted.
 - **Covered objects:** all five workspaces show **named badges such as “Barrel underneath” or “Crate + Barrel underneath”** for overlapping object areas, in Explore and Edit objects. Nearby badges avoid each other and use a line to identify their objects; **Layers** below the map also lists overlaps when their badges cannot fit or are outside the current view. Select a badge to open and focus a top-to-bottom list below the preview; select an item to show its outline, including when it is hidden by the artwork. Complete-addition components select their owning addition for editing. Repeated kinds combine as “Barrel × 2”; larger or longer stacks show a compact “+ N more” summary, with every name available in the tooltip, accessible label, Layers list and inspection list. Names and counts exclude internal overlaps within the same addition and describe authored object areas, including partial overlaps, rather than pixel opacity or cloth simulation. In **Export options**, **Show layer indicators** includes the same named summaries and outlines of covered areas in the prepared preview and downloaded PNG. It starts off each time the dialog opens. Quick export and library thumbnails contain the artwork with its accepted order and no annotations. JSON always retains the complete arrangement, regardless of this export choice.
-- **Customized maps:** each committed move, rotation, insertion, removal, or Reset customizations is one undoable accepted change. Temporary ghosts never enter saves or PNGs; Quick export preparation and map/candidate changes cancel temporary placement. Save explicitly to retain customizations after refresh. Map Undo/Redo change includes both object edits and shuffles, retaining the same session limit; the editor toolbar also provides Undo/Redo in Focus map. Shuffle is unavailable on customized maps. Pending settings remain separate: **Replace customizations and generate** applies them and replaces customizations, with Undo available to restore the customized candidate. Reset customizations restores the original generated objects and artwork, keeps independent door states, and is itself undoable; it differs from Reset pending changes. Pins remain read-only. Attached sconces and vines remain protected. Dungeon, Forest, Tower and Cavern additions and the Courtyard wagon and market support translation and quarter-turn rotation; the Courtyard fountain and well support translation. Insertion and removal of complete additions are not available. Cross-floor transfers remain future work.
+- **Customized maps:** each committed move, rotation, insertion, removal, or Reset customizations is one undoable accepted change. Temporary ghosts never enter saves or PNGs; Quick export preparation and map/candidate changes cancel temporary placement. Save explicitly to retain customizations after refresh. Map Undo/Redo change includes both object edits and shuffles, retaining the same session limit; the editor toolbar also provides Undo/Redo in Focus map. Customized Dungeons offer **Shuffle unlocked rooms**, with confirmation before replacing unlocked rooms’ customizations. Shuffle remains unavailable on customized Forest, Courtyard, Tower and Cavern maps. Pending settings remain separate: **Replace customizations and generate** applies them and replaces customizations, with Undo available to restore the customized candidate. Reset customizations restores the original generated objects and artwork, clears room locks and assignments, keeps independent door states, and is itself undoable; it differs from Reset pending changes. Pins remain read-only. Attached sconces and vines remain protected. Dungeon, Forest, Tower and Cavern additions and the Courtyard wagon and market support translation and quarter-turn rotation; the Courtyard fountain and well support translation. Insertion and removal of complete additions are not available. Cross-floor transfers remain future work.
 - **Paint brush:** in Edit objects on any map type, turn on Paint brush, choose an individually placeable object from Add object, then drag across map squares. Releasing tries each distinct visited square in stroke order, including squares between pointer samples. Valid placements are kept and refused squares skipped; the status reports placed and skipped counts. Each placement sees earlier objects in the same stroke, so collisions and budgets still apply. A stroke visits up to 120 distinct squares and the map retains its 120-added-object cap. The successful stroke is one Undo/Redo step; an entirely invalid stroke changes nothing. Tower strokes stay on the selected editing floor. The brush remains armed after release; Escape cancels placement and clears its chosen object. Complete additions are not brush items. Single-object keyboard/coordinate placement remains available. Saves, backups and PNGs contain the accepted objects, without storing a stroke or a new save field.
 - **Explore:** drag with a pointer, or focus the canvas and use arrow keys to pan. Use the zoom buttons, `+` / `-`, or Ctrl/Command + wheel over the preview to zoom. **Fit** or `Home` recenters the whole map. Ordinary wheel scrolling remains page scrolling. Zoom is relative to fit and ranges from 50% to 400%.
 - **Dungeon doors:** in Explore, click or tap a doorway to open or close it. Hover highlights the opening and shows the action; dragging pans without toggling, and canceled gestures do not change doors. **Doors** below the map expands a keyboard-accessible selector and Open/Close button, with one-based grid coordinates and the current state. Toggles join the accepted-map Undo/Redo history and are retained by Save, backups, thumbnails and PNGs. Door states are independent of object customizations: decoration shuffles and appearance changes keep them, while a new layout starts with the original closed doors. Replacing an open-door map with a new layout remains undoable. Object-editing mode, Pinned and busy states cannot toggle doors. Closed doors remain openable connections, not wall tiles; layout/movement validation is unchanged. A PNG captures their appearance but does not provide interactive doors in another application.
@@ -107,7 +107,7 @@ For a Courtyard reproduction, also record whether Ruined market was selected. It
 - **Quick export PNG:** downloads the entire image (2560 × 1920 for Dungeon, Forest, Courtyard, and Cavern; Tower uses its sheet dimensions), at 64 pixels per tile, using the current grid toggle. Preview zoom and pan never affect the export. Filenames include the map type, generated seed, character where applicable (Dungeon preset, Forest or Cavern character, or Courtyard character except when it is the default Overgrown), density, accepted additions when present, detail revision and generator version; unapplied drafts are excluded and unsafe filename characters are removed.
 - **Export options:** opens a dialog with the actual full-map PNG preview and final pixel dimensions. **Include grid** and **Grid opacity** (0–100%) belong to this dialog, independently of the workbench Grid toggle. The dialog starts with Standard PNG, grid enabled, and 15% opacity. The preset, grid, and opacity choices persist through closing/reopening and map-type switches in the current page session; refresh restores the defaults. Selecting a different preset resets Include grid to that preset’s default while retaining opacity. **Download PNG** downloads the same prepared PNG shown in the preview, with `-grid-Npct` or `-grid-off` added to its filename. Zero opacity produces the same artwork as grid off. The dialog uses the accepted map captured when opened, including its original saved artwork; pending settings and viewport pan/zoom do not affect it. Changing options prepares a new preview before Download becomes available. Failed previews offer Retry preview, and failed downloads retain the prepared image for retry. Close, Done, and Escape return focus to Export options.
 - **Export one Tower floor:** in Export options, **Tower floors** offers **Whole tower** or one numbered floor. Each floor image is 16 × 18 squares, retaining its heading, walls, furnishings, and stair/destination labels at the selected preset’s grid scale. The preview, dimensions, setup guidance, and filename describe that floor. Secret floors are offered only with **Show secrets** enabled; switching it off while a secret floor is selected returns to Whole tower. Player images omit portal markers, including on an individually exported source floor. Opening the dialog always starts with Whole tower; preset/grid/opacity choices retain their usual behavior. Quick export still downloads the whole sheet.
-- **Map library:** save the displayed accepted map with a name and thumbnail, then reopen, rename, duplicate, favorite, or delete it. Saving is explicit and always records the accepted map document — its seed, type, settings, revision, and any object customizations — never unapplied drafts. Opening a save restores its accepted controls and clears pending edits for that map type. Saves live in this browser's local storage only. **Download backup** writes them to a JSON file and **Import backup** restores them. This build accepts only save format 41.0.0; see Supported saves and generator versions below.
+- **Map library:** save the displayed accepted map with a name and thumbnail, then reopen, rename, duplicate, favorite, or delete it. Saving is explicit and always records the accepted map document — its seed, type, settings, revision, and any object customizations — never unapplied drafts. Opening a save restores its accepted controls and clears pending edits for that map type. Saves live in this browser's local storage only. **Download backup** writes them to a JSON file and **Import backup** restores them. This build accepts only save format 42.0.0; see Supported saves and generator versions below.
 - **Export this map:** each saved card downloads a JSON snapshot containing only that saved map. Share the file and use **Import backup** in Encounter Map Forge to bring it into another browser's library, then choose Open. The file retains the saved name, favorite status, ID, timestamp, thumbnail, settings, full model, and original artwork; it excludes the displayed map's unapplied drafts and unfinished rename/save inputs. Importing an ID already present skips it without overwriting that save. **Download backup** still exports the whole readable library; use PNG export and its VTT presets for images in Owlbear Rodeo, Roll20, or Foundry.
 - **Undo delete:** the library keeps this tab's last successfully deleted save in memory and shows **Undo delete** above the filters. Undo restores its original map, name, favorite status, thumbnail, save time, and ID. It remains available until another successful deletion in this tab or page refresh; unrelated library actions and map-type switches retain it. A failed deletion retains the previous Undo, and a failed restore keeps its snapshot for retry. If the same ID is already present, Undo leaves that existing save untouched and explains the conflict. Undo keeps current filters, reports when they hide the restored map, and returns focus to search. It changes the saved library while retaining the displayed map, pending settings, and viewport. Each tab has its own Undo; refresh ends that opportunity, and backups contain the live library rather than deleted snapshots.
 
@@ -115,7 +115,7 @@ For a Courtyard reproduction, also record whether Ruined market was selected. It
 
 Browsing choices stay in the current page session through map-type switches, opening maps, and library changes; refreshing restores the default view. Renames, favorite changes, imports, deletions, and other tabs update the current results. If a local rename, unfavorite, or deletion removes its result, focus returns to search. Saving a map outside the current filters retains the filters and reports success; clear or adjust them to reveal it. **Download backup** always includes the entire readable library, even when no maps match the current view. Browsing remains available for readable maps during library recovery and never writes search/sort preferences or changes saved models.
 
-Detail revisions are nonnegative safe integers, up to **9,007,199,254,740,991**. A map at that limit can still be opened, saved, exported, or given different appearance settings. Shuffle reports the limit and preserves the map and pending settings; change the seed and choose Generate to start a new layout at revision 0.
+Detail revisions are nonnegative safe integers, up to **9,007,199,254,740,991**. A map at that limit can still be opened, saved, exported, or given different appearance settings. **Global Shuffle details** reports the limit and preserves the map and pending settings; change the seed and choose Generate to start a new layout at revision 0.
 
 Library changes use an exclusive [Web Lock](https://www.w3.org/TR/web-locks/) shared by tabs of the same origin. Each mutation reads the latest stored library inside that lock before changing it, so another tab's saves and unrelated edits are retained. Storage events refresh other open tabs. Changes to the same field apply in lock order; edits to a deleted map fail rather than restoring it. Reload tabs running an older app build before editing the same library: older builds do not participate in this coordination. Saving requires Web Locks on a secure connection (HTTPS or localhost); when that API is unavailable, existing maps can still be opened and backed up, and library writes are disabled.
 
@@ -144,7 +144,7 @@ generator version `1.0.0`, and any object edits. Cavern has no room-count settin
 
 Cavern is a 40 × 30 cave with three irregular chambers and connecting passages. It has west and east entrances, a protected route between them, and a clear 5 × 5 encounter area. Choose **Limestone** for pale rock and sparse moss or **Fungal** for cooler stone and glowing mushrooms. Seed, character, density, and additions stay pending until Generate. Shuffle rearranges cave details and selected additions while keeping the chambers, entrances, surface texture, and accepted character. **Choose additions** offers a blocking 2 × 2 Crystal grotto, a walkable Shallow pool, and a blocking Deep pool. New pools vary in footprint size and have irregular shorelines. Either pool may be beside a cave wall or farther inside a chamber; placement does not require wall contact or an empty clearance tile. Generated blocking additions preserve the route and encounter area. The object editor lets you move and rotate each addition as a complete group and place cave props and shared furniture; placement keeps all chambers reachable and respects the blocking budget. Undo/Redo, pins, saves, backups, thumbnails, and PNG export use the shared workbench paths.
 
-The current private-development save vocabulary adds Cavern and its optional additions to format **41.0.0** without changing existing Dungeon, Forest, Courtyard, or Tower map bodies. Older builds do not understand Cavern maps or these additions; use the current build when opening a library or backup containing them. Cavern generator version is **1.0.0**.
+The current private-development format **42.0.0** includes Cavern and its optional additions without changing existing Dungeon, Forest, Courtyard, or Tower map bodies. Older builds do not understand Cavern maps or these additions; use the current build when opening a library or backup containing them. Cavern generator version is **1.0.0**.
 
 Shared map-type legends and lifecycle messages are declared as exhaustive typed
 tables in `src/app/workbench/presentation.ts`. `tests/map-type-copy.spec.ts`
@@ -208,8 +208,8 @@ Use **Undo/Redo** to restore the exact previous arrangement. Saves, backups,
 thumbnails and PNGs preserve the chosen furnishings and per-room assignments;
 selection outlines and pending purpose choices are preview controls only. Room
 assignments are object customizations: **Reset customizations** in Edit objects
-removes them, and Shuffle remains unavailable until customizations are reset or
-undone. Generate requires explicit replacement of customizations. Reapplying the
+removes them along with room locks. Customized Dungeons can instead use **Shuffle
+unlocked rooms** with explicit confirmation before replacing unlocked customizations. Generate requires explicit replacement of customizations. Reapplying the
 current purpose is a no-op. **Reroll this room** replaces only the selected
 room's editable furnishings with a new deterministic arrangement at its current
 purpose. A customized room requires **Replace this room's object customizations**
@@ -218,7 +218,41 @@ successful reroll joins Undo/Redo and survives saving, backup, and export.
 Apply a pending purpose choice before rerolling: Reroll is disabled while that
 choice differs from the room's accepted purpose. Reroll leaves the map-wide theme,
 global detail revision, layout, floor texture, door states, unrelated rooms and
-pending settings unchanged. Locking rooms is future work.
+pending settings unchanged.
+
+### Lock rooms and shuffle the rest
+
+In Dungeon **Edit rooms**, select an ordinary room and choose **Lock room for
+Shuffle**. Its list entry says locked, its button becomes **Unlock room**, and a
+blue dashed outline marks its bounds while editing rooms. Entrance/objective rooms
+and rooms occupied by complete additions are automatically protected and cannot
+be newly locked. Locks only protect against Shuffle: explicit object edits,
+purpose changes and individual room rerolls remain available.
+
+Once a Dungeon has locks or other object customizations, the header offers
+**Shuffle unlocked rooms**. It refurnishes eligible unlocked ordinary rooms at
+their accepted individual purposes. It preserves locked rooms exactly, including
+objects, artwork variation, rotations and drawing order; entrance/objective rooms,
+complete additions and objects outside eligible rooms stay fixed too. The layout,
+surface texture, open doors, map-wide theme, global detail revision and pending
+settings remain unchanged. This is room-level rerolling, distinct from global
+**Shuffle details** on an uncustomized map, which advances the detail revision.
+
+If eligible unlocked rooms have manual edits, earlier purpose assignments/rerolls,
+or an explicit drawing order, a dialog asks before replacing them. **Cancel** or
+Escape leaves the document and history unchanged and returns focus to Shuffle.
+Lock rooms you want to retain before confirming **Replace and shuffle rooms**.
+An object crossing an eligible room's boundary must first be moved fully into or
+out of it. If any room fails to fit, the entire shuffle is refused; no partially
+refurnished document enters history. When no eligible room remains, Shuffle is
+disabled with an explanation.
+
+Lock/unlock and each successful multi-room shuffle are single Undo/Redo actions.
+Save/Open, backups and shared JSON preserve locks. PNGs and thumbnails preserve the
+artwork but omit the editing outlines. Pins remain read-only; header Shuffle still
+operates on Current and brings Current into view on success. Reset customizations
+clears locks and restores generated objects while keeping doors. Generate explicitly
+replaces customizations, including locks, and Undo can restore them.
 
 ## Object list
 
@@ -309,7 +343,7 @@ rules; Tower benches stay on one floor.
 The catalog image, placement ghost and accepted bench share the original Canvas
 artwork and accepted character palette. Invalid placements stay staged for
 correction. Movement, removal, Undo/Redo, current-format saves/backups, thumbnails
-and PNG exports preserve its footprint and facing. Save format **41.0.0** records
+and PNG exports preserve its footprint and facing. Save format **42.0.0** records
 the expanded authored vocabulary; earlier formats are unsupported under the
 current-only policy. The bench itself remains manual-only; [Dungeon room use](#dungeon-room-use) describes generated beds and other furnishings.
 
@@ -335,8 +369,8 @@ Dungeon, Forest, Courtyard, Tower or Cavern maps. It is manual-only, blocks **on
 and uses the accepted map’s existing furniture palette; Tower and Cavern use the default palette. Rotate left/right or Q/E turns
 the artwork without changing its one-square footprint. Placement, movement,
 removal, Undo/Redo, current saves/backups, thumbnails and PNG exports use the
-existing shared-object path. Save format **41.0.0** adds its authored vocabulary;
-format 40 and earlier are unsupported under the current-only policy. Small tables remain manual-only.
+existing shared-object path. Save format **42.0.0** adds its authored vocabulary;
+format 41 and earlier are unsupported under the current-only policy. Small tables remain manual-only.
 
 ## Ruined shrine
 
@@ -349,7 +383,7 @@ Catalog artwork, placement ghosts, thumbnails and exports use the same palette.
 The shrine is manual-only and blocks movement under each map's existing physical
 collision, wall, access and density rules. Rotate left/right or Q/E turns its
 artwork within the same square. Movement, removal, Undo/Redo and current saves
-and backups use the shared-object path. Save format **41.0.0** expands its map
+and backups use the shared-object path. Save format **42.0.0** expands its map
 availability; earlier formats are unsupported under the current-only policy.
 Shrines remain manual-only.
 
@@ -382,7 +416,7 @@ be rotated independently. Chosen artwork orientations use the optional
 `artRotation` field in authored move records and added props; the bench and bed instead
 store their defined footprint and quarter-turn `rotation`; generated bases,
 existing addition footprints and rendering anchors are unchanged.
-Save format **41.0.0** records this authored extension; earlier formats are
+Save format **42.0.0** records this authored extension; earlier formats are
 unsupported under the current-only policy.
 
 ## Shared placeable props
@@ -418,7 +452,7 @@ Shared names, categories, blocking and map availability live in
 `rendering/portable-props.ts` draws portable storage and furniture through the existing
 shared prop dispatch, which keeps maps, placement previews, catalog illustrations,
 thumbnails and PNG exports consistent. Editing, undo, saves and backup imports
-use the existing per-map document adapters. Save format **41.0.0** records the
+use the existing per-map document adapters. Save format **42.0.0** records the
 expanded authored vocabulary and room-use metadata. Dungeon generator 5 adds room
 furnishings; shared catalog availability does not make the other generators spawn those objects.
 
@@ -476,8 +510,8 @@ Dungeon, Forest, and Courtyard use `gridDistances` in `engine/grid-traversal.ts`
 ### Supported saves and generator versions
 
 The app supports only the current
-save format, **41.0.0**, and the current generator for each map type. This is an
-intentional development-time break: formats 1–40, older generator snapshots,
+save format, **42.0.0**, and the current generator for each map type. This is an
+intentional development-time break: formats 1–41, older generator snapshots,
 and Dungeon editing versions 1–3 are unsupported. There are no migrations,
 character defaults for imported maps, or landmark alias conversions. Regenerate
 maps with this build and save them again; changing an old file's version number
@@ -491,7 +525,7 @@ does not convert its contents.
 | Courtyard generator `5.0.0` | Current rules, including spawned ordinary braziers. |
 | Tower generator `3.0.0`     | Current separate and spiral staircase rules.        |
 | Cavern generator `1.0.0`    | Current chambers, routes, and cave details.         |
-| Save format `41.0.0`        | Current record, backup, and editing vocabulary.     |
+| Save format `42.0.0`        | Current record, backup, and editing vocabulary.     |
 
 Backup headers and records must contain the exact current save-format string.
 Unsupported headers reject the file; unsupported records inside a current bundle
@@ -573,7 +607,14 @@ store stable `base-N` and `added-N` identities, bounded counters, removals, posi
 overrides, whole-group transforms, and drawing order. Dungeon placement uses edit
 version 4; reordering and room-purpose assignments use version 5 and retain that
 version on subsequent edits.
-Both are current outputs. Older Dungeon edit schemas and placement rules are removed.
+Both are current outputs. Room locks use version 5 with an optional nonempty
+`objectEdits.lockedRooms` list of unique ordinary-room IDs. Locking without moving
+an object is valid; unlocking the final lock drops the sidecar when no other edits
+remain. Object/room commands retain locks; Reset removes them. Import rejects
+empty, repeated, unknown or protected room IDs and locks on version-4 sidecars.
+`SaveVocabulary.dungeonRoomLocks` explicitly permits the field in format 42.0.0.
+Format 41 and earlier are rejected without migration; generator versions and
+canonical map bodies are unchanged. Older Dungeon edit schemas and placement rules are removed.
 Optional `objectEdits.roomPurposes` entries store a room ID and General/Barracks/
 Storeroom override. The room command replaces only editable instances in that room,
 keeps the canonical base and unrelated IDs/edits, and commits one accepted snapshot.
@@ -705,7 +746,7 @@ or a pinned candidate. Successful commands accept a new immutable snapshot;
 rejections and reference-identical no-ops do not add history. Domain commands and
 generators stay pure TypeScript without Angular, DOM or persistence; components display their returned validation errors.
 
-History is held per type with a 20-change limit. Object edits, room edits/rerolls,
+History is held per type with a 20-change limit. Object edits, room edits/rerolls/locks,
 whole brush strokes, doors and Shuffle share that boundary. Opening a save resets
 that type's history and restores its draft. Successful Generate normally resets
 history, but replacing object customizations or a map with open-door states keeps
@@ -721,6 +762,16 @@ commit. `WorkbenchSession.editObjects` accepts only the final document, creating
 history entry. Painting stores ordinary added objects at fixed variation `0.5`,
 with no brush schema or duplication of complete additions. Map adapters retain
 control of physical collisions, surface layering, reachable floor and density.
+
+Room-lock membership and eligibility live in `engine/object-editor/room-locks.ts`.
+The header derives its mode and confirmation from Current, even when Pinned is
+displayed. `RoomLockRequest` goes through `WorkbenchSession.lockRoom`; selective
+`RoomShuffleRequest` goes through `WorkbenchSession.shuffleRooms`, which imports
+`room-shuffle.ts` on demand and rechecks the source after loading. The pure shuffle
+command applies room rerolls to a private candidate, preserving locks and committing
+only after every eligible room succeeds. It does not run the global lifecycle
+shuffle against an authored document or regenerate its canonical base. A rejected
+source, fit, confirmation or exhausted object-ID budget leaves history untouched.
 
 ### Cavern generation and editing
 
@@ -818,6 +869,16 @@ npm run format:check
 npx playwright install chromium
 npm run test:e2e
 ```
+
+`vitest.config.ts` limits test workers to one by default, so plain `npm test`
+uses the same execution model as CI and the explicit command above. Native Canvas
+review scripts render and encode many images; running them concurrently can
+contend for CPU and memory. The Courtyard, object-editor, wagon and well gallery
+reviews have explicit 30-second limits; ordinary tests retain Vitest's default
+timeout. Exact PNG comparisons use `Buffer.equals`, and sprite-bound checks scan
+every visible pixel before asserting the aggregate result. These checks retain
+their original coverage without deep-comparing image buffers or creating one
+assertion per pixel.
 
 The Playwright browser download is needed once. The browser suite starts and stops its own fresh server on port 4307, leaving the normal development server on port 4200 alone. Hot module replacement is disabled for tests so deferred loading and failure states can be exercised as real chunks; your normal development setup is unchanged. Tests generate ignored review artifacts in `artifacts/`, including desktop/mobile screenshots and a browser-exported PNG. `npm test` also renders the showcase, six full maps, close-ups, a contact sheet, and the four forest characters using the development-only `@napi-rs/canvas` package. Use `npm run format` to format source, tests, configuration and README. Its scope
 includes `.github/` but excludes `docs/`, `.agents/` and ignored local Markdown.
@@ -978,3 +1039,13 @@ Ruined-market coverage is split across `courtyard-market.spec.ts` in the engine,
 canonical membership, version-2 sidecars, complete-group rotation, history, saved
 reopening and matching exported artwork; review output is in `artifacts/market/`.
 Cavern addition review images are written to `artifacts/cavern/`.
+
+Room-lock checks in `engine/object-editor/room-locks.spec.ts` cover pixel-neutral
+locking, exact locked-room artwork and drawing order, protected additions/doors,
+repeat confirmation, all-locked and crossing-boundary refusal, malformed saves,
+late-fit atomic refusal, history and stale asynchronous sources. Browser coverage
+in `tests/room-locks.spec.ts` exercises desktop and 320 px keyboard controls,
+confirmation/Escape/focus, Current/Pinned behavior, pending settings, Undo/Redo,
+saved reopening, exact PNG parity and the editing outlines. Review images are in
+`artifacts/room-locks/`. The Cavern editor hint now matches actual connectivity
+rules and no longer describes the generated encounter reserve as an editing ban.

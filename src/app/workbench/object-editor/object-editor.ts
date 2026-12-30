@@ -1,3 +1,4 @@
+import type { RoomLockRequest } from '../../engine/object-editor/room-locks';
 import { RoomPurposeEditor } from '../room-purpose-editor/room-purpose-editor';
 import type { RoomPurposeRequest } from '../../engine/object-editor/room-purpose-command';
 import { contains } from '../../engine/model';
@@ -93,6 +94,13 @@ export class ObjectEditor {
   readonly grid = input(true);
   readonly showSecrets = input(false);
   readonly roomPurposeRequested = output<RoomPurposeRequest>();
+  readonly roomLockRequested = output<RoomLockRequest>();
+  protected readonly lockedRoomBounds = computed(() => {
+    const map = this.roomMap();
+    return (
+      map?.layout.rooms.filter((room) => map.objectEdits?.lockedRooms?.includes(room.id)) ?? []
+    );
+  });
   protected readonly roomEditing = signal(false);
   protected readonly selectedRoomId = signal(-1);
   protected readonly roomMap = computed(() => {
@@ -507,7 +515,7 @@ export class ObjectEditor {
         : this.map().type === 'courtyard'
           ? 'Use [ / ] on the map to select an editable object, or choose one from the list. Use any open ground; standing walls stay fixed.'
           : this.map().type === 'cavern'
-            ? 'Use [ / ] on the map to select an editable object, or choose one from the list. Rock walls stay fixed; keep both entrances and the encounter area clear.'
+            ? 'Use [ / ] on the map to select an editable object, or choose one from the list. Rock walls stay fixed; keep both entrances open and all remaining cave floor reachable.'
             : this.map().type === 'forest'
               ? 'Use [ / ] on the map to select an editable object, or choose one from the list. Trees stay fixed; solid objects need walkable ground and connected path entrances.'
               : this.map().type === 'tower'

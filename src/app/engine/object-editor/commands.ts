@@ -201,6 +201,7 @@ export function proposeObjectCommand(
     edits.removed.length ||
     edits.groups.length ||
     edits.roomPurposes?.length ||
+    edits.lockedRooms?.length ||
     (edits.version === 5 && edits.order.length)
       ? { ...plain, objectEdits: edits }
       : plain;

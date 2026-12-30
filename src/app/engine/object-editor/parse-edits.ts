@@ -42,7 +42,7 @@ export function parseDungeonEdits(base: Dungeon, value: unknown): AuthoredDungeo
       'removed',
       'groups',
       'roomPurposes',
-      ...(value['version'] === 5 ? ['order'] : []),
+      ...(value['version'] === 5 ? ['order', 'lockedRooms'] : []),
     ]) ||
     (value['version'] !== 4 && value['version'] !== 5) ||
     typeof value['nextId'] !== 'number' ||
@@ -205,7 +205,19 @@ export function parseDungeonEdits(base: Dungeon, value: unknown): AuthoredDungeo
       roomPurposes.push({ roomId: room.id, purpose });
     }
   }
+  const lockedRooms: number[] = [];
+  if (value['lockedRooms'] !== undefined) {
+    const raw = value['lockedRooms'];
+    if (!Array.isArray(raw) || !raw.length || raw.length > base.layout.rooms.length)
+      return undefined;
+    for (const id of raw) {
+      const room = base.layout.rooms.find((room) => room.id === id);
+      if (!room || fixedRoomRole(base, room) || lockedRooms.includes(room.id)) return undefined;
+      lockedRooms.push(room.id);
+    }
+  }
   if (
+    !lockedRooms.length &&
     !moves.length &&
     !added.length &&
     !removed.length &&
@@ -220,6 +232,7 @@ export function parseDungeonEdits(base: Dungeon, value: unknown): AuthoredDungeo
     added,
     removed,
     ...(roomPurposes.length ? { roomPurposes } : {}),
+    ...(lockedRooms.length ? { lockedRooms } : {}),
   };
   const edits: ObjectEdits =
     value['version'] === 5

@@ -27,6 +27,7 @@ export interface AddedObject {
   readonly prop: Prop;
 }
 export interface ObjectEditsV4 {
+  readonly lockedRooms?: readonly number[];
   readonly roomPurposes?: readonly RoomPurposeEdit[];
   readonly version: 4;
   readonly nextId: number;

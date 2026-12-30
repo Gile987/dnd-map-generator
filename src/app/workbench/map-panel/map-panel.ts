@@ -1,3 +1,8 @@
+import {
+  dungeonShuffleRooms,
+  roomShuffleNeedsConfirmation,
+} from '../../engine/object-editor/room-locks';
+import type { RoomLockRequest, RoomShuffleRequest } from '../../engine/object-editor/room-locks';
 import type { RoomPurposeRequest } from '../../engine/object-editor/room-purpose-command';
 import { isEditableMap } from '../../engine/object-editor/editor-view';
 import type { DoorToggleRequest } from '../../engine/dungeon-doors';
@@ -60,7 +65,46 @@ export class MapPanel {
     () => this.editorMode() && isEditableMap(this.map()) && this.candidate() === 'current',
   );
   readonly shuffleBlocked = input(false);
-  readonly shuffleRequested = output<void>();
+  readonly currentMap = input.required<MapDocument>();
+  readonly shuffleRequested = output<RoomShuffleRequest>();
+  readonly roomLockRequested = output<RoomLockRequest>();
+  protected readonly selectiveShuffle = computed(
+    () => this.currentMap().type === 'dungeon' && !!this.currentMap().objectEdits,
+  );
+  protected readonly shuffleRooms = computed(() => {
+    const map = this.currentMap();
+    return map.type === 'dungeon' && map.objectEdits ? dungeonShuffleRooms(map) : undefined;
+  });
+  protected readonly shuffleUnavailable = computed(
+    () => this.shuffleBlocked() || this.shuffleRooms()?.length === 0,
+  );
+  protected readonly lockedRoomCount = computed(() => {
+    const map = this.currentMap();
+    return map.type === 'dungeon' ? (map.objectEdits?.lockedRooms?.length ?? 0) : 0;
+  });
+  private readonly shuffleDialog =
+    viewChild.required<ElementRef<HTMLDialogElement>>('shuffleDialog');
+  protected readonly shuffleSnapshot = signal<MapDocument | null>(null);
+  protected requestShuffle(): void {
+    if (this.disabled() || this.shuffleUnavailable()) return;
+    const source = this.currentMap();
+    if (source.type === 'dungeon' && source.objectEdits && roomShuffleNeedsConfirmation(source)) {
+      this.shuffleSnapshot.set(source);
+      this.shuffleDialog().nativeElement.showModal();
+    } else this.shuffleRequested.emit({ source, replaceCustomizations: false });
+  }
+  protected closeShuffle(): void {
+    this.shuffleDialog().nativeElement.close();
+  }
+  protected shuffleClosed(): void {
+    if (!this.shuffleDialog().nativeElement.open) this.shuffleSnapshot.set(null);
+  }
+  protected confirmShuffle(): void {
+    const source = this.shuffleSnapshot();
+    if (!source || this.disabled()) return;
+    this.closeShuffle();
+    this.shuffleRequested.emit({ source, replaceCustomizations: true });
+  }
   readonly history = input({ undo: 0, redo: 0, limit: 20 });
   readonly historyRequested = output<'undo' | 'redo'>();
   readonly roomPurposeRequested = output<RoomPurposeRequest>();

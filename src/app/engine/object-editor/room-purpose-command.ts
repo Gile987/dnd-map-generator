@@ -134,6 +134,7 @@ export function applyRoomPurpose(
     added,
     groups: previous?.groups ?? [],
     roomPurposes: entries,
+    ...(previous?.lockedRooms ? { lockedRooms: previous.lockedRooms } : {}),
     order: existingOrder.length
       ? [
           ...inserted.filter((item) => isDungeonSurface(item.prop.kind)).map((item) => item.id),
