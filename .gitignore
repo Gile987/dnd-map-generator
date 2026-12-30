@@ -8,6 +8,7 @@ artifacts/
 .history
 
 # Local Impeccable installation and generated agent/hook files
+/.impeccable/
 /.agents/skills/impeccable/
 /.github/skills/impeccable/
 /.github/agents/impeccable-*.agent.md
@@ -20,6 +21,7 @@ artifacts/
 /IMPROVEMENTS.md
 /encounter-map-forge-brief.md
 /AGENTS.md
+/PRODUCT.md
 /FEATURE_IDEAS_NEXT.md
 /IDEAS.md
 /MAP_FEATURE_INVENTORY.md
