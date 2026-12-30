@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 import fixture from '../src/app/save/fixtures/forest-current.json';
 import { SAVE_FORMAT_VERSION, SAVE_STORAGE_KEY } from '../src/app/save/save-format';
 
-for (const version of ['1.0.0', '40.0.0']) {
+for (const version of ['1.0.0', '41.0.0']) {
   test(`rejects a format-${version} backup without changing the library or accepted map`, async ({
     page,
   }) => {

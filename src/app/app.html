@@ -58,6 +58,7 @@
     <section
       forge-map-panel
       [map]="map()"
+      [currentMap]="currentMap()"
       [grid]="grid()"
       [showSecrets]="showSecrets()"
       (secretsChanged)="!busy() && showSecrets.set($event)"
@@ -71,9 +72,10 @@
       (gridChanged)="grid.set($event)"
       (objectEditRequested)="editObjects($event)"
       (roomPurposeRequested)="assignRoomPurpose($event)"
+      (roomLockRequested)="lockRoom($event)"
       (doorToggleRequested)="toggleDoor($event)"
-      [shuffleBlocked]="!!currentMap().objectEdits"
-      (shuffleRequested)="shuffle()"
+      [shuffleBlocked]="currentMap().type !== 'dungeon' && !!currentMap().objectEdits"
+      (shuffleRequested)="shuffle($event)"
       [history]="shuffleHistory()"
       (historyRequested)="restoreShuffle($event)"
       (focusChanged)="setFocused($event)"

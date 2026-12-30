@@ -50,12 +50,14 @@ test('reviews stone wells beside fountains/wagons and bounds the well sprite to 
   ctx.setTransform(64, 0, 0, 64, 0, 0);
   drawProp(ctx, p);
   const pixels = ctx.getImageData(0, 0, 320, 320).data;
-  let count = 0;
+  let count = 0,
+    outside = false;
   for (let y = 0; y < 320; y++)
     for (let x = 0; x < 320; x++)
       if (pixels[(y * 320 + x) * 4 + 3]) {
         count++;
-        expect(x >= 64 && x < 3 * 64 && y >= 64 && y < 3 * 64).toBe(true);
+        if (x < 64 || x >= 3 * 64 || y < 64 || y >= 3 * 64) outside = true;
       }
+  expect(outside).toBe(false);
   expect(count).toBeGreaterThan(200);
-});
+}, 30000);

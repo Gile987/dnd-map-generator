@@ -84,7 +84,9 @@ test('Dungeon movement preserves pending settings and pins, shares undo history,
   expect(image.bytes).not.toEqual(original.bytes);
   expect(image.name).toContain('-customized-');
   await expect(page.locator('#seed')).toHaveValue('pending-custom-dungeon');
-  await expect(page.getByRole('button', { name: 'Shuffle details', exact: true })).toBeDisabled();
+  await expect(
+    page.getByRole('button', { name: 'Shuffle unlocked rooms', exact: true }),
+  ).toBeEnabled();
   await expect(
     page.getByRole('button', { name: 'Replace customizations and generate', exact: true }),
   ).toBeEnabled();

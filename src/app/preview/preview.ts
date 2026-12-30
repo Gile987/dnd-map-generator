@@ -85,6 +85,7 @@ export class Preview {
   protected readonly badges = signal<
     readonly { id: string; text: string; width: number; label: string; x: number; y: number }[]
   >([]);
+  readonly lockedRoomBounds = input<readonly ReservedArea[]>([]);
   readonly selectedBounds = input<ReservedArea>();
   readonly selectedFootprint = input<readonly FootprintShape[]>();
   readonly editingBounds = input<ReservedArea>();
@@ -203,6 +204,7 @@ export class Preview {
     effect(() => {
       this.layerBadges();
       this.selectedBounds();
+      this.lockedRoomBounds();
       this.editingBounds();
       this.ghost();
       this.selectedFootprint();
@@ -509,10 +511,17 @@ export class Preview {
       context.strokeRect(b.x, b.y, b.width, b.height);
       context.restore();
     }
-    if (this.editMode() || this.selectedBounds()) {
+    if (this.editMode() || this.selectedBounds() || this.lockedRoomBounds().length) {
       context.save();
       context.translate(transform.x, transform.y);
       context.scale(transform.scale, transform.scale);
+      context.save();
+      context.strokeStyle = '#8dd3df';
+      context.lineWidth = 2 / transform.scale;
+      context.setLineDash([0.22, 0.16]);
+      for (const room of this.lockedRoomBounds())
+        context.strokeRect(room.x + 0.15, room.y + 0.15, room.width - 0.3, room.height - 0.3);
+      context.restore();
       const editingBounds = this.editingBounds();
       if (editingBounds && this.editMode()) {
         context.save();

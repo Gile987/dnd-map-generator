@@ -5,7 +5,7 @@
       "name": "Varied Cavern pools",
       "favorite": false,
       "savedAt": "2026-12-12T00:00:00.000Z",
-      "saveFormatVersion": "41.0.0",
+      "saveFormatVersion": "42.0.0",
       "thumbnail": "data:image/png;base64,AAAA",
       "map": {
         "type": "cavern",
@@ -1510,7 +1510,7 @@
       "name": "Moved varied deep pool",
       "favorite": false,
       "savedAt": "2026-12-12T00:00:00.000Z",
-      "saveFormatVersion": "41.0.0",
+      "saveFormatVersion": "42.0.0",
       "thumbnail": "data:image/png;base64,AAAA",
       "map": {
         "type": "cavern",

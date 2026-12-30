@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import type { RoomLockRequest } from '../../engine/object-editor/room-locks';
 import { ROOM_PURPOSE_CHOICES } from '../../engine/object-editor/document';
 import type { DungeonDocument, RoomPurposeChoice } from '../../engine/object-editor/document';
 import {
@@ -27,11 +28,24 @@ export class RoomPurposeEditor {
   readonly disabled = input(false);
   readonly selectedRoomChanged = output<number>();
   readonly requested = output<RoomPurposeRequest>();
+  readonly lockRequested = output<RoomLockRequest>();
+  protected readonly locked = computed(
+    () => this.map().objectEdits?.lockedRooms?.includes(this.selectedRoomId()) ?? false,
+  );
+  protected toggleLock(): void {
+    if (this.disabled() || !this.selected() || (!this.locked() && this.protection())) return;
+    this.lockRequested.emit({
+      source: this.map(),
+      roomId: this.selectedRoomId(),
+      locked: !this.locked(),
+    });
+  }
   protected readonly purposes = ROOM_PURPOSE_CHOICES;
   protected readonly rooms = computed(() =>
     this.map().layout.rooms.map((room) => ({
       ...room,
       purpose: currentRoomPurpose(this.map(), room.id),
+      locked: this.map().objectEdits?.lockedRooms?.includes(room.id) ?? false,
       protected: !!roomProtection(this.map(), room),
     })),
   );

@@ -41,6 +41,7 @@
   [selectedRoomId]="selectedRoomId()"
   (selectedRoomChanged)="selectedRoomId.set($event)"
   (requested)="roomPurposeRequested.emit($event)"
+  (lockRequested)="roomLockRequested.emit($event)"
 />
 } } @if (editing() && !readOnly() && towerFloor(); as floor) {
 <div class="tower-edit-floor position-controls">
@@ -174,6 +175,7 @@
   (exploreHover)="doorHover($event)"
   (exploreClick)="doorClick($event)"
   [selectedBounds]="roomEditing() ? selectedRoom() : revealedBounds() ?? (editing() ? selection()?.area : undefined)"
+  [lockedRoomBounds]="roomEditing() ? lockedRoomBounds() : []"
   [selectedFootprint]="editing() && !revealedBounds() ? selection()?.footprint : undefined"
   [layerBadges]="layerBadges()"
   [activeLayer]="layerId()"

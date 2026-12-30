@@ -13,7 +13,8 @@
         <option value="-1" [selected]="!selected()">Choose a room</option>
         @for (room of rooms(); track room.id) {
         <option [value]="room.id" [selected]="room.id === selectedRoomId()">
-          Room {{ room.id + 1 }} · {{ room.purpose }}{{ room.protected ? ' · protected' : '' }}
+          Room {{ room.id + 1 }} · {{ room.purpose }}{{ room.locked ? ' · locked' : room.protected ?
+          ' · protected' : '' }}
         </option>
         }
       </select>
@@ -43,7 +44,18 @@
     >
       Reroll this room
     </button>
+    <button
+      type="button"
+      (click)="toggleLock()"
+      [attr.aria-pressed]="locked()"
+      [disabled]="disabled() || !selected() || (!locked() && !!protection())"
+    >
+      {{ locked() ? 'Unlock room' : 'Lock room for Shuffle' }}
+    </button>
   </div>
+  <p class="room-hint">
+    Blue dashed outlines mark rooms locked for Shuffle. You can still edit them directly.
+  </p>
   @if (protection(); as reason) {
   <p class="room-hint" role="status">{{ reason }}</p>
   } @else if (selected()) {

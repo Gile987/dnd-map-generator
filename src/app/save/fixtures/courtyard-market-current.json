@@ -1,13 +1,13 @@
 {
   "format": "encounter-map-forge-saves",
-  "saveFormatVersion": "41.0.0",
+  "saveFormatVersion": "42.0.0",
   "maps": [
     {
       "id": "market-generated",
       "name": "Ruined market",
       "favorite": false,
       "savedAt": "2026-12-23T00:00:00Z",
-      "saveFormatVersion": "41.0.0",
+      "saveFormatVersion": "42.0.0",
       "thumbnail": "data:image/png;base64,AAAA",
       "map": {
         "type": "courtyard",
@@ -1633,7 +1633,7 @@
       "name": "Edited ruined market",
       "favorite": false,
       "savedAt": "2026-12-23T00:00:00Z",
-      "saveFormatVersion": "41.0.0",
+      "saveFormatVersion": "42.0.0",
       "thumbnail": "data:image/png;base64,AAAA",
       "map": {
         "type": "courtyard",

@@ -86,7 +86,7 @@ additions remain outside the brush catalog and cannot be inserted or removed by 
 ## Persist and verify
 
 9. Decide the stored-contract policy explicitly. The current private build accepts
-   only format `41.0.0` and each map's current generator; it has no migrations.
+   only format `42.0.0` and each map's current generator; it has no migrations.
    `save/save-format.ts` intentionally lists stored kinds, fields, footprint sizes
    and sidecar versions separately from live engine catalogs. Update that
    vocabulary **and** shape/semantic parsing in `save/map-schema.ts`, per-map edit
@@ -129,8 +129,8 @@ registration alone is insufficient: the original integration showed Tower's
 legend and Forest's generation message. Typed presentation tables and the rendered
 copy test now guard those paths for every map.
 
-The private-development format decision was additive within `41.0.0`: Cavern added
-its map tag, Limestone/Fungal characters, native prop kinds and version-1 edits;
+The current private-development `42.0.0` vocabulary includes the earlier Cavern additions:
+the map tag, Limestone/Fungal characters, native prop kinds and version-1 edits;
 Crystal grotto and pools added optional flags, explicit footprints and accepted
 sizes. Original-size pools still use their original artwork. Rotation lives in
 complete-group transforms, with canonical prop rotation remaining 0. Current
@@ -144,3 +144,12 @@ squares forever. Its domain adapter and save parser both enforce that distinctio
 Ruined market similarly extends the current Courtyard vocabulary with an optional
 flag and four prop kinds: the canonical seeded arrangement is validated first,
 then version-2 sidecar transforms, rather than treating a modified base as an edit.
+
+Dungeon room locks introduced format `42.0.0`; earlier formats are unsupported.
+The optional `lockedRooms` list belongs to version-5 Dungeon edits and is gated by
+`SaveVocabulary.dungeonRoomLocks`. Lock-only sidecars must parse; empty, repeated,
+unknown and protected room IDs must fail. Global lifecycle Shuffle still operates
+on uncustomized documents. Dungeon selective room Shuffle is a separate command,
+loaded by `WorkbenchSession.shuffleRooms`, with source revalidation after loading,
+explicit replacement confirmation and one atomic history boundary for all rooms.
+Other map types do not acquire room locks through shared registration.

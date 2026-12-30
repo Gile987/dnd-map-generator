@@ -1,3 +1,5 @@
+import { setRoomLock } from '../engine/object-editor/room-locks';
+import type { RoomLockRequest, RoomShuffleRequest } from '../engine/object-editor/room-locks';
 import type { RoomPurposeRequest } from '../engine/object-editor/room-purpose-command';
 import { isEditableMap } from '../engine/object-editor/editor-view';
 import { applyEditorCommand } from '../engine/object-editor/editor-commands';
@@ -263,6 +265,30 @@ export class WorkbenchSession {
       request.replaceCustomizations,
       request.reroll,
     );
+    if (result.ok && result.document !== current) this.accept(result.document, false);
+    return result;
+  }
+
+  lockRoom(request: RoomLockRequest): EditResult {
+    const current = this.currentMap();
+    if (
+      current.type !== 'dungeon' ||
+      current !== request.source ||
+      this.comparison().selected !== 'current'
+    )
+      return { ok: false, error: 'The displayed map changed. Select the room again.' };
+    const result = setRoomLock(current, request.roomId, request.locked);
+    if (result.ok && result.document !== current) this.accept(result.document, false);
+    return result;
+  }
+
+  async shuffleRooms(request: RoomShuffleRequest): Promise<EditResult> {
+    const { shuffleDungeonRooms } = await import('../engine/object-editor/room-shuffle');
+    const current = this.currentMap();
+    // Like global Shuffle, operate on Current even while a pin is displayed.
+    if (current.type !== 'dungeon' || current !== request.source)
+      return { ok: false, error: 'Current changed. Choose Shuffle again.' };
+    const result = shuffleDungeonRooms(current, request.replaceCustomizations);
     if (result.ok && result.document !== current) this.accept(result.document, false);
     return result;
   }

@@ -37,6 +37,7 @@ import { validateCavern } from '../engine/cavern-validation';
 import { isDetailRevision } from '../engine/decoration-revision';
 
 export interface SaveVocabulary {
+  readonly dungeonRoomLocks?: boolean;
   readonly cavernEditVersions?: readonly number[];
   readonly cavernCharacters?: readonly string[];
   readonly cavernCrystalGrottos?: readonly boolean[];
@@ -638,6 +639,7 @@ export function parseSavedMapBody(
       parsedBase.doorStates
     )
       return undefined;
+    if ('lockedRooms' in objectEdits && vocabulary.dungeonRoomLocks !== true) return undefined;
     return parseDungeonEdits(parsedBase, objectEdits);
   }
   if (!isUsableMap(map) || !mapUsesVocabulary(map, vocabulary)) return undefined;

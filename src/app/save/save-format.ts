@@ -5,7 +5,7 @@ import { assertNever } from '../engine/model';
 import { parseSavedMapBody } from './map-schema';
 import type { SaveVocabulary } from './map-schema';
 
-export const SAVE_FORMAT_VERSION = '41.0.0';
+export const SAVE_FORMAT_VERSION = '42.0.0';
 export const SAVE_STORAGE_KEY = 'encounter-map-forge.saves';
 export const BACKUP_FORMAT = 'encounter-map-forge-saves';
 export const NAME_MAX = 64;
@@ -59,6 +59,7 @@ const CURRENT_VOCABULARY: SaveVocabulary = {
   towerObservatoryFloors: [1, 2, 3, 4, 5, 6, 7, 8],
   dungeonRituals: [false, true],
   objectEditVersions: [4, 5],
+  dungeonRoomLocks: true,
   doorStateVersions: [1],
   courtyardEditVersions: [1, 2],
   forestEditVersions: [1],

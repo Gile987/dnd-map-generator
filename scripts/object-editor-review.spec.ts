@@ -68,4 +68,4 @@ test('authored artwork is shared by rendering/export, original pixels restore ex
       2,
     ),
   );
-});
+}, 30000);

@@ -76,7 +76,7 @@ test('reviews a fixed courtyard composition and varied generated ruins', () => {
     renderCourtyard(canvas.getContext('2d'), map, { grid: true, pixelsPerTile: 64 });
     const first = canvas.toBuffer('image/png');
     renderCourtyard(canvas.getContext('2d'), map, { grid: true, pixelsPerTile: 64 });
-    expect(canvas.toBuffer('image/png')).toEqual(first);
+    expect(canvas.toBuffer('image/png').equals(first)).toBe(true);
     writeFileSync(`artifacts/courtyard/${map.seed}.png`, first);
     const detail = createCanvas(512, 512);
     detail
