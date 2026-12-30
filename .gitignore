@@ -5,6 +5,15 @@ coverage/
 test-results/
 playwright-report/
 artifacts/
+.history
+
+# Local Impeccable installation and generated agent/hook files
+/.agents/skills/impeccable/
+/.github/skills/impeccable/
+/.github/agents/impeccable-*.agent.md
+/.github/hooks/impeccable.json
+/.codex/agents/impeccable_*.toml
+/.codex/hooks.json
 
 # Local planning notes (former filenames stay ignored to prevent accidental publication)
 /PLANNING.md
