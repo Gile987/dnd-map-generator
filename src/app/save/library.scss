@@ -78,6 +78,19 @@
     font-size: 13px;
     min-height: 44px;
   }
+  .recovery-confirmation {
+    margin-top: 12px;
+    padding: 12px;
+    border: 1px solid var(--danger-border);
+    border-radius: 5px;
+  }
+  .recovery-error:empty {
+    display: none;
+  }
+  button[aria-disabled='true'] {
+    opacity: 0.4;
+    cursor: wait;
+  }
 }
 .save-row {
   margin-top: 16px;

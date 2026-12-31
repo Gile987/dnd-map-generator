@@ -76,7 +76,7 @@ function libraryProblem(library: StoredLibrary): string {
     case 'unavailable':
       return 'Your browser could not read the saved library. Changes are paused. Retry when browser storage is available.';
     case 'invalid':
-      return 'The saved library could not be read. Its original data is preserved. Download recovery data before repairing it, then retry. Changes are paused.';
+      return 'The saved library could not be read. Changes are paused so saving cannot replace the original data.';
     case 'partial': {
       const issues = [
         library.unreadable > 0
@@ -86,7 +86,7 @@ function libraryProblem(library: StoredLibrary): string {
           ? `${library.duplicates} duplicate ${library.duplicates === 1 ? 'entry' : 'entries'}`
           : '',
       ].filter(Boolean);
-      return `The saved library contains ${issues.join(' and ')}. Readable maps are available and the original data is preserved. Download recovery data before repairing it, then retry. Changes are paused.`;
+      return `The saved library contains ${issues.join(' and ')}. Changes are paused so saving cannot discard these entries. Readable maps remain available.`;
     }
   }
 }
@@ -127,6 +127,31 @@ export class SaveStore {
   reload(): void {
     this.state.set(readLibrary(this.state()));
   }
+
+  async recoverLibrary(downloadedRaw: string): Promise<void> {
+    if (!this.locks) throw new Error(LOCKS_UNAVAILABLE);
+    return this.locks.request(WRITE_LOCK, () => {
+      const latest = readLibrary(this.state());
+      if (
+        (latest.kind !== 'partial' && latest.kind !== 'invalid') ||
+        latest.raw !== downloadedRaw
+      ) {
+        this.state.set(latest);
+        throw new Error('The library changed. Download its recovery data again before continuing.');
+      }
+      const raw = JSON.stringify(latest.records);
+      try {
+        localStorage.setItem(SAVE_STORAGE_KEY, raw);
+      } catch {
+        throw new Error(
+          'Your browser could not write to local storage. The original library is unchanged. Try again.',
+        );
+      }
+      this.state.set({ kind: 'ready', raw, records: latest.records });
+    });
+  }
+
+  readonly canRecover = computed(() => this.recoveryData() !== null && this.locks !== undefined);
 
   async add(map: MapDocument, name: string, thumbnail: string): Promise<SavedMap> {
     const record = makeSavedMap(

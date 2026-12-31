@@ -22,6 +22,53 @@
         Retry library
       </button>
     </div>
+    @if (recoveryData() !== null) {
+    <p id="recovery-action-hint">
+      First download the original data and check that the file is saved. Enabling saving removes
+      unreadable entries and extra duplicate IDs from the active library. This app cannot repair or
+      convert unsupported older maps.
+    </p>
+    <div class="library-tools">
+      <button
+        class="text-button"
+        type="button"
+        [disabled]="blocked() || !canRecover() || !recoveryDownloaded()"
+        #enableSaving
+        (click)="confirmingRecovery.set(true)"
+        aria-describedby="recovery-action-hint"
+      >
+        Enable saving
+      </button>
+    </div>
+    @if (confirmingRecovery() && recoveryDownloaded()) {
+    <div class="recovery-confirmation" role="group" aria-label="Confirm library recovery">
+      <p>
+        This will keep {{ saved().length }} readable {{ saved().length === 1 ? 'map' : 'maps' }} and
+        remove all unreadable entries and extra duplicate IDs from this browser's library. The
+        downloaded recovery file is your copy of the removed data. Continue?
+      </p>
+      <div class="library-tools">
+        <button
+          class="text-button"
+          type="button"
+          [attr.aria-disabled]="blocked()"
+          (click)="recoverLibrary()"
+        >
+          Confirm and enable saving
+        </button>
+        <button
+          class="text-button"
+          type="button"
+          [disabled]="blocked()"
+          (click)="confirmingRecovery.set(false); enableSaving.focus()"
+        >
+          Cancel
+        </button>
+      </div>
+    </div>
+    }
+    <p class="recovery-error" role="alert">{{ recoveryError() }}</p>
+    }
   </div>
   }
 
