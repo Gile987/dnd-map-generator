@@ -155,6 +155,7 @@
     <div class="filter-field">
       <label for="library-type">Map type</label>
       <select id="library-type" [value]="view().mapType" (change)="filterMapType($event)">
+        <button type="button" inert aria-hidden="true"><selectedcontent></selectedcontent></button>
         <option value="all">All map types</option>
         @for (type of mapTypes; track type) {
         <option [value]="type">{{ mapTypeLabels[type] }}</option>
@@ -164,6 +165,7 @@
     <div class="filter-field">
       <label for="library-sort">Sort by</label>
       <select id="library-sort" [value]="view().sort" (change)="sortMaps($event)">
+        <button type="button" inert aria-hidden="true"><selectedcontent></selectedcontent></button>
         @for (option of sortOptions; track option.value) {
         <option [value]="option.value">{{ option.label }}</option>
         }

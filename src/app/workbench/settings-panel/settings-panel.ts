@@ -1,6 +1,7 @@
 import { isEditableMap } from '../../engine/object-editor/editor-view';
 import { TOWER_STAIR_STYLES } from '../../engine/tower';
 import { LANDMARK_CATALOG, landmarkIdsFor } from '../../engine/landmark-catalog';
+import { NativeSelect } from '../../native-select';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -56,7 +57,7 @@ function observatoryFloorOf(draft: SettingsDraft): number | null {
 
 @Component({
   selector: 'aside[forge-settings-panel]',
-  imports: [Icon, AdditionPicker, CharacterPicker, CharacterPreview],
+  imports: [Icon, AdditionPicker, CharacterPicker, CharacterPreview, NativeSelect],
   templateUrl: './settings-panel.html',
   styleUrl: './settings-panel.scss',
   host: { class: 'settings-panel', 'aria-label': 'Map settings' },

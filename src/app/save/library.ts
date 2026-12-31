@@ -1,3 +1,4 @@
+import { NativeSelect } from '../native-select';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -26,7 +27,7 @@ import type { LibraryView } from './library-view';
 
 @Component({
   selector: 'forge-library',
-  imports: [Icon],
+  imports: [Icon, NativeSelect],
   templateUrl: './library.html',
   styleUrl: './library.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

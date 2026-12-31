@@ -10,6 +10,7 @@
         (change)="selectRoom($event)"
         aria-describedby="room-selection-hint"
       >
+        <button type="button" inert aria-hidden="true"><selectedcontent></selectedcontent></button>
         <option value="-1" [selected]="!selected()">Choose a room</option>
         @for (room of rooms(); track room.id) {
         <option [value]="room.id" [selected]="room.id === selectedRoomId()">
@@ -25,6 +26,7 @@
         [disabled]="disabled() || !selected() || !!protection()"
         (change)="selectPurpose($event)"
       >
+        <button type="button" inert aria-hidden="true"><selectedcontent></selectedcontent></button>
         @for (purpose of purposes; track purpose) {
         <option [value]="purpose" [selected]="draft().purpose === purpose">{{ purpose }}</option>
         }

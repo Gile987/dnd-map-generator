@@ -825,6 +825,24 @@ and resolved arrangement are validated independently on import.
 
 ## Rendering and interface
 
+Dropdowns share parchment styling in settings, the library and export dialogs, and
+forest styling in map editors, with brass chevrons, visible focus and 44 px controls.
+Supporting browsers also show themed, scrollable option menus with selected-option
+checkmarks, wrapped long labels and 44 px option rows. Other browsers retain their
+native option picker; forced-colors mode uses the native control. The controls stay
+native selects, including their labels, values and change events. Shared chrome
+lives in `src/styles/_select.scss`; native `selectedcontent` elements truncate long
+closed values without duplicating selection state.
+The shared `NativeSelect` directive refreshes that native display copy after
+Angular changes option text, including initial rendering; it does not emit a
+change event or introduce another selected value.
+
+`tests/dropdowns.spec.ts` covers keyboard commit/cancellation, pointer choices,
+light/dark dropdowns, object selection on all five map types, narrow menu bounds,
+library/export choices and forced-colors keyboard behavior. Review screenshots are
+in `artifacts/dropdowns/`. Browser coverage is Chromium; other browsers and physical
+touch devices need separate verification.
+
 PNG exports and JSON backups share `browser/download.ts` for temporary links and object URLs. The helper removes the link after activation or failure and schedules URL revocation after 30 seconds, preserving the existing download lifetime. Each caller retains file preparation and user feedback. Backup failures show a retry message; a successful retry clears the previous library error.
 
 `App` provides one `WorkbenchSession`, binds its readonly derived state to

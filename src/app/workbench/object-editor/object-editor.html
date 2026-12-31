@@ -48,6 +48,7 @@
   <label
     >Editing floor
     <select (change)="changeFloor($event)" [disabled]="disabled()">
+      <button type="button" inert aria-hidden="true"><selectedcontent></selectedcontent></button>
       @for (f of towerFloors(); track f.number) {
       <option [value]="f.number" [selected]="f.number === floor.number">
         Floor {{f.number}} · {{f.title}}{{f.secret ? ' (secret)' : ''}}
@@ -82,6 +83,7 @@
         (change)="select(instancesSelect.value)"
         [disabled]="disabled()"
       >
+        <button type="button" inert aria-hidden="true"><selectedcontent></selectedcontent></button>
         <option value="" [selected]="selected() === ''">Choose an object</option>
         @for (item of instances(); track item.id) {
         <option [value]="item.id" [selected]="selected() === item.id">
@@ -367,6 +369,7 @@
         [disabled]="disabled() || readOnly()"
         aria-describedby="door-hint"
       >
+        <button type="button" inert aria-hidden="true"><selectedcontent></selectedcontent></button>
         @for (door of doors(); track door.id; let i=$index) {
         <option [value]="door.id">
           Door {{i+1}} · column {{door.threshold.x+1}}, row {{door.threshold.y+1}} ·

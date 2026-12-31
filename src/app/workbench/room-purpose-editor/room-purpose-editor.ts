@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import { NativeSelect } from '../../native-select';
 import type { RoomLockRequest } from '../../engine/object-editor/room-locks';
 import { ROOM_PURPOSE_CHOICES } from '../../engine/object-editor/document';
 import type { DungeonDocument, RoomPurposeChoice } from '../../engine/object-editor/document';
@@ -18,6 +19,7 @@ interface RoomDraft {
 }
 @Component({
   selector: 'forge-room-purpose-editor',
+  imports: [NativeSelect],
   templateUrl: './room-purpose-editor.html',
   styleUrl: './room-purpose-editor.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

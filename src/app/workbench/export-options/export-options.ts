@@ -1,3 +1,4 @@
+import { NativeSelect } from '../../native-select';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -35,7 +36,7 @@ type PreviewState =
 
 @Component({
   selector: 'forge-export-options',
-  imports: [Icon],
+  imports: [Icon, NativeSelect],
   templateUrl: './export-options.html',
   styleUrl: './export-options.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
