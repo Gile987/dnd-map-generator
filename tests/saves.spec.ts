@@ -291,8 +291,9 @@ test('opening a saved map clears a previous generation error', async ({ page }) 
 
   await page.getByLabel('World seed').fill('   ');
   await page.getByRole('button', { name: 'Generate dungeon' }).click();
-  await expect(page.locator('#settings-error')).toContainText('seed between 1 and 64');
+  await expect(page.locator('#seed-error')).toContainText('seed between 1 and 64');
 
   await itemByName(page, 'Clear errors').getByRole('button', { name: 'Open' }).click();
+  await expect(page.locator('#seed-error')).toHaveCount(0);
   await expect(page.locator('#settings-error')).toBeEmpty();
 });

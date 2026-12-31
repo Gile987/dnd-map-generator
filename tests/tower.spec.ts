@@ -150,7 +150,7 @@ test('tower controls support small screens, keyboard selection and portal correc
   await expect(page.getByRole('button', { name: 'Focus map', exact: true })).toBeFocused();
   await page.getByLabel('World seed').fill(' ');
   await page.getByRole('button', { name: 'Generate tower', exact: true }).click();
-  await expect(page.locator('#settings-error')).toContainText('Enter a world seed');
+  await expect(page.locator('#seed-error')).toContainText('Enter a world seed');
   await page.getByRole('button', { name: 'Reset changes', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Generate tower', exact: true })).toBeDisabled();
 });

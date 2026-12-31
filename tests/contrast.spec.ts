@@ -446,12 +446,8 @@ for (const width of [1440, 768, 320]) {
     await checkContrast(page.locator('.library-message .error'), 'library error', readings);
     await page.getByLabel('World seed').fill('');
     await page.getByRole('button', { name: 'Generate courtyard', exact: true }).click();
-    await expect(page.locator('#settings-error')).not.toBeEmpty();
-    await checkContrast(
-      page.locator('#settings-error, .pending-impact'),
-      'settings error',
-      readings,
-    );
+    await expect(page.locator('#seed-error')).not.toBeEmpty();
+    await checkContrast(page.locator('#seed-error, .pending-impact'), 'settings error', readings);
     await page.locator('.library').screenshot({ path: `artifacts/qr05/library-${width}.png` });
     const path = `artifacts/qr05/contrast-${width}.json`;
     await writeFile(path, JSON.stringify(readings, null, 2));

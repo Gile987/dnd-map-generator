@@ -167,6 +167,26 @@ export function forestDraftForMap(map: ForestDocument): ForestDraft {
   };
 }
 
+/** Field-level validation messages shown next to the setting that caused them. */
+export function seedDraftError(draft: SettingsDraft): string | undefined {
+  if (!draft.seed.trim() || draft.seed.trim().length > 64)
+    return draft.type === 'tower'
+      ? 'Enter a world seed from 1 to 64 characters.'
+      : 'Enter a seed between 1 and 64 characters.';
+  return undefined;
+}
+
+export function roomsDraftError(draft: SettingsDraft): string | undefined {
+  if (draft.type !== 'dungeon') return undefined;
+  if (
+    !/^\d+$/.test(draft.rooms) ||
+    Number(draft.rooms) < ROOM_MIN ||
+    Number(draft.rooms) > ROOM_MAX
+  )
+    return `Choose a whole number of rooms from ${ROOM_MIN} to ${ROOM_MAX}.`;
+  return undefined;
+}
+
 export function parseDraft(draft: SettingsDraft): ParsedDraft {
   if (draft.type === 'cavern') {
     const settings: CavernSettings = {

@@ -22,6 +22,7 @@ import {
   Component,
   ElementRef,
   computed,
+  inject,
   signal,
   input,
   output,
@@ -142,9 +143,18 @@ export class MapPanel {
   readonly candidateChanged = output<Candidate>();
   readonly clearPinRequested = output<void>();
   private readonly pinButton = viewChild.required<ElementRef<HTMLButtonElement>>('pinButton');
+  private readonly mapTitle = viewChild.required<ElementRef<HTMLHeadingElement>>('mapTitle');
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   readonly gridChanged = output<boolean>();
   readonly focusChanged = output<boolean>();
   private readonly focusButton = viewChild.required<ElementRef<HTMLButtonElement>>('focusButton');
+
+  focusMap(): void {
+    const title = this.mapTitle().nativeElement;
+    title.focus({ preventScroll: true });
+    if (window.matchMedia('(max-width: 800px)').matches)
+      this.host.nativeElement.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }
 
   protected changeSecrets(event: Event): void {
     if (!this.disabled() && event.target instanceof HTMLInputElement)

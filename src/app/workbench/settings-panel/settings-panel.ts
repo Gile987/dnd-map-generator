@@ -5,7 +5,10 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  Injector,
+  afterNextRender,
   computed,
+  inject,
   input,
   output,
   viewChild,
@@ -27,6 +30,7 @@ import {
   TOWER_STAIR_LABELS,
 } from '../presentation';
 import { normalizeRoomCount, stepRoomCount } from '../room-count';
+import { roomsDraftError, seedDraftError } from '../settings-draft';
 import type { DraftChange, SettingsDraft } from '../settings-draft';
 import { AdditionPicker } from '../addition-picker/addition-picker';
 import type { MapAddition } from '../addition-picker/addition-picker';
@@ -78,6 +82,8 @@ export class SettingsPanel {
   readonly resetRequested = output<void>();
 
   private readonly characterPicker = viewChild(CharacterPicker);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
 
   protected openCharacterPicker(): void {
     if (!this.disabled()) this.characterPicker()?.show();
@@ -300,18 +306,13 @@ export class SettingsPanel {
   protected readonly roomMin = ROOM_MIN;
   protected readonly roomMax = ROOM_MAX;
   protected readonly invalidSeed = computed(
-    () => this.attempted() && (!this.draft().seed.trim() || this.draft().seed.trim().length > 64),
+    () => this.attempted() && !!seedDraftError(this.draft()),
   );
-  protected readonly invalidRooms = computed(() => {
-    const draft = this.draft();
-    return (
-      this.attempted() &&
-      draft.type === 'dungeon' &&
-      (!/^\d+$/.test(draft.rooms) ||
-        Number(draft.rooms) < ROOM_MIN ||
-        Number(draft.rooms) > ROOM_MAX)
-    );
-  });
+  protected readonly invalidRooms = computed(
+    () => this.attempted() && !!roomsDraftError(this.draft()),
+  );
+  protected readonly seedErrorMessage = computed(() => seedDraftError(this.draft()) ?? '');
+  protected readonly roomsErrorMessage = computed(() => roomsDraftError(this.draft()) ?? '');
   private readonly roomDraft = computed(() => {
     const draft = this.draft();
     return draft.type === 'dungeon' ? normalizeRoomCount(draft.rooms) : undefined;
@@ -360,8 +361,6 @@ export class SettingsPanel {
   });
   private readonly layoutSection =
     viewChild.required<ElementRef<HTMLDetailsElement>>('layoutSection');
-  private readonly appearanceSection =
-    viewChild.required<ElementRef<HTMLDetailsElement>>('appearanceSection');
   protected readonly layoutSummary = computed(() => {
     const draft = this.draft();
     return draft.type === 'dungeon'
@@ -488,10 +487,26 @@ export class SettingsPanel {
 
   protected submit(event: SubmitEvent): void {
     event.preventDefault();
-    if (this.generationEffect() === 'invalid') {
-      this.layoutSection().nativeElement.open = true;
-      this.appearanceSection().nativeElement.open = true;
-    }
+    const draft = this.draft();
+    const seedInvalid = !!seedDraftError(draft);
+    const roomsInvalid = !!roomsDraftError(draft);
     this.generateRequested.emit();
+    if (seedInvalid || roomsInvalid) {
+      this.layoutSection().nativeElement.open = true;
+      const targetId = seedInvalid ? 'seed' : 'rooms';
+      afterNextRender(
+        {
+          write: () => {
+            const target = this.host.nativeElement.querySelector<HTMLElement>(`#${targetId}`);
+            target?.focus({ preventScroll: true });
+            target?.scrollIntoView({ block: 'center', behavior: 'instant' });
+          },
+        },
+        { injector: this.injector },
+      );
+    } else if (this.generationEffect() === 'invalid') {
+      // Non-field validation errors stay in the operation message row.
+      this.layoutSection().nativeElement.open = true;
+    }
   }
 }

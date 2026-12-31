@@ -89,10 +89,10 @@ test('Generate and opening a save retain the pin and return to Current; invalid 
   await pinned(page).click();
   await page.getByLabel('World seed').fill('');
   await page.getByRole('button', { name: 'Generate dungeon', exact: true }).click();
-  await expect(page.locator('#settings-error')).not.toBeEmpty();
+  await expect(page.locator('#seed-error')).not.toBeEmpty();
   await expect(pinned(page)).toHaveAttribute('aria-pressed', 'true');
   await current(page).click();
-  await expect(page.locator('#settings-error')).not.toBeEmpty();
+  await expect(page.locator('#seed-error')).not.toBeEmpty();
   await pinned(page).click();
   await expect(page.getByLabel('World seed')).toHaveValue('');
   await page.getByLabel('World seed').fill('comparison-new-layout');

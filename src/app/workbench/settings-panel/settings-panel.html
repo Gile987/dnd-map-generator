@@ -49,8 +49,11 @@
             autocomplete="off"
             spellcheck="false"
             [attr.aria-invalid]="invalidSeed()"
-            aria-describedby="seed-hint settings-error"
+            [attr.aria-describedby]="invalidSeed() ? 'seed-hint seed-error' : 'seed-hint'"
           />
+          @if (invalidSeed()) {
+          <p id="seed-error" class="field-error" role="alert">{{ seedErrorMessage() }}</p>
+          }
           <div class="field-bottom">
             <span id="seed-hint">Same seed. Same adventure.</span
             ><button class="text-button" type="button" (click)="randomizeRequested.emit()">
@@ -80,7 +83,7 @@
               [value]="activeDraft.rooms"
               (input)="editRooms($event)"
               [attr.aria-invalid]="invalidRooms()"
-              aria-describedby="room-hint settings-error"
+              [attr.aria-describedby]="invalidRooms() ? 'room-hint rooms-error' : 'room-hint'"
             />
             <button
               type="button"
@@ -91,6 +94,9 @@
               <forge-icon name="plus" />
             </button>
           </div>
+          @if (invalidRooms()) {
+          <p id="rooms-error" class="field-error" role="alert">{{ roomsErrorMessage() }}</p>
+          }
           <p class="field-hint" id="room-hint">Connected chambers. Unexpected turns.</p>
         </div>
         } @if (activeDraft.type === 'tower') {
@@ -155,7 +161,7 @@
         }
       </div>
     </details>
-    <details #appearanceSection class="settings-section">
+    <details class="settings-section">
       <summary>
         <span>Appearance &amp; furnishings</span
         ><small class="section-summary">{{ appearanceSummary() }}</small

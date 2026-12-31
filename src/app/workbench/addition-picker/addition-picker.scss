@@ -28,8 +28,8 @@ header {
   padding: 24px 26px 0;
 }
 .eyebrow {
-  font-size: 10px;
-  letter-spacing: 1.5px;
+  font-size: 11px;
+  letter-spacing: 1.4px;
   text-transform: uppercase;
   color: var(--text-muted);
 }
@@ -43,8 +43,8 @@ h2 {
 .close-button {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   border: 1px solid #d9ddce;
   border-radius: 50%;
   background: #f0f2e6;
@@ -59,7 +59,7 @@ h2 {
 #picker-hint {
   flex-shrink: 0;
   margin: 12px 26px 20px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.6;
   color: var(--text-muted);
 }
@@ -74,7 +74,7 @@ h2 {
   padding: 0 26px 18px;
   label {
     display: block;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 600;
     margin-bottom: 7px;
   }
@@ -86,7 +86,7 @@ h2 {
   input {
     width: 100%;
     min-width: 0;
-    height: 42px;
+    height: 44px;
     padding: 10px 12px;
     border: 1px solid #cbd4c1;
     border-radius: 5px;
@@ -104,12 +104,13 @@ h2 {
 }
 .search-field button,
 .empty-results button {
-  padding: 8px 0;
+  min-height: 44px;
+  padding: 8px 4px;
   border: 0;
   background: transparent;
   color: #3e6048;
   text-decoration: underline;
-  font-size: 12px;
+  font-size: 13px;
 }
 .catalog {
   flex: 1;
@@ -180,7 +181,7 @@ h2 {
   }
   > span {
     color: var(--text-muted);
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1.6;
   }
 }
@@ -203,7 +204,7 @@ footer {
   border-top: 1px solid #d9ddce;
   background: #f0f2e6;
   > span {
-    font-size: 12px;
+    font-size: 13px;
     color: #425847;
   }
 }
@@ -212,13 +213,13 @@ footer {
   align-items: center;
   justify-content: center;
   gap: 16px;
-  min-height: 42px;
+  min-height: 44px;
   padding: 10px 22px;
   border: 1px solid #214736;
   border-radius: 5px;
   background: #284e3b;
   color: #f6f3dc;
-  font-size: 12px;
+  font-size: 14px;
   &:hover {
     background: #183d2c;
   }
@@ -276,7 +277,7 @@ footer {
       font-size: 16px;
     }
     > span {
-      font-size: 11px;
+      font-size: 13px;
     }
   }
   footer {

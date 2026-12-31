@@ -12,7 +12,7 @@
 }
 .rotation-controls {
   color: #c9d4c4;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
   output {
     font-variant-numeric: tabular-nums;
@@ -24,7 +24,7 @@
   border-block: 1px solid #627d6355;
   span {
     color: #b6c5b6;
-    font-size: 12px;
+    font-size: 13px;
     flex: 1 1 180px;
   }
   span.edit-requirement {
@@ -34,14 +34,15 @@
 button,
 select,
 input {
-  min-height: 36px;
+  min-width: 44px;
+  min-height: 44px;
   border: 1px solid #6d8979;
   border-radius: 5px;
   background: #263e3b;
   color: #e4e7d6;
-  padding: 6px 8px;
+  padding: 8px 10px;
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   max-width: 100%;
 }
 button {
@@ -71,7 +72,7 @@ label {
   display: grid;
   gap: 5px;
   min-width: 0;
-  font-size: 12px;
+  font-size: 13px;
   color: #d3ddca;
 }
 .editor-tools {
@@ -98,7 +99,7 @@ label {
   p {
     flex: 1 1 100%;
     margin: 0;
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1.5;
     color: #bac9b7;
   }
@@ -121,7 +122,7 @@ label {
   border-radius: 6px;
   background: #243c38;
   p {
-    font-size: 12px;
+    font-size: 13px;
     color: #bac9b7;
   }
 }
@@ -150,13 +151,13 @@ label {
   small {
     margin-top: 4px;
     color: #bccbb7;
-    font-size: 11px;
+    font-size: 12px;
   }
 }
 .selection-label,
 .placement-hint,
 .editor-message {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
   margin: 10px 0 0;
   color: #c9d4c4;
@@ -219,10 +220,12 @@ label {
   color: #c9d4c4;
   background: #1b3032;
   border-top: 1px solid #627d6355;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
   summary {
     cursor: pointer;
+    min-height: 44px;
+    padding: 12px 0;
   }
   p {
     margin: 10px 0;
@@ -244,7 +247,7 @@ label {
 .layer-details p,
 .layer-order span {
   color: #bacbbb;
-  font-size: 0.8rem;
+  font-size: 13px;
 }
 .layer-details ul {
   list-style: none;
