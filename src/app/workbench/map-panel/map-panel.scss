@@ -346,9 +346,9 @@
 
 .tower-guide {
   padding: 1rem 1.25rem;
-  border-top: 1px solid #d9ddce;
-  background: #f4f1e7;
-  color: #284b38;
+  border-top: 1px solid var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--ink);
   display: flex;
   flex-wrap: wrap;
   gap: 0.65rem 1rem;
@@ -357,7 +357,7 @@
 .tower-guide p {
   margin: 0.3rem 0 0;
   font-size: 13px;
-  color: var(--text-muted);
+  color: var(--ink-soft);
 }
 .tower-guide ul {
   display: flex;

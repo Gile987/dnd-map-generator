@@ -5,10 +5,10 @@
   width: min(840px, calc(100% - 40px));
   max-height: calc(100dvh - 40px);
   padding: 0;
-  border: 1px solid #b5c1aa;
+  border: 1px solid var(--border);
   border-radius: 12px;
-  background: #fbfaf5;
-  color: #263b33;
+  background: var(--surface);
+  color: var(--ink);
   box-shadow: 0 20px 80px #0d201d66;
   overflow: hidden;
   &[open] {
@@ -38,22 +38,22 @@ h2 {
   font:
     28px Georgia,
     serif;
-  color: #284b38;
+  color: var(--ink);
 }
 .close-button {
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
-  border: 1px solid #d9ddce;
+  border: 1px solid var(--border);
   border-radius: 50%;
-  background: #f0f2e6;
-  color: #425847;
+  background: var(--surface-sunken);
+  color: var(--ink-soft);
   forge-icon {
     transform: rotate(45deg);
   }
   &:hover {
-    background: #e3e9d9;
+    background: var(--action-tint);
   }
 }
 #picker-hint {
@@ -88,10 +88,10 @@ h2 {
     min-width: 0;
     height: 44px;
     padding: 10px 12px;
-    border: 1px solid #cbd4c1;
+    border: 1px solid var(--border);
     border-radius: 5px;
-    background: #fffef8;
-    color: #263b33;
+    background: var(--surface-raised);
+    color: var(--ink);
     font-size: 13px;
   }
   input::placeholder {
@@ -108,7 +108,7 @@ h2 {
   padding: 8px 4px;
   border: 0;
   background: transparent;
-  color: #3e6048;
+  color: var(--text-accent);
   text-decoration: underline;
   font-size: 13px;
 }
@@ -128,18 +128,18 @@ h2 {
   position: relative;
   display: flex;
   flex-direction: column;
-  border: 1px solid #c9d2bd;
+  border: 1px solid var(--border);
   border-radius: 8px;
   overflow: hidden;
-  background: #fffef8;
+  background: var(--surface-raised);
   cursor: pointer;
   &.selected {
-    border-color: #52714f;
-    background: #edf2e5;
-    box-shadow: inset 0 0 0 1px #52714f;
+    border-color: var(--accent-border);
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 0 1px var(--accent-border);
   }
   &:hover:not(:has(input:disabled)) {
-    border-color: #52714f;
+    border-color: var(--accent-border);
   }
   &:has(input:focus-visible) {
     outline: 2px solid var(--focus-ring-color);
@@ -156,7 +156,7 @@ h2 {
     width: 20px;
     height: 20px;
     margin: 0;
-    accent-color: #284e3b;
+    accent-color: var(--accent);
     cursor: inherit;
     &:focus-visible {
       outline: none;
@@ -174,7 +174,7 @@ h2 {
   gap: 9px;
   padding: 15px 15px 20px;
   strong {
-    color: #284b38;
+    color: var(--ink);
     font:
       18px Georgia,
       serif;
@@ -201,11 +201,11 @@ footer {
   justify-content: space-between;
   gap: 16px;
   padding: 16px 26px;
-  border-top: 1px solid #d9ddce;
-  background: #f0f2e6;
+  border-top: 1px solid var(--border);
+  background: var(--surface-sunken);
   > span {
     font-size: 13px;
-    color: #425847;
+    color: var(--ink-soft);
   }
 }
 .done-button {
@@ -215,13 +215,13 @@ footer {
   gap: 16px;
   min-height: 44px;
   padding: 10px 22px;
-  border: 1px solid #214736;
+  border: 1px solid var(--action-border);
   border-radius: 5px;
-  background: #284e3b;
-  color: #f6f3dc;
+  background: var(--action);
+  color: var(--action-ink);
   font-size: 14px;
   &:hover {
-    background: #183d2c;
+    background: var(--action-hover);
   }
 }
 @media (max-width: 720px) {
@@ -267,7 +267,7 @@ footer {
     img {
       height: 100%;
       object-fit: contain;
-      background: #dde2d3;
+      background: var(--surface-sunken);
     }
   }
   .addition-copy {

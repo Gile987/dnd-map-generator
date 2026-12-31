@@ -5,10 +5,10 @@ dialog {
   width: min(960px, calc(100% - 32px));
   max-height: calc(100dvh - 32px);
   padding: 0;
-  border: 1px solid #b5c1aa;
+  border: 1px solid var(--border);
   border-radius: 12px;
-  background: #fbfaf5;
-  color: #263b33;
+  background: var(--surface);
+  color: var(--ink);
   box-shadow: 0 20px 80px #0d201d66;
   overflow: hidden;
   &[open] {
@@ -35,7 +35,7 @@ header {
 }
 h2 {
   margin: 8px 0 0;
-  color: #284b38;
+  color: var(--ink);
   font:
     28px Georgia,
     serif;
@@ -46,15 +46,15 @@ h2:focus-visible {
 }
 button {
   min-height: 44px;
-  border: 1px solid #cbd4c1;
+  border: 1px solid var(--border);
   border-radius: 5px;
-  background: #f0f2e6;
-  color: #284b38;
+  background: var(--surface-sunken);
+  color: var(--ink);
   padding: 10px 16px;
   font-size: 13px;
 }
 button:hover:not(:disabled) {
-  background: #e3e9d9;
+  background: var(--action-tint);
 }
 .close-button {
   display: grid;
@@ -96,10 +96,10 @@ fieldset {
     width: 100%;
     min-height: 44px;
     padding: 8px;
-    border: 1px solid #b5c1aa;
+    border: 1px solid var(--border);
     border-radius: 5px;
-    background: #fffef9;
-    color: #284b38;
+    background: var(--surface-raised);
+    color: var(--ink);
     font: inherit;
     &:focus-visible {
       outline: 2px solid var(--focus-ring-color);
@@ -113,14 +113,14 @@ fieldset {
     margin: 10px 0;
   }
   #export-scale {
-    color: #284b38;
+    color: var(--ink);
     font-weight: 600;
   }
   a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    color: #284b38;
+    color: var(--action);
     font-size: 13px;
     text-underline-offset: 3px;
   }
@@ -137,7 +137,7 @@ legend {
   cursor: pointer;
 }
 input {
-  accent-color: #284b38;
+  accent-color: var(--accent);
 }
 .opacity-field {
   margin-top: 18px;
@@ -166,7 +166,7 @@ output {
   gap: 6px;
   margin: 24px 0 0;
   padding-top: 16px;
-  border-top: 1px solid #d9dfd3;
+  border-top: 1px solid var(--border-soft);
   overflow-wrap: anywhere;
   strong {
     font-weight: 600;
@@ -213,7 +213,7 @@ figcaption {
 footer {
   flex-shrink: 0;
   padding: 12px 24px 20px;
-  border-top: 1px solid #d9dfd3;
+  border-top: 1px solid var(--border-soft);
 }
 .feedback {
   font-size: 13px;
@@ -226,7 +226,7 @@ footer {
     }
   }
   .error {
-    color: #99533e;
+    color: var(--danger);
   }
 }
 .actions {
@@ -240,11 +240,11 @@ footer {
   justify-content: center;
   gap: 8px;
   font-size: 14px;
-  background: #284b38;
-  border-color: #284b38;
-  color: #fff;
+  background: var(--action);
+  border-color: var(--action-border);
+  color: var(--action-ink);
   &:hover:not(:disabled) {
-    background: #365e47;
+    background: var(--action-hover);
   }
 }
 @media (max-width: 650px) {

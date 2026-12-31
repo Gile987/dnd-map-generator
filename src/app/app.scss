@@ -4,18 +4,22 @@
 .site-header {
   min-height: 100px;
   padding: 22px 4.2%;
-  border-bottom: 1px solid #d9dfd3;
+  background: var(--chrome-bg);
+  border-bottom: 1px solid var(--chrome-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
+  :focus-visible {
+    outline-color: var(--map-focus-ring-color);
+  }
 }
 .brand {
   display: flex;
   align-items: center;
   min-height: 44px;
   gap: 13px;
-  color: #214437;
+  color: var(--chrome-ink);
   text-decoration: none;
   font:
     27px/1.05 Georgia,
@@ -28,9 +32,10 @@
   height: 50px;
   display: grid;
   place-items: center;
-  background: #214437;
+  background: #173329;
+  border: 1px solid #8b744a;
   border-radius: 11px 11px 11px 2px;
-  color: #e0c79a;
+  color: var(--chrome-gold);
   forge-icon {
     width: 32px;
     height: 32px;
@@ -43,7 +48,7 @@
     11px/1.2 'Segoe UI',
     sans-serif;
   letter-spacing: 3.2px;
-  color: #547063;
+  color: #bfd0bc;
 }
 .header-note {
   display: flex;
@@ -52,9 +57,9 @@
   font:
     italic 15px Georgia,
     serif;
-  color: var(--text-muted);
+  color: var(--chrome-muted);
   .small-star {
-    color: #aa8e57;
+    color: var(--chrome-gold);
     font-style: normal;
     font-size: 21px;
   }
@@ -63,15 +68,15 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--text-muted);
+  color: var(--chrome-muted);
   font-size: 12px;
   letter-spacing: 1px;
   span {
     width: 5px;
     height: 5px;
-    background: #749c7a;
+    background: #9bc59b;
     border-radius: 50%;
-    box-shadow: 0 0 0 4px #749c7a13;
+    box-shadow: 0 0 0 4px #9bc59b2b;
   }
 }
 main {
@@ -93,12 +98,12 @@ main {
   font-size: 11px;
   font-weight: 650;
   letter-spacing: 1.8px;
-  color: var(--text-muted);
+  color: var(--text-accent);
   margin: 0 0 12px;
   span {
     width: 17px;
     height: 1px;
-    background: #a99a72;
+    background: var(--accent-border);
   }
 }
 h1 {
@@ -107,7 +112,7 @@ h1 {
     42px/1.2 Georgia,
     'Times New Roman',
     serif;
-  color: #264738;
+  color: var(--ink);
   letter-spacing: -1.6px;
 }
 .intro-copy {
@@ -121,14 +126,14 @@ h1 {
   align-items: center;
   gap: 13px;
   padding-top: 17px;
-  color: #9a9e84;
+  color: var(--accent);
   forge-icon {
     width: 38px;
     height: 38px;
-    opacity: 0.7;
+    opacity: 0.85;
   }
   span {
-    color: var(--text-muted);
+    color: var(--text-accent);
     font-size: 11px;
     letter-spacing: 1.1px;
     line-height: 1.7;
@@ -174,12 +179,12 @@ h1 {
   forge-icon {
     width: 14px;
     height: 14px;
-    color: #739078;
+    color: var(--accent);
   }
   .legend-divider {
     width: 1px;
     height: 14px;
-    background: #d4dbc9;
+    background: var(--border-strong);
   }
   .scale-note {
     color: var(--text-muted);
@@ -188,7 +193,7 @@ h1 {
 .objective-symbol {
   width: 12px;
   height: 12px;
-  border: 1px solid #8c9e7a;
+  border: 1px solid var(--accent);
   border-radius: 50%;
   position: relative;
   &::after {
@@ -196,7 +201,7 @@ h1 {
     position: absolute;
     width: 3px;
     height: 3px;
-    border: 1px solid #8c9e7a;
+    border: 1px solid var(--accent);
     transform: rotate(45deg);
     left: 3px;
     top: 3px;
@@ -211,7 +216,7 @@ h1 {
     font:
       italic 14px Georgia,
       serif;
-    color: var(--text-muted);
+    color: var(--ink-soft);
     small {
       display: block;
       font:
@@ -219,7 +224,7 @@ h1 {
         sans-serif;
       letter-spacing: 0.6px;
       margin-top: 6px;
-      color: var(--text-muted);
+      color: var(--text-accent);
     }
   }
 }
@@ -228,31 +233,32 @@ h1 {
   align-items: center;
   gap: 12px;
   min-height: 44px;
-  border: 1px solid #c7cfb8;
+  border: 1px solid var(--accent-border);
   border-radius: 5px;
-  background: #e9eddd;
+  background: var(--accent-soft);
   padding: 13px 20px;
-  color: #465f3f;
+  color: var(--text-accent);
   font-size: 14px;
   forge-icon {
     width: 16px;
     height: 16px;
   }
   &:hover {
-    background: #dfe8ce;
-    border-color: #9caf8b;
+    background: #efdfba;
+    border-color: var(--accent);
   }
 }
 .export-options-button {
   min-height: 44px;
   padding: 10px 14px;
-  border: 1px solid #c7cfb8;
+  border: 1px solid var(--border);
   border-radius: 5px;
-  background: #fbfaf5;
-  color: #465f3f;
+  background: var(--surface);
+  color: var(--ink-soft);
   font-size: 13px;
   &:hover {
-    background: #e9eddd;
+    background: var(--surface-sunken);
+    border-color: var(--border-strong);
   }
 }
 .message-row {
@@ -263,35 +269,38 @@ h1 {
   }
   .error {
     font-size: 13px;
-    color: #8f4934;
+    color: var(--danger);
     line-height: 1.6;
     padding: 11px 14px;
-    border: 1px solid #e3c8b6;
+    border: 1px solid var(--danger-border);
     border-radius: 5px;
-    background: #fbefe4;
+    background: var(--danger-bg);
   }
   .status {
     display: flex;
     align-items: center;
     gap: 6px;
-    color: var(--text-muted);
+    color: var(--success-ink);
     font-size: 12px;
     line-height: 1.6;
     forge-icon {
       width: 14px;
       height: 14px;
+      color: var(--success);
     }
   }
 }
 footer {
-  border-top: 1px solid #dce1d2;
+  background: var(--chrome-bg);
+  border-top: 1px solid var(--chrome-border);
   padding: 22px 4.2%;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  color: var(--text-muted);
+  color: var(--chrome-muted);
   > span:first-child {
+    color: #ead9ac;
     font-size: 11px;
     letter-spacing: 1.4px;
   }
@@ -342,10 +351,10 @@ footer {
     height: var(--section-navigation-height);
     margin-bottom: 16px;
     padding: calc(6px + env(safe-area-inset-top, 0px)) 6px 6px;
-    background: #fbfaf5;
-    border: 1px solid #d9dfd3;
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 7px;
-    box-shadow: 0 3px 10px #243b2912;
+    box-shadow: 0 3px 10px #3b2f1d14;
     a {
       display: flex;
       align-items: center;
@@ -353,16 +362,16 @@ footer {
       gap: 6px;
       min-width: 44px;
       min-height: 44px;
-      border: 1px solid #d9ddce;
+      border: 1px solid var(--border);
       border-radius: 4px;
-      background: #f0f1e6;
-      color: #284b38;
+      background: var(--surface-sunken);
+      color: var(--ink);
       text-decoration: none;
       font-size: 14px;
       font-weight: 600;
       &:hover {
-        background: #e8efdd;
-        border-color: #9eaf8b;
+        background: var(--accent-soft);
+        border-color: var(--accent-border);
       }
       &:focus-visible {
         outline-offset: -3px;
@@ -543,7 +552,7 @@ footer {
 
 .library-deferred {
   grid-column: 1 / -1;
-  color: #c9d4c4;
+  color: var(--text-muted);
   padding: 1rem;
 }
 
