@@ -422,7 +422,6 @@ for (const [width, height] of [
     const name = 'Forgotten'.repeat(8).slice(0, 64);
     await seed(page, [{ ...first, name }]);
     await remove(page, name);
-    await page.keyboard.press('Shift+Tab');
     await expect(undo(page)).toBeFocused();
     await expect(undo(page)).toHaveAccessibleDescription(
       'Available in this tab until your next deletion or page refresh.',

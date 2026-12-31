@@ -5,6 +5,7 @@ import {
   Injector,
   afterNextRender,
   computed,
+  effect,
   inject,
   input,
   output,
@@ -38,7 +39,16 @@ export class Library {
 
   private readonly store = inject(SaveStore);
   private readonly injector = inject(Injector);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly searchInput = viewChild.required<ElementRef<HTMLInputElement>>('librarySearch');
+  private readonly saveName = viewChild.required<ElementRef<HTMLInputElement>>('saveName');
+  private readonly undoButton = viewChild<ElementRef<HTMLButtonElement>>('undoDeleteButton');
+
+  constructor() {
+    effect(() => {
+      if (this.saved().length === 0) this.view.set(DEFAULT_LIBRARY_VIEW);
+    });
+  }
 
   protected readonly name = signal('');
   protected readonly editingId = signal<string | null>(null);
@@ -194,12 +204,24 @@ export class Library {
   }
 
   private focusSearchIfHidden(id: string): void {
-    if (this.visibleMaps().some((record) => record.id === id)) return;
+    if (this.saved().length > 0 && this.visibleMaps().some((record) => record.id === id)) return;
     afterNextRender(
       {
         write: () => {
-          if (!this.blocked() && !this.visibleMaps().some((record) => record.id === id))
-            this.searchInput().nativeElement.focus();
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+              if (this.blocked()) return;
+              if (this.saved().length === 0) {
+                const undo =
+                  this.undoButton()?.nativeElement ??
+                  this.host.nativeElement.querySelector<HTMLButtonElement>('.undo-delete button');
+                (undo ?? this.saveName().nativeElement).focus();
+                return;
+              }
+              if (!this.visibleMaps().some((record) => record.id === id))
+                this.searchInput().nativeElement.focus();
+            }),
+          );
         },
       },
       { injector: this.injector },

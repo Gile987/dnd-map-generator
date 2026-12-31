@@ -77,6 +77,10 @@ async function seed(page: Page, raw = original, total = 6) {
     { key: SAVE_STORAGE_KEY, raw },
   );
   await page.goto('/');
+  if (total === 0) {
+    await expect(page.locator('.library-empty')).toBeVisible();
+    return;
+  }
   await expect(page.locator('#library-result-count')).toHaveText(
     `Showing ${total} of ${total} saved maps`,
   );
@@ -101,25 +105,31 @@ test('a collection of dozens stays searchable, countable, and naturally sorted',
   await expect(page.locator('#library-result-count')).toHaveText('Showing 2 of 36 saved maps');
 });
 
-test('a truly empty library keeps filters usable through the first save and last deletion', async ({
+test('a truly empty library hides browse chrome until the first save and after the last deletion', async ({
   page,
 }) => {
   await seed(page, '[]', 0);
   await expect(page.locator('.library-empty')).toContainText('Your library is empty.');
-  await search(page).fill('First map');
-  await typeFilter(page).selectOption('forest');
+  await expect(page.locator('.library-filters')).toHaveCount(0);
+  await expect(page.locator('.library-count')).toHaveCount(0);
+  await expect(page.locator('.library-sharing-hint')).toHaveCount(0);
   await page.locator('#save-name').fill('First map');
   await page.getByRole('button', { name: 'Save map', exact: true }).click();
   await expect(page.locator('.library-message .notice')).toHaveText('Saved “First map”.');
-  await expect(page.locator('#library-result-count')).toHaveText('Showing 0 of 1 saved map');
+  await expect(page.locator('.library-filters')).toBeVisible();
+  await expect(page.locator('.library-sharing-hint')).toBeVisible();
+  await expect(page.locator('#library-result-count')).toHaveText('Showing 1 of 1 saved map');
+  await search(page).fill('no match');
   await expect(page.getByText('No matching maps', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Clear filters', exact: true }).click();
+  await expect(search(page)).toBeFocused();
   await search(page).fill('First map');
+  await typeFilter(page).selectOption('dungeon');
   await item(page, 'First map').getByRole('button', { name: 'Delete', exact: true }).click();
   await expect(page.locator('.library-empty')).toContainText('Your library is empty.');
-  await expect(search(page)).toBeFocused();
-  await expect(search(page)).toHaveValue('First map');
-  await expect(page.locator('#library-result-count')).toHaveText('Showing 0 of 0 saved maps');
+  await expect(page.locator('.library-filters')).toHaveCount(0);
+  await expect(page.locator('.library-sharing-hint')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Undo delete', exact: true })).toBeFocused();
 });
 
 test('search and combined filters change only the visible library; sorting and clearing are explicit', async ({

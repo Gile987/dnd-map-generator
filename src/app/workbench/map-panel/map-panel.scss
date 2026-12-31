@@ -5,6 +5,21 @@
   background: #17272c;
   box-shadow: 0 5px 14px #253b3020;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+:host > forge-object-editor,
+:host > forge-preview {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+:host > .map-toolbar,
+:host > .comparison-bar,
+:host > .tower-guide,
+:host > .map-history-hint,
+:host > .map-meta,
+:host > p {
+  flex-shrink: 0;
 }
 .map-toolbar {
   display: flex;
@@ -472,8 +487,10 @@
 @media (max-width: 600px) {
   .map-history {
     flex-basis: 100%;
-    justify-content: flex-end;
-    order: 1;
+    justify-content: flex-start;
+  }
+  :host(.focused) .map-heading {
+    display: none;
   }
 }
 

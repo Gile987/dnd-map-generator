@@ -166,10 +166,7 @@ test('workbench text uses the readable type scale at desktop and phone sizes', a
       ['.save-name-label', 13],
       ['#save-name', 13],
       ['.save-button', 13],
-      ['.library-sharing-hint', 13],
       ['.library-empty', 13],
-      ['.library-filters', 13],
-      ['.library-count', 12],
       ['.library-tools .text-button', 13],
     ];
     const measured = await page.evaluate((checks) => {
@@ -216,6 +213,20 @@ test('workbench text uses the readable type scale at desktop and phone sizes', a
     expect(savedText[1]).toBeGreaterThanOrEqual(12);
     expect(savedText[2]).toBeGreaterThanOrEqual(13);
     expect(savedText[3]).toBeGreaterThanOrEqual(13);
+    const savedLibraryText = await page.evaluate(() => {
+      const selectors: readonly (readonly [string, number])[] = [
+        ['.library-sharing-hint', 13],
+        ['.library-filters', 13],
+        ['.library-count', 12],
+      ];
+      return selectors.flatMap(([selector, expected]) => {
+        const element = document.querySelector<HTMLElement>(selector);
+        if (!element) return [{ selector, expected, actual: 0 }];
+        const actual = Number.parseFloat(getComputedStyle(element).fontSize);
+        return actual < expected ? [{ selector, expected, actual }] : [];
+      });
+    });
+    expect(savedLibraryText, `${width}px saved library`).toEqual([]);
     await page.evaluate(() => localStorage.clear());
   }
 });
@@ -254,15 +265,19 @@ for (const [width, height] of [
       '.save-button',
       '.library-tools .text-button',
       '.import-label',
-      '.library-filters input[type="search"], .library-filters select',
-      '.favorites-filter',
-      '.clear-filters',
     ];
     expect(await measureTargets(page, mainSelectors)).toEqual([]);
 
     await page.locator('#save-name').fill(`Targets ${width}`);
     await page.getByRole('button', { name: 'Save map', exact: true }).click();
     await expect(page.locator('.saved-item')).toHaveCount(1);
+    expect(
+      await measureTargets(page, [
+        '.library-filters input[type="search"], .library-filters select',
+        '.favorites-filter',
+        '.clear-filters',
+      ]),
+    ).toEqual([]);
     expect(
       await measureTargets(page, [
         '.favorite-button',
