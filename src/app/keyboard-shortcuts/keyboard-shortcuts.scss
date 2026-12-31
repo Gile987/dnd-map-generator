@@ -29,13 +29,13 @@ header {
 }
 h2 {
   margin: 0;
-  font:
-    20px Georgia,
-    serif;
+  font: 500 var(--type-section) / 1.2 var(--font-display);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
 }
 h3 {
   margin: 18px 0 8px;
-  font-size: 14px;
+  font: 600 var(--type-label) / 1.35 var(--font-ui);
 }
 .help-content {
   overflow-y: auto;
@@ -44,9 +44,9 @@ h3 {
 }
 p,
 dd {
-  font-size: 13px;
-  line-height: 1.5;
+  font: 400 var(--type-body) / 1.5 var(--font-ui);
   color: #c9d4c4;
+  text-wrap: pretty;
 }
 .mode-note {
   border-left: 3px solid #c6c68a;
@@ -65,9 +65,7 @@ dd {
   margin: 0;
 }
 kbd {
-  font:
-    13px/1.6 ui-monospace,
-    monospace;
+  font: 500 var(--type-data) / 1.6 var(--font-mono);
   overflow-wrap: anywhere;
   padding: 2px 5px;
   border: 1px solid #80957f;

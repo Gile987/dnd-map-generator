@@ -57,13 +57,24 @@ workbench type scale, and widths up to 960 pixels reduce the introduction to its
 heading and show the sticky Settings/Map/Library navigation.
 
 On desktop the header, workbench, export row, library and footer share one centered
-1600 px content column. The map preview height follows the available viewport height
-at 961 px and wider, and when the settings sidebar is taller the map workspace and
-its canvas stretch together so the metadata and export controls stay attached to the
-map instead of leaving a dark void. The legend and export actions align to the map
-column. At widths up to 960 px the workbench stacks with the sidebar above the map,
-the map toolbar's visual order matches keyboard order, and map type tiles use a
-balanced five-column row when space allows.
+1600 px content column. The header carries the Encounter Map Forge wordmark and a
+Browser-local status, and the footer carries two utility statements. The map preview
+height follows the available viewport height at 961 px and wider, and when the
+settings sidebar is taller the map workspace and its canvas stretch together so the
+metadata and export controls stay attached to the map instead of leaving a dark void.
+The legend and export actions align to the map column. At widths up to 960 px the
+workbench stacks with the sidebar above the map, the map toolbar's visual order
+matches keyboard order, and map type tiles use a balanced five-column row when space
+allows. The main column reserves bottom clearance so the library sits 32 px above the
+footer on desktop and 24 px above it when stacked; saved cards collapse to one column
+on narrow screens so long names and their actions remain readable.
+
+Typography uses self-hosted Newsreader for display headings and the wordmark, Source
+Sans 3 for workbench controls and prose, and IBM Plex Mono for seeds and numeric data.
+The WOFF2 files and their SIL Open Font License texts live under `public/fonts`; the
+Latin Newsreader and Source Sans 3 files are preloaded. `src/styles.scss` defines the
+font families and purpose-named type roles, with responsive display, brand, and modal
+steps.
 
 - **Map type:** choose Dungeon, Forest, Courtyard, Tower, or Cavern. Each type retains its own map — switching restores the last map you generated for that type (with its current density, revision, and character). Each type also retains its own pending settings when you switch away and back.
 - **Configure, then generate:** seed, rooms, character, additions, and decoration are pending settings. The displayed map stays unchanged until you choose **Generate** for the active map type. The **Pending changes** summary and **Reset changes** action identify pending edits. Generate is disabled when settings match the displayed map. When Generate is clicked, pending seed or room changes create a new layout at detail revision 0; pending appearance-only changes preserve the layout, surface texture, and revision.
@@ -847,7 +858,7 @@ Contrast scenarios wait for the requested map-type heading and completed busy st
 
 The library component loads through an immediate deferred block after the first render, reducing the initial JavaScript needed before the library loads. Its placeholder retains the library heading and loading announcement; a failed chunk offers a refresh instruction while the accepted map remains available for PNG export. Loading does not rewrite saved data. Keyboard navigation, save/import and failed-load recovery are covered by browser checks.
 
-`renderMap(context, map, options)` is the shared drawing entry point for preview, PNG export, and library thumbnails. Its exhaustive map-type dispatch calls `renderDungeon`, `renderForest`, `renderCourtyard`, `renderTower`, or `renderCavern` through one `RenderOptions` contract. The original renderers share tile-boundary tracing and the grid path while retaining their own floor textures, wall/clearing-edge styles, palettes, and layer order. Optional `gridOpacity` (0–1) overrides only the grid alpha; omitting it preserves each renderer's original grid. Courtyards draw daylight grass, weathered paving, solid masonry caps and contact shadows, passable stone chips, columns, an optional empty fountain, an optional 2 × 2 stone well with a dark mouth, bucket on a rope, and shared stone rim artwork, and spawned abandoned braziers with per-character metal finishes, with per-character atmosphere palettes for ground, masonry, vegetation and accents that keep Overgrown's ground, masonry, and vegetation identical to the original artwork. Preview and Quick export retain 64 pixels per tile; thumbnails use 8 pixels per tile with no grid. Canvas creation, viewport handling, and image encoding remain with their consumers. Visual-review fixtures can still call the concrete renderers directly. Dungeons draw seeded slab fills and chips, continuous topology-derived wall contours, contact shadows, masonry joints, thresholds, architectural landmarks, props, restrained light, and the optional whole-map grid. Forests draw textured ground, a dirt path, clearing edges, trees, rocks, and undergrowth, with per-character ground tones, tree shapes, and prop palettes. All artwork is original Canvas vector drawing; there are no external images, fonts, asset licenses or runtime fetches.
+`renderMap(context, map, options)` is the shared drawing entry point for preview, PNG export, and library thumbnails. Its exhaustive map-type dispatch calls `renderDungeon`, `renderForest`, `renderCourtyard`, `renderTower`, or `renderCavern` through one `RenderOptions` contract. The original renderers share tile-boundary tracing and the grid path while retaining their own floor textures, wall/clearing-edge styles, palettes, and layer order. Optional `gridOpacity` (0–1) overrides only the grid alpha; omitting it preserves each renderer's original grid. Courtyards draw daylight grass, weathered paving, solid masonry caps and contact shadows, passable stone chips, columns, an optional empty fountain, an optional 2 × 2 stone well with a dark mouth, bucket on a rope, and shared stone rim artwork, and spawned abandoned braziers with per-character metal finishes, with per-character atmosphere palettes for ground, masonry, vegetation and accents that keep Overgrown's ground, masonry, and vegetation identical to the original artwork. Preview and Quick export retain 64 pixels per tile; thumbnails use 8 pixels per tile with no grid. Canvas creation, viewport handling, and image encoding remain with their consumers. Visual-review fixtures can still call the concrete renderers directly. Dungeons draw seeded slab fills and chips, continuous topology-derived wall contours, contact shadows, masonry joints, thresholds, architectural landmarks, props, restrained light, and the optional whole-map grid. Forests draw textured ground, a dirt path, clearing edges, trees, rocks, and undergrowth, with per-character ground tones, tree shapes, and prop palettes. All artwork is original Canvas vector drawing. The interface fonts are self-hosted under `public/fonts` with their license texts; there are no external images, font services, or runtime asset fetches.
 
 `ExportOptions` owns the native export dialog, its appearance controls, and preview/download feedback. It prepares a full-resolution Blob through `createPng`, displays it with an object URL, and downloads that same Blob. Effect cleanup cancels scheduled frames, ignores obsolete encoding results, and releases preview URLs on option changes, closing, and destruction. The modal keeps the background inert while the controls remain available for correction; closing during preparation leaves no accepted-map or persistence changes. A successful download updates the root status. Export choices, including Show secrets, are not saved into map records.
 
@@ -1036,6 +1047,9 @@ content alignment, empty-library controls, map toolbar order and saved-card layo
 Generate reveal cases at 801, 900 and 960 px verify that the accepted result's
 canvas is visible and its focused heading clears the sticky navigation throughout
 the stacked layout. Screenshots are in `artifacts/layout-fixes/`.
+`tests/typography.spec.ts` checks self-hosted font loading without external requests,
+computed font roles, the simplified header and footer, library-to-footer clearance,
+and long saved-card readability without overflow at 320 px.
 
 `workbench/map-extension-contract.spec.ts` checks type-union agreement and each
 `ALL_MAP_TYPES` entry through initial state, drawing, rejected placement, exact save

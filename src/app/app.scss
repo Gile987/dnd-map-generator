@@ -3,8 +3,8 @@
   --page-gutter: calc(max(0px, (100% - 1600px) / 2) + 4.2%);
 }
 .site-header {
-  min-height: 74px;
-  padding: 12px var(--page-gutter);
+  min-height: 60px;
+  padding: 10px var(--page-gutter);
   background: var(--chrome-bg);
   border-bottom: 1px solid var(--chrome-border);
   display: flex;
@@ -19,50 +19,27 @@
   display: flex;
   align-items: center;
   min-height: 44px;
-  gap: 13px;
+  gap: 10px;
   color: var(--chrome-ink);
   text-decoration: none;
-  font:
-    27px/1.05 Georgia,
-    'Times New Roman',
-    serif;
-  letter-spacing: -0.7px;
+  font: 600 var(--type-brand) / 1.1 var(--font-display);
+  letter-spacing: -0.01em;
+}
+.brand-name {
+  white-space: nowrap;
 }
 .brand-mark {
-  width: 47px;
-  height: 50px;
+  width: 38px;
+  height: 40px;
   display: grid;
   place-items: center;
   background: #173329;
   border: 1px solid #8b744a;
-  border-radius: 11px 11px 11px 2px;
+  border-radius: 9px 9px 9px 2px;
   color: var(--chrome-gold);
   forge-icon {
-    width: 32px;
-    height: 32px;
-  }
-}
-.brand-subtitle {
-  display: block;
-  margin-top: 7px;
-  font:
-    11px/1.2 'Segoe UI',
-    sans-serif;
-  letter-spacing: 3.2px;
-  color: #bfd0bc;
-}
-.header-note {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  font:
-    italic 15px Georgia,
-    serif;
-  color: var(--chrome-muted);
-  .small-star {
-    color: var(--chrome-gold);
-    font-style: normal;
-    font-size: 21px;
+    width: 24px;
+    height: 24px;
   }
 }
 .local-badge {
@@ -70,8 +47,8 @@
   align-items: center;
   gap: 8px;
   color: var(--chrome-muted);
-  font-size: 12px;
-  letter-spacing: 1px;
+  font: 500 var(--type-meta) / 1.4 var(--font-ui);
+  letter-spacing: 0.01em;
   span {
     width: 5px;
     height: 5px;
@@ -83,71 +60,32 @@
 main {
   max-width: 1600px;
   margin: auto;
-  padding: 0 4.2%;
+  padding: 0 4.2% 32px;
 }
 .intro {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: var(--space-5);
-  padding: 14px 0 12px;
+  padding: 16px 0 14px;
 }
-.eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font-size: 11px;
-  font-weight: 650;
-  letter-spacing: 1.8px;
-  color: var(--text-accent);
-  margin: 0 0 var(--space-2);
-  span {
-    width: 17px;
-    height: 1px;
-    background: var(--accent-border);
-  }
+.intro > div {
+  min-width: 0;
 }
 h1 {
   margin: 0;
-  font:
-    42px/1.2 Georgia,
-    'Times New Roman',
-    serif;
+  max-width: 24ch;
+  font: 500 var(--type-display) / 1.12 var(--font-display);
   color: var(--ink);
-  letter-spacing: -1.6px;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 .intro-copy {
-  margin: var(--space-2) 0 0;
+  margin: 6px 0 0;
+  max-width: 58ch;
   color: var(--text-muted);
-  font-size: 14px;
-  line-height: 1.6;
-}
-.edition {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  padding-top: 17px;
-  color: var(--accent);
-  forge-icon {
-    width: 38px;
-    height: 38px;
-    opacity: 0.85;
-  }
-  span {
-    color: var(--text-accent);
-    font-size: 11px;
-    letter-spacing: 1.1px;
-    line-height: 1.7;
-  }
-  small {
-    display: block;
-    font:
-      italic 13px Georgia,
-      serif;
-    color: var(--text-muted);
-    letter-spacing: 0;
-    margin-top: 3px;
-  }
+  font: 400 var(--type-lead) / 1.55 var(--font-ui);
+  text-wrap: pretty;
 }
 .workbench {
   display: grid;
@@ -176,7 +114,7 @@ h1 {
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 12px;
+    font: 500 var(--type-meta) / 1.4 var(--font-ui);
   }
   forge-icon {
     width: 14px;
@@ -216,16 +154,12 @@ h1 {
   margin-left: auto;
   > span {
     text-align: right;
-    font:
-      italic 14px Georgia,
-      serif;
+    font: 500 var(--type-body) / 1.45 var(--font-ui);
     color: var(--ink-soft);
     small {
       display: block;
-      font:
-        12px 'Segoe UI',
-        sans-serif;
-      letter-spacing: 0.6px;
+      font: 500 var(--type-meta) / 1.4 var(--font-ui);
+      letter-spacing: 0.01em;
       margin-top: 6px;
       color: var(--text-accent);
     }
@@ -241,7 +175,8 @@ h1 {
   background: var(--accent-soft);
   padding: 13px 20px;
   color: var(--text-accent);
-  font-size: 14px;
+  font: 600 var(--type-action) / 1.2 var(--font-ui);
+  letter-spacing: 0.005em;
   forge-icon {
     width: 16px;
     height: 16px;
@@ -258,7 +193,7 @@ h1 {
   border-radius: 5px;
   background: var(--surface);
   color: var(--ink-soft);
-  font-size: 13px;
+  font: 500 var(--type-action) / 1.2 var(--font-ui);
   &:hover {
     background: var(--surface-sunken);
     border-color: var(--border-strong);
@@ -271,9 +206,8 @@ h1 {
     display: none;
   }
   .error {
-    font-size: 13px;
+    font: 400 var(--type-support) / 1.5 var(--font-ui);
     color: var(--danger);
-    line-height: 1.6;
     padding: 11px 14px;
     border: 1px solid var(--danger-border);
     border-radius: 5px;
@@ -288,8 +222,7 @@ h1 {
     gap: 6px;
     margin: 0;
     color: var(--success-ink);
-    font-size: 12px;
-    line-height: 1.6;
+    font: 500 var(--type-support) / 1.5 var(--font-ui);
     forge-icon {
       width: 14px;
       height: 14px;
@@ -300,21 +233,16 @@ h1 {
 footer {
   background: var(--chrome-bg);
   border-top: 1px solid var(--chrome-border);
-  padding: 18px var(--page-gutter);
+  padding: 16px var(--page-gutter);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   color: var(--chrome-muted);
-  > span:first-child {
-    color: #ead9ac;
-    font-size: 11px;
-    letter-spacing: 1.4px;
-  }
-  > span:last-child {
-    font:
-      italic 13px Georgia,
-      serif;
+  font: 500 var(--type-meta) / 1.5 var(--font-ui);
+  letter-spacing: 0.01em;
+  > span {
+    text-wrap: pretty;
   }
 }
 @media (min-width: 961px) {
@@ -332,12 +260,6 @@ footer {
 }
 @media (max-width: 1100px) {
   .local-badge {
-    display: none;
-  }
-  h1 {
-    font-size: 35px;
-  }
-  .edition {
     display: none;
   }
   .workbench {
@@ -382,8 +304,7 @@ footer {
       background: var(--surface-sunken);
       color: var(--ink);
       text-decoration: none;
-      font-size: 14px;
-      font-weight: 600;
+      font: 600 var(--type-action) / 1.2 var(--font-ui);
       &:hover {
         background: var(--accent-soft);
         border-color: var(--accent-border);
@@ -400,41 +321,27 @@ footer {
       background: var(--text-accent);
     }
   }
-  .header-note {
-    display: none;
-  }
   .site-header {
-    padding: 10px 5%;
-    min-height: 64px;
+    padding: 6px 5%;
+    min-height: 56px;
   }
   .brand {
-    font-size: 24px;
-    gap: 10px;
+    gap: 8px;
   }
   .brand-mark {
-    width: 40px;
-    height: 44px;
+    width: 34px;
+    height: 36px;
     forge-icon {
-      width: 28px;
-      height: 28px;
+      width: 21px;
+      height: 21px;
     }
   }
-  .brand-subtitle {
-    margin-top: 5px;
-  }
   main {
-    padding: 0 5%;
+    padding: 0 5% 24px;
   }
   .intro {
     padding: 14px 0 12px;
     gap: 12px;
-  }
-  .eyebrow {
-    display: none;
-  }
-  h1 {
-    font-size: 26px;
-    letter-spacing: -0.7px;
   }
   .intro-copy {
     display: none;
@@ -452,7 +359,7 @@ footer {
     gap: 12px;
   }
   footer {
-    padding: 18px 5%;
+    padding: 16px 5%;
   }
 }
 @media (max-width: 600px) {
@@ -481,29 +388,10 @@ footer {
   }
 }
 @media (max-width: 480px) {
-  .brand {
-    font-size: 22px;
-  }
-  .brand-mark {
-    width: 36px;
-    height: 40px;
-    forge-icon {
-      width: 25px;
-      height: 25px;
-    }
-  }
-  .intro h1 {
-    max-width: none;
-    font-size: 26px;
-  }
-  .intro-copy {
-    max-width: none;
-  }
   footer {
     flex-direction: column;
-    text-align: center;
     align-items: flex-start;
-    gap: 9px;
+    gap: 4px;
   }
 }
 :host(.map-focused) {
@@ -573,7 +461,17 @@ footer {
 .library-deferred {
   grid-column: 1 / -1;
   color: var(--text-muted);
-  padding: 1rem;
+  padding: 1rem 0;
+  font: 400 var(--type-body) / 1.5 var(--font-ui);
+  h2 {
+    margin: 0 0 6px;
+    color: var(--ink);
+    font: 500 var(--type-section) / 1.2 var(--font-display);
+    letter-spacing: -0.01em;
+  }
+  p {
+    margin: 0;
+  }
 }
 
 @media (max-width: 650px) {

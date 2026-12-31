@@ -222,7 +222,18 @@ export class Preview {
         const observer = new ResizeObserver(() => this.resize());
         observer.observe(this.frame().nativeElement);
         this.resize();
-        destroyRef.onDestroy(() => observer.disconnect());
+        let destroyed = false;
+        destroyRef.onDestroy(() => {
+          destroyed = true;
+          observer.disconnect();
+        });
+        const labelFont = '600 12px "Source Sans 3", "Segoe UI", sans-serif';
+        void document.fonts
+          .load(labelFont)
+          .then(() => {
+            if (!destroyed) untracked(() => this.paint());
+          })
+          .catch(() => undefined);
       },
     });
   }
@@ -419,8 +430,10 @@ export class Preview {
 
   private resize(): void {
     const rect = this.frame().nativeElement.getBoundingClientRect();
-    this.width = Math.max(1, rect.width);
-    this.height = Math.max(1, rect.height);
+    // Snap the canvas backing size so fractional layout heights cannot change the bottom
+    // pixel row between repaints (for example when returning from Focus map).
+    this.width = Math.max(1, Math.round(rect.width));
+    this.height = Math.max(1, Math.round(rect.height));
     this.paint();
   }
 
@@ -466,7 +479,7 @@ export class Preview {
       const y = transform.y + badge.bounds.y * transform.scale;
       return x >= 0 && x <= this.width && y >= 0 && y <= this.height ? [{ ...badge, x, y }] : [];
     });
-    context.font = '600 12px system-ui';
+    context.font = '600 12px "Source Sans 3", "Segoe UI", sans-serif';
     const labelWidth = Math.min(
       this.width - 12,
       Math.max(

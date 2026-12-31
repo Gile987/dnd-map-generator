@@ -51,7 +51,7 @@
   border-radius: 5px;
   background: #304b40;
   color: #e4e4ca;
-  font-size: 13px;
+  font: 500 var(--type-action) / 1.2 var(--font-ui);
   &:hover:not([aria-disabled='true']) {
     background: #3e5b4b;
   }
@@ -75,16 +75,15 @@
   align-items: center;
   gap: 12px;
   h2 {
-    margin: 0 0 6px;
-    font:
-      19px Georgia,
-      serif;
-    letter-spacing: -0.3px;
+    margin: 0 0 4px;
+    font: 500 var(--type-section) / 1.2 var(--font-display);
+    letter-spacing: -0.01em;
     color: #e4e4ca;
+    text-wrap: balance;
   }
   > div > span {
-    font-size: 12px;
-    letter-spacing: 1.2px;
+    font: 500 var(--type-meta) / 1.4 var(--font-ui);
+    letter-spacing: 0.08em;
     color: #8fa491;
     b {
       font-weight: 400;
@@ -112,7 +111,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  font: 500 var(--type-action) / 1.2 var(--font-ui);
   color: #aabdac;
   cursor: pointer;
   > forge-icon {
@@ -201,24 +200,21 @@
     flex-direction: column;
     gap: 8px;
     > span {
-      font-size: 12px;
+      font: 500 var(--type-meta) / 1.4 var(--font-ui);
+      letter-spacing: 0.08em;
       color: #9aaf99;
-      letter-spacing: 1.1px;
     }
     > strong {
-      font-weight: 400;
-      font-size: 12px;
+      font: 500 var(--type-meta) / 1.4 var(--font-ui);
       color: #c8d2bb;
     }
     .seed-summary {
-      font:
-        12px 'Courier New',
-        monospace;
+      font: 500 var(--type-data) / 1.45 var(--font-mono);
       overflow-wrap: anywhere;
     }
   }
   .revision {
-    font-size: 12px;
+    font: 500 var(--type-meta) / 1.4 var(--font-ui);
     color: #c4c48c;
     background: #526446;
     padding: 2px 5px;
@@ -239,13 +235,6 @@
   }
   .map-heading {
     gap: 8px;
-    h2 {
-      font-size: 17px;
-    }
-    > div > span {
-      font-size: 12px;
-      letter-spacing: 0.9px;
-    }
   }
   .map-icon {
     display: none;
@@ -267,25 +256,15 @@
     > .map-size {
       display: none;
     }
-    > div > strong,
-    > div .seed-summary {
-      font-size: 12px;
-    }
     > div > span {
-      font-size: 12px;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.06em;
     }
   }
   .map-toolbar {
     padding: 8px 12px;
   }
   .map-heading {
-    h2 {
-      font-size: 17px;
-    }
-    > div > span {
-      font-size: 12px;
-    }
+    gap: 8px;
   }
   .grid-toggle {
     gap: 5px;
@@ -314,7 +293,7 @@
     border-radius: 5px;
     background: transparent;
     color: #dbe2cd;
-    font-size: 13px;
+    font: 500 var(--type-action) / 1.2 var(--font-ui);
     cursor: pointer;
     &:hover:not([aria-disabled='true']) {
       background: #354e40;
@@ -354,8 +333,7 @@
     flex: 1 1 180px;
     margin: 0;
     color: #aebfae;
-    font-size: 12px;
-    line-height: 1.5;
+    font: 400 var(--type-support) / 1.5 var(--font-ui);
   }
 }
 
@@ -371,7 +349,7 @@
 }
 .tower-guide p {
   margin: 0.3rem 0 0;
-  font-size: 13px;
+  font: 400 var(--type-support) / 1.5 var(--font-ui);
   color: var(--ink-soft);
 }
 .tower-guide ul {
@@ -381,7 +359,7 @@
   padding: 0;
   list-style: none;
   margin: 0;
-  font-size: 13px;
+  font: 400 var(--type-support) / 1.5 var(--font-ui);
   width: 100%;
 }
 .tower-secrets {
@@ -390,7 +368,7 @@
   gap: 0.5rem;
   min-height: 44px;
   margin-left: auto;
-  font-size: 13px;
+  font: 500 var(--type-action) / 1.2 var(--font-ui);
 }
 .tower-secrets input {
   width: 20px;
@@ -423,8 +401,7 @@
   border-radius: 5px;
   background: #152d29;
   color: #e4e7d6;
-  font-size: 13px;
-  line-height: 1.5;
+  font: 400 var(--type-support) / 1.5 var(--font-ui);
   box-shadow: 0 4px 12px #0004;
 }
 @media (pointer: coarse) {
@@ -454,8 +431,7 @@
   border-radius: 5px;
   background: #304b40;
   color: #e4e4ca;
-  font: inherit;
-  font-size: 13px;
+  font: 500 var(--type-action) / 1.2 var(--font-ui);
   forge-icon {
     width: 16px;
     height: 16px;
@@ -481,8 +457,7 @@
   padding: 8px 12px;
   background: #1e3333;
   color: #d3dfcb;
-  font-size: 13px;
-  line-height: 1.5;
+  font: 400 var(--type-support) / 1.5 var(--font-ui);
 }
 @media (max-width: 600px) {
   .map-history {
@@ -509,10 +484,11 @@
   }
   h3 {
     margin: 0 0 12px;
+    font: 500 var(--type-card) / 1.25 var(--font-display);
+    text-wrap: balance;
   }
   p {
-    font-size: 14px;
-    line-height: 1.5;
+    font: 400 var(--type-body) / 1.5 var(--font-ui);
   }
 }
 .shuffle-dialog-actions {
@@ -527,6 +503,7 @@
     background: #304b40;
     color: #e1e7d7;
     padding: 8px 12px;
+    font: 500 var(--type-action) / 1.2 var(--font-ui);
     cursor: pointer;
     &:focus-visible {
       outline: 2px solid #e7d694;

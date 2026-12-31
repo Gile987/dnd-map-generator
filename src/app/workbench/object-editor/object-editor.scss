@@ -20,8 +20,7 @@
 }
 .rotation-controls {
   color: #c9d4c4;
-  font-size: 13px;
-  line-height: 1.5;
+  font: 400 var(--type-support) / 1.5 var(--font-ui);
   output {
     font-variant-numeric: tabular-nums;
   }
@@ -32,7 +31,7 @@
   border-block: 1px solid #627d6355;
   span {
     color: #b6c5b6;
-    font-size: 13px;
+    font: 400 var(--type-support) / 1.45 var(--font-ui);
     flex: 1 1 180px;
   }
   span.edit-requirement {
@@ -49,8 +48,7 @@ input {
   background: #263e3b;
   color: #e4e7d6;
   padding: 8px 10px;
-  font: inherit;
-  font-size: 13px;
+  font: 500 var(--type-action) / 1.2 var(--font-ui);
   max-width: 100%;
 }
 button {
@@ -80,7 +78,7 @@ label {
   display: grid;
   gap: 5px;
   min-width: 0;
-  font-size: 13px;
+  font: 400 var(--type-support) / 1.4 var(--font-ui);
   color: #d3ddca;
 }
 .editor-tools {
@@ -107,8 +105,7 @@ label {
   p {
     flex: 1 1 100%;
     margin: 0;
-    font-size: 13px;
-    line-height: 1.5;
+    font: 400 var(--type-support) / 1.5 var(--font-ui);
     color: #bac9b7;
   }
 }
@@ -130,7 +127,7 @@ label {
   border-radius: 6px;
   background: #243c38;
   p {
-    font-size: 13px;
+    font: 400 var(--type-support) / 1.5 var(--font-ui);
     color: #bac9b7;
   }
 }
@@ -159,14 +156,13 @@ label {
   small {
     margin-top: 4px;
     color: #bccbb7;
-    font-size: 12px;
+    font: 500 var(--type-meta) / 1.4 var(--font-ui);
   }
 }
 .selection-label,
 .placement-hint,
 .editor-message {
-  font-size: 13px;
-  line-height: 1.5;
+  font: 400 var(--type-support) / 1.5 var(--font-ui);
   margin: 10px 0 0;
   color: #c9d4c4;
   overflow-wrap: anywhere;
@@ -228,8 +224,7 @@ label {
   color: #c9d4c4;
   background: #1b3032;
   border-top: 1px solid #627d6355;
-  font-size: 13px;
-  line-height: 1.5;
+  font: 400 var(--type-support) / 1.5 var(--font-ui);
   summary {
     cursor: pointer;
     min-height: 44px;
@@ -255,7 +250,7 @@ label {
 .layer-details p,
 .layer-order span {
   color: #bacbbb;
-  font-size: 13px;
+  font: 400 var(--type-support) / 1.5 var(--font-ui);
 }
 .layer-details ul {
   list-style: none;
