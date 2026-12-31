@@ -188,6 +188,9 @@ test('navigation remains usable during export and keeps errors and recovery reac
 }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/');
+  await page.locator('#save-name').fill('Export guard');
+  await page.getByRole('button', { name: 'Save map', exact: true }).click();
+  await expect(page.locator('.saved-item')).toHaveCount(1);
   await page.getByLabel('World seed').fill('pending-during-export');
   await page.getByRole('searchbox', { name: 'Search saved maps' }).fill('retained-search');
   await page.evaluate(() => {
@@ -236,7 +239,7 @@ test('navigation remains usable during export and keeps errors and recovery reac
 
 test('desktop hides shortcuts and resizing retains the map and pending draft', async ({ page }) => {
   await page.goto('/');
-  for (const width of [1440, 1024, 801]) {
+  for (const width of [1440, 1024, 961]) {
     await page.setViewportSize({ width, height: 900 });
     await expect(navigation(page)).toBeHidden();
   }

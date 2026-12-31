@@ -176,7 +176,8 @@ test('sharing reads cross-tab edits and refuses a stale deleted record without e
   await other.evaluate((key) => localStorage.setItem(key, '[]'), SAVE_STORAGE_KEY);
   await share(item(page, 'Renamed elsewhere')).click();
   await expect(page.locator('.library-message .error')).toContainText('no longer in the library');
-  await expect(page.getByRole('searchbox', { name: 'Search saved maps' })).toBeFocused();
+  await expect(page.locator('#save-name')).toBeFocused();
+  await expect(page.locator('.library-filters')).toHaveCount(0);
   expect(await disk(page)).toBe('[]');
 });
 

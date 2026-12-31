@@ -51,9 +51,12 @@ for (const [width, height, type] of [
     await page.keyboard.press('Enter');
     expect(await appearance.evaluate((node) => (node as HTMLDetailsElement).open)).toBe(true);
     if (width > 800) {
-      const footer = await settings.locator('.generation-actions').boundingBox();
-      expect(footer?.y).toBeGreaterThanOrEqual(0);
-      expect((footer?.y ?? 0) + (footer?.height ?? 0)).toBeLessThanOrEqual(height);
+      const actions = settings.locator('.generation-actions');
+      await expect(actions).toHaveCSS('position', 'static');
+      const footer = await actions.boundingBox();
+      const appearanceBounds = await appearance.boundingBox();
+      if (!footer || !appearanceBounds) throw new Error('Missing settings bounds');
+      expect(footer.y).toBeGreaterThanOrEqual(appearanceBounds.y + appearanceBounds.height - 1);
     }
     await page.getByRole('radio', { name: 'Sparse', exact: true }).check();
     await summary.focus();

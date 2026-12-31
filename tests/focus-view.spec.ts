@@ -37,6 +37,9 @@ for (const type of ['Dungeon', 'Forest', 'Courtyard'] as const) {
       { Dungeon: 'Stone Dungeon', Forest: 'Forest Clearing', Courtyard: 'Ruined Courtyard' }[type],
     );
     await expect(page.locator('.workbench')).toHaveAttribute('aria-busy', 'false');
+    await page.locator('#save-name').fill('Focus seed');
+    await page.getByRole('button', { name: 'Save map', exact: true }).click();
+    await expect(page.locator('.saved-item')).toHaveCount(1);
     await page.getByLabel('World seed').fill('pending-focus-draft');
     await page.locator('#save-name').fill('Unfinished save');
     await page.getByRole('searchbox', { name: 'Search saved maps' }).fill('Retained search');

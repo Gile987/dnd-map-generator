@@ -29,6 +29,7 @@
     <label class="save-name-label" for="save-name">Save the current map</label>
     <div class="save-controls">
       <input
+        #saveName
         id="save-name"
         type="text"
         [value]="name()"
@@ -65,12 +66,12 @@
     </label>
   </div>
 
+  @if (saved().length > 0) {
   <p class="library-sharing-hint" id="map-sharing-hint">
     Export this map downloads one saved map as JSON to share or reopen with Import backup. Download
     backup includes your whole library. For a map image, use PNG export above.
   </p>
-
-  @if (lastDeleted()) {
+  } @if (lastDeleted()) {
   <div class="undo-delete">
     <div class="undo-copy">
       <p>{{ deletionMessage() }}</p>
@@ -80,6 +81,7 @@
       <p class="undo-error" role="alert">{{ undoError() }}</p>
     </div>
     <button
+      #undoDeleteButton
       type="button"
       (click)="undoDelete()"
       [attr.aria-disabled]="writeBlocked()"
@@ -88,8 +90,7 @@
       <forge-icon name="undo" />Undo delete
     </button>
   </div>
-  }
-
+  } @if (saved().length > 0) {
   <fieldset class="library-filters" [disabled]="blocked()" aria-describedby="library-result-count">
     <legend class="sr-only">Browse saved maps</legend>
     <div class="filter-field search-field">
@@ -141,13 +142,7 @@
     : 'maps' }}
   </p>
 
-  @if (saved().length === 0) {
-  <p class="library-empty">
-    @if (libraryProblem()) { No readable saved maps are available. Your displayed map can still be
-    exported as a PNG. } @else { Your library is empty. Generate a map you like, name it, and save
-    it here. }
-  </p>
-  } @else if (visibleMaps().length === 0) {
+  @if (visibleMaps().length === 0) {
   <div class="library-empty filtered-empty">
     <strong>No matching maps</strong>
     <p>
@@ -231,6 +226,12 @@
     </li>
     }
   </ul>
+  } } @else {
+  <p class="library-empty">
+    @if (libraryProblem()) { No readable saved maps are available. Your displayed map can still be
+    exported as a PNG. } @else { Your library is empty. Generate a map you like, name it, and save
+    it here. }
+  </p>
   }
 
   <div class="library-message">

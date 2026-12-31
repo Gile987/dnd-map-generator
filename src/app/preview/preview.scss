@@ -1,12 +1,22 @@
 :host {
-  display: block;
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+}
+:host > :not(.viewport) {
+  flex-shrink: 0;
 }
 .viewport {
   position: relative;
+  flex: 1 1 auto;
   height: clamp(410px, 52vw, 680px);
   background: #15232a;
   overflow: hidden;
+}
+@media (min-width: 961px) {
+  .viewport {
+    height: clamp(440px, calc(100dvh - 630px), 680px);
+  }
 }
 canvas {
   display: block;

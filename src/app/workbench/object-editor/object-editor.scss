@@ -1,6 +1,14 @@
 :host {
-  display: block;
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+}
+:host > :not(forge-preview) {
+  flex-shrink: 0;
+}
+:host > forge-preview {
+  flex: 1 1 auto;
+  min-height: 0;
 }
 .editor-toolbar,
 .editor-actions,
