@@ -29,9 +29,9 @@ header {
 }
 .eyebrow {
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 11px;
   text-transform: uppercase;
-  letter-spacing: 1.5px;
+  letter-spacing: 1.4px;
 }
 h2 {
   margin: 8px 0 0;
@@ -51,7 +51,7 @@ button {
   background: #f0f2e6;
   color: #284b38;
   padding: 10px 16px;
-  font-size: 12px;
+  font-size: 13px;
 }
 button:hover:not(:disabled) {
   background: #e3e9d9;
@@ -69,7 +69,7 @@ button:hover:not(:disabled) {
 #export-hint {
   flex-shrink: 0;
   margin: 12px 24px 20px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.6;
   color: var(--text-muted);
 }
@@ -83,7 +83,7 @@ button:hover:not(:disabled) {
   overflow: auto;
 }
 fieldset {
-  font-size: 12px;
+  font-size: 13px;
 }
 .preset-field {
   margin-bottom: 16px;
@@ -108,7 +108,7 @@ fieldset {
   }
   p {
     color: var(--text-muted);
-    font-size: 11px;
+    font-size: 13px;
     line-height: 1.6;
     margin: 10px 0;
   }
@@ -121,7 +121,7 @@ fieldset {
     align-items: center;
     min-height: 44px;
     color: #284b38;
-    font-size: 11px;
+    font-size: 13px;
     text-underline-offset: 3px;
   }
 }
@@ -198,7 +198,7 @@ img {
   margin: 0;
   color: #e1e9df;
   text-align: center;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.6;
   p {
     margin: 0 0 12px;
@@ -207,7 +207,7 @@ img {
 figcaption {
   margin-top: 10px;
   text-align: center;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-muted);
 }
 footer {
@@ -216,7 +216,7 @@ footer {
   border-top: 1px solid #d9dfd3;
 }
 .feedback {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-muted);
   line-height: 1.6;
   p {
@@ -239,6 +239,7 @@ footer {
   align-items: center;
   justify-content: center;
   gap: 8px;
+  font-size: 14px;
   background: #284b38;
   border-color: #284b38;
   color: #fff;

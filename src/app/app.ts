@@ -22,6 +22,7 @@ import { MapPanel } from './workbench/map-panel/map-panel';
 import { SettingsPanel } from './workbench/settings-panel/settings-panel';
 import { WorkbenchSession } from './workbench/workbench-session';
 import { ExportOptions } from './workbench/export-options/export-options';
+import { roomsDraftError, seedDraftError } from './workbench/settings-draft';
 import type { DraftChange } from './workbench/settings-draft';
 import type { Candidate } from './workbench/workbench-session';
 import {
@@ -265,7 +266,8 @@ export class App {
     this.attempted.set(true);
     const validation = this.session.validationError();
     if (validation) {
-      this.error.set(validation);
+      const draft = this.session.draft();
+      this.error.set(!seedDraftError(draft) && !roomsDraftError(draft) ? validation : '');
       return;
     }
 
@@ -279,6 +281,9 @@ export class App {
           : 'Settings applied. Your layout and detail revision are preserved.',
       );
     });
+    if (!this.error()) {
+      afterNextRender({ write: () => this.mapPanel()?.focusMap() }, { injector: this.injector });
+    }
   }
 
   private async run(kind: Operation, action: () => void | Promise<void>): Promise<void> {

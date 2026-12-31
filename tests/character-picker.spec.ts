@@ -134,7 +134,7 @@ test('native radio keyboard selection closes predictably and never submits the g
   await expect(page.locator('#character-selection strong')).toHaveText('Ancient crypt');
   await page.getByLabel('World seed').fill('');
   await page.getByRole('button', { name: 'Generate dungeon', exact: true }).click();
-  await expect(page.locator('#settings-error')).not.toBeEmpty();
+  await expect(page.locator('#seed-error')).not.toBeEmpty();
   // A queued close event must not empty a gallery reopened in the same task.
   await page.evaluate(() => {
     document.querySelector<HTMLButtonElement>('.choose-character')?.click();
@@ -146,7 +146,7 @@ test('native radio keyboard selection closes predictably and never submits the g
   await openCharacters(page);
   await page.keyboard.press('Escape');
   await expect(page.getByLabel('World seed')).toHaveValue('');
-  await expect(page.locator('#settings-error')).not.toBeEmpty();
+  await expect(page.locator('#seed-error')).not.toBeEmpty();
 });
 
 test('each map type keeps its character draft across map switches', async ({ page }) => {

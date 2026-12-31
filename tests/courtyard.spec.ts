@@ -92,7 +92,7 @@ test('courtyard additions, drafts, shuffle history and type switching preserve a
   await expect(page.locator('#map-summary')).toContainText('r1');
   await page.getByLabel('World seed').fill(' ');
   await page.getByRole('button', { name: 'Generate courtyard', exact: true }).click();
-  await expect(page.locator('#settings-error')).toContainText('Enter a seed');
+  await expect(page.locator('#seed-error')).toContainText('Enter a seed');
   expect((await snapshot(page, 'Rejected courtyard')).map).toEqual(shuffled.map);
   await page.getByLabel('World seed').fill('fallen-crown');
   await page.getByRole('button', { name: 'Generate courtyard', exact: true }).click();

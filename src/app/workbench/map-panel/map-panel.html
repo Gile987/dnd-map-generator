@@ -2,7 +2,9 @@
   <div class="map-heading">
     <span class="map-icon"><forge-icon [name]="mapIcon()" /></span>
     <div>
-      <h2 id="map-title" class="section-target map-target" tabindex="-1">{{ mapTypeLabel() }}</h2>
+      <h2 #mapTitle id="map-title" class="section-target map-target" tabindex="-1">
+        {{ mapTypeLabel() }}
+      </h2>
       <span
         >{{ mapSummary().type }} <b> / </b> {{ dimensions().width }} × {{ dimensions().height }}
         TILES</span

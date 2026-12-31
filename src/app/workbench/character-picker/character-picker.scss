@@ -29,8 +29,8 @@ header {
 }
 .eyebrow {
   color: var(--text-muted);
-  font-size: 10px;
-  letter-spacing: 1.5px;
+  font-size: 11px;
+  letter-spacing: 1.4px;
   text-transform: uppercase;
 }
 h2 {
@@ -60,7 +60,7 @@ h2 {
 #character-picker-hint {
   margin: 12px 26px 18px;
   flex-shrink: 0;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.6;
   color: var(--text-muted);
 }
@@ -133,7 +133,7 @@ h2 {
   }
   > span {
     color: var(--text-muted);
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1.6;
   }
 }
@@ -148,7 +148,7 @@ footer {
   background: #f0f2e6;
   > span {
     color: #425847;
-    font-size: 12px;
+    font-size: 13px;
     overflow-wrap: anywhere;
   }
 }
@@ -163,7 +163,7 @@ footer {
   border-radius: 5px;
   background: #284e3b;
   color: #f6f3dc;
-  font-size: 12px;
+  font-size: 14px;
   &:hover {
     background: #183d2c;
   }
@@ -210,7 +210,7 @@ footer {
       font-size: 16px;
     }
     > span {
-      font-size: 11px;
+      font-size: 13px;
     }
   }
   footer {
@@ -253,7 +253,7 @@ footer {
       font-size: 16px;
     }
     > span {
-      font-size: 11px;
+      font-size: 13px;
     }
   }
   footer {

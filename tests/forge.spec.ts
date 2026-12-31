@@ -69,15 +69,16 @@ test('invalid drafts keep the last map and randomizing a seed waits for Generate
   await page.goto('/');
   await page.getByLabel('World seed').fill('   ');
   await page.getByRole('button', { name: 'Generate dungeon' }).click();
-  await expect(page.getByRole('alert')).toContainText('seed between 1 and 64');
+  await expect(page.locator('#seed-error')).toContainText('seed between 1 and 64');
   await expect(page.locator('#map-summary')).toContainText('mosslit-sanctum');
   await page.getByLabel('World seed').fill('  recovery-test  ');
   await page.getByRole('spinbutton', { name: 'Rooms' }).fill('4.5');
   await page.getByRole('button', { name: 'Generate dungeon' }).click();
-  await expect(page.getByRole('alert')).toContainText('whole number');
+  await expect(page.locator('#rooms-error')).toContainText('whole number');
+  await expect(page.locator('#seed-error')).toHaveCount(0);
   await page.getByRole('spinbutton', { name: 'Rooms' }).fill('');
   await page.getByRole('button', { name: 'Generate dungeon' }).click();
-  await expect(page.getByRole('alert')).toContainText('whole number');
+  await expect(page.locator('#rooms-error')).toContainText('whole number');
   await page.getByRole('spinbutton', { name: 'Rooms' }).fill('4');
   await page.getByRole('button', { name: 'Generate dungeon' }).click();
   await expect(page.locator('#settings-error')).toBeEmpty();
@@ -217,7 +218,7 @@ test('export failure is reported and controls recover', async ({ page }) => {
   await page.getByRole('button', { name: 'Quick export PNG' }).click();
   await expect(page.getByRole('button', { name: 'Generate dungeon' })).toBeDisabled();
   await expect(page.getByRole('button', { name: 'Shuffle details' })).toBeDisabled();
-  await expect(page.getByRole('alert')).toContainText('could not create a PNG');
+  await expect(page.locator('#settings-error')).toContainText('could not create a PNG');
   await expect(page.getByRole('button', { name: 'Generate dungeon' })).toBeEnabled();
   await expect(page.getByRole('button', { name: 'Quick export PNG' })).toBeEnabled();
   await expect(page.locator('#map-summary')).toContainText('mosslit-sanctum');

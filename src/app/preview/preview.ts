@@ -466,7 +466,7 @@ export class Preview {
       const y = transform.y + badge.bounds.y * transform.scale;
       return x >= 0 && x <= this.width && y >= 0 && y <= this.height ? [{ ...badge, x, y }] : [];
     });
-    context.font = '600 10px system-ui';
+    context.font = '600 12px system-ui';
     const labelWidth = Math.min(
       this.width - 12,
       Math.max(
@@ -474,7 +474,7 @@ export class Preview {
         ...visible.map((badge) => Math.ceil(context.measureText(badge.text).width) + 18),
       ),
     );
-    const labels = placeLayerLabels(visible, this.width, this.height, labelWidth, 28, 6);
+    const labels = placeLayerLabels(visible, this.width, this.height, labelWidth, 44, 6);
     this.badges.set(
       labels.flatMap((label) => {
         const badge = visible.find((badge) => badge.id === label.id);

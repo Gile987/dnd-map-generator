@@ -193,8 +193,8 @@ test('panel landmarks retain descriptions and native keyboard submission applies
   const rooms = settings.getByRole('spinbutton', { name: 'Rooms' });
   await expect(settings).toBeVisible();
   await expect(map).toBeVisible();
-  await expect(seed).toHaveAttribute('aria-describedby', 'seed-hint settings-error');
-  await expect(rooms).toHaveAttribute('aria-describedby', 'room-hint settings-error');
+  await expect(seed).toHaveAttribute('aria-describedby', 'seed-hint');
+  await expect(rooms).toHaveAttribute('aria-describedby', 'room-hint');
   await expect(map.locator('canvas')).toHaveAttribute('aria-describedby', 'map-summary');
   for (const id of ['seed-hint', 'room-hint', 'settings-error', 'map-summary', 'map-title'])
     await expect(page.locator(`[id="${id}"]`)).toHaveCount(1);

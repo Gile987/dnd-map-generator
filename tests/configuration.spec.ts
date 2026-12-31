@@ -73,13 +73,15 @@ test('Reset changes restores every setting and clears validation without changin
   await openAppearance(page);
   await page.getByRole('radio', { name: 'Sparse', exact: true }).check();
   await page.getByRole('button', { name: 'Generate dungeon' }).click();
-  await expect(page.locator('#settings-error')).not.toBeEmpty();
+  await expect(page.locator('#seed-error')).not.toBeEmpty();
   await page.getByRole('button', { name: 'Reset changes' }).click();
   await expect(page.getByLabel('World seed')).toHaveValue('mosslit-sanctum');
   await expect(page.getByRole('spinbutton', { name: 'Rooms' })).toHaveValue('6');
   await expect(page.locator('#character-selection strong')).toHaveText(characterLabel('Mosslit'));
   await openAppearance(page);
   await expect(page.getByRole('radio', { name: 'Balanced', exact: true })).toBeChecked();
+  await expect(page.locator('#seed-error')).toHaveCount(0);
+  await expect(page.locator('#rooms-error')).toHaveCount(0);
   await expect(page.locator('#settings-error')).toBeEmpty();
   await expect(page.getByRole('button', { name: 'Generate dungeon' })).toBeDisabled();
   expect(await saveSnapshot(page, 'After reset')).toEqual(original);

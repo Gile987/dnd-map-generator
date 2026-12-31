@@ -176,6 +176,30 @@ test.describe('small touch screens', () => {
   }) => {
     const { covered, rug } = layeredRugFixture();
     await open(page, covered);
+    const canvas = page.locator('forge-preview canvas');
+    const viewport = page.locator('forge-preview .viewport');
+    await canvas.focus();
+    for (const key of [
+      'ArrowDown',
+      'ArrowDown',
+      'ArrowDown',
+      'ArrowUp',
+      'ArrowUp',
+      'ArrowLeft',
+      'ArrowRight',
+    ]) {
+      await page.keyboard.press(key);
+      const view = await viewport.boundingBox();
+      if (!view) throw new Error('Missing preview viewport');
+      for (const badge of await page.locator('.layer-badge').all()) {
+        const box = await badge.boundingBox();
+        if (!box) continue;
+        expect(box.x).toBeGreaterThanOrEqual(view.x - 0.5);
+        expect(box.y).toBeGreaterThanOrEqual(view.y - 0.5);
+        expect(box.x + box.width).toBeLessThanOrEqual(view.x + view.width + 0.5);
+        expect(box.y + box.height).toBeLessThanOrEqual(view.y + view.height + 0.5);
+      }
+    }
     await page.getByRole('button', { name: /^Rug: Crate, Barrel underneath · column/ }).tap();
     const panel = page.getByRole('region', { name: 'Overlapping objects' });
     await panel.getByRole('button', { name: /^Crate · column/ }).tap();
@@ -201,6 +225,7 @@ test.describe('small touch screens', () => {
     await expect(back).toHaveCount(0);
     await page.getByRole('button', { name: /^Rug: Barrel underneath · column/ }).tap();
     await expect(panel).toBeVisible();
+    await expect(page.locator('.layer-list summary')).toHaveCSS('display', 'list-item');
     await page.locator('.layer-list summary').click();
     await expect(page.locator('.layer-list')).toContainText('Barrel underneath');
     await expect(page.locator('.layer-list')).toContainText('Rug underneath');

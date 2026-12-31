@@ -363,7 +363,7 @@ for (const width of [1440, 1024, 900, 801, 768, 320])
     await expect(names(page)).toHaveText(['Ivy court']);
     await expect(page.locator('.favorites-filter')).toHaveCSS('outline-style', 'solid');
     const favoriteBounds = await page.locator('.favorites-filter').boundingBox();
-    expect(favoriteBounds?.height).toBeLessThanOrEqual(42);
+    expect(favoriteBounds?.height).toBeGreaterThanOrEqual(44);
     const card = page.locator('.saved-item').first();
     const cardBounds = await card.boundingBox();
     if (!cardBounds) throw new Error('Missing saved card');

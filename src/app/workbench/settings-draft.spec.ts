@@ -7,8 +7,10 @@ import {
   forestDraftForMap,
   parseDraft,
   courtyardDraftForMap,
+  roomsDraftError,
+  seedDraftError,
 } from './settings-draft';
-import type { DungeonDraft, ForestDraft } from './settings-draft';
+import type { DungeonDraft, ForestDraft, TowerDraft } from './settings-draft';
 
 const dungeon: DungeonDraft = {
   type: 'dungeon',
@@ -23,6 +25,41 @@ const forest: ForestDraft = {
   density: 'Sparse',
   character: 'Autumn',
 };
+
+describe('field validation errors', () => {
+  const tower: TowerDraft = {
+    type: 'tower',
+    seed: 'tower-seed',
+    density: 'Balanced',
+    floors: '4',
+    portalFloor: 'none',
+    laboratoryFloor: 'none',
+    observatoryFloor: 'none',
+  };
+
+  test('reports seed errors independently of other invalid fields', () => {
+    expect(seedDraftError({ ...dungeon, seed: '  ' })).toBe(
+      'Enter a seed between 1 and 64 characters.',
+    );
+    expect(seedDraftError({ ...forest, seed: 'x'.repeat(65) })).toBe(
+      'Enter a seed between 1 and 64 characters.',
+    );
+    expect(seedDraftError({ ...tower, seed: '' })).toBe(
+      'Enter a world seed from 1 to 64 characters.',
+    );
+    expect(seedDraftError({ ...dungeon, seed: 'valid', rooms: '4.5' })).toBeUndefined();
+  });
+
+  test('reports room errors only for dungeons and only when the value is not an in-range integer', () => {
+    for (const rooms of ['', '4.5', '3', '9', ' 4 '])
+      expect(roomsDraftError({ ...dungeon, rooms })).toBe(
+        'Choose a whole number of rooms from 4 to 8.',
+      );
+    for (const rooms of ['4', '6', '8', '06'])
+      expect(roomsDraftError({ ...dungeon, rooms })).toBeUndefined();
+    expect(roomsDraftError({ ...forest, seed: '' })).toBeUndefined();
+  });
+});
 
 describe('draft conversion', () => {
   test('converts only dungeon fields without normalizing or mutating raw input', () => {

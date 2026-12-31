@@ -13,6 +13,7 @@
 .brand {
   display: flex;
   align-items: center;
+  min-height: 44px;
   gap: 13px;
   color: #214437;
   text-decoration: none;
@@ -39,9 +40,9 @@
   display: block;
   margin-top: 7px;
   font:
-    10px/1.2 'Segoe UI',
+    11px/1.2 'Segoe UI',
     sans-serif;
-  letter-spacing: 3.8px;
+  letter-spacing: 3.2px;
   color: #547063;
 }
 .header-note {
@@ -63,8 +64,8 @@
   align-items: center;
   gap: 8px;
   color: var(--text-muted);
-  font-size: 10px;
-  letter-spacing: 1.6px;
+  font-size: 12px;
+  letter-spacing: 1px;
   span {
     width: 5px;
     height: 5px;
@@ -89,9 +90,9 @@ main {
   display: flex;
   align-items: center;
   gap: 9px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 650;
-  letter-spacing: 2.1px;
+  letter-spacing: 1.8px;
   color: var(--text-muted);
   margin: 0 0 12px;
   span {
@@ -112,7 +113,7 @@ h1 {
 .intro-copy {
   margin: 13px 0 0;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
 }
 .edition {
@@ -128,14 +129,14 @@ h1 {
   }
   span {
     color: var(--text-muted);
-    font-size: 10px;
-    letter-spacing: 1.4px;
-    line-height: 1.8;
+    font-size: 11px;
+    letter-spacing: 1.1px;
+    line-height: 1.7;
   }
   small {
     display: block;
     font:
-      italic 12px Georgia,
+      italic 13px Georgia,
       serif;
     color: var(--text-muted);
     letter-spacing: 0;
@@ -168,7 +169,7 @@ h1 {
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 10px;
+    font-size: 12px;
   }
   forge-icon {
     width: 14px;
@@ -208,15 +209,15 @@ h1 {
   > span {
     text-align: right;
     font:
-      italic 13px Georgia,
+      italic 14px Georgia,
       serif;
     color: var(--text-muted);
     small {
       display: block;
       font:
-        10px 'Segoe UI',
+        12px 'Segoe UI',
         sans-serif;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.6px;
       margin-top: 6px;
       color: var(--text-muted);
     }
@@ -226,15 +227,16 @@ h1 {
   display: flex;
   align-items: center;
   gap: 12px;
+  min-height: 44px;
   border: 1px solid #c7cfb8;
   border-radius: 5px;
   background: #e9eddd;
   padding: 13px 20px;
   color: #465f3f;
-  font-size: 11px;
+  font-size: 14px;
   forge-icon {
-    width: 15px;
-    height: 15px;
+    width: 16px;
+    height: 16px;
   }
   &:hover {
     background: #dfe8ce;
@@ -243,12 +245,12 @@ h1 {
 }
 .export-options-button {
   min-height: 44px;
-  padding: 10px 12px;
+  padding: 10px 14px;
   border: 1px solid #c7cfb8;
   border-radius: 5px;
   background: #fbfaf5;
   color: #465f3f;
-  font-size: 11px;
+  font-size: 13px;
   &:hover {
     background: #e9eddd;
   }
@@ -260,9 +262,9 @@ h1 {
     display: none;
   }
   .error {
-    font-size: 12px;
-    color: #99533e;
-    line-height: 1.7;
+    font-size: 13px;
+    color: #8f4934;
+    line-height: 1.6;
     padding: 11px 14px;
     border: 1px solid #e3c8b6;
     border-radius: 5px;
@@ -273,11 +275,11 @@ h1 {
     align-items: center;
     gap: 6px;
     color: var(--text-muted);
-    font-size: 10px;
+    font-size: 12px;
     line-height: 1.6;
     forge-icon {
-      width: 12px;
-      height: 12px;
+      width: 14px;
+      height: 14px;
     }
   }
 }
@@ -290,12 +292,12 @@ footer {
   gap: 12px;
   color: var(--text-muted);
   > span:first-child {
-    font-size: 10px;
-    letter-spacing: 1.8px;
+    font-size: 11px;
+    letter-spacing: 1.4px;
   }
   > span:last-child {
     font:
-      italic 11px Georgia,
+      italic 13px Georgia,
       serif;
   }
 }
@@ -349,13 +351,14 @@ footer {
       align-items: center;
       justify-content: center;
       gap: 6px;
-      min-width: 0;
+      min-width: 44px;
+      min-height: 44px;
       border: 1px solid #d9ddce;
       border-radius: 4px;
       background: #f0f1e6;
       color: #284b38;
       text-decoration: none;
-      font-size: 12px;
+      font-size: 14px;
       font-weight: 600;
       &:hover {
         background: #e8efdd;
@@ -377,21 +380,40 @@ footer {
     display: none;
   }
   .site-header {
-    padding: 18px 5%;
-    min-height: 83px;
+    padding: 10px 5%;
+    min-height: 64px;
+  }
+  .brand {
+    font-size: 24px;
+    gap: 10px;
+  }
+  .brand-mark {
+    width: 40px;
+    height: 44px;
+    forge-icon {
+      width: 28px;
+      height: 28px;
+    }
+  }
+  .brand-subtitle {
+    margin-top: 5px;
   }
   main {
     padding: 0 5%;
   }
   .intro {
-    padding: 28px 0;
+    padding: 14px 0 12px;
+    gap: 12px;
+  }
+  .eyebrow {
+    display: none;
   }
   h1 {
-    font-size: 32px;
-    letter-spacing: -1px;
+    font-size: 26px;
+    letter-spacing: -0.7px;
   }
   .intro-copy {
-    font-size: 11px;
+    display: none;
   }
   .workbench {
     grid-template-columns: minmax(0, 1fr);
@@ -408,22 +430,22 @@ footer {
 }
 @media (max-width: 480px) {
   .brand {
-    font-size: 24px;
+    font-size: 22px;
   }
   .brand-mark {
-    width: 40px;
-    height: 44px;
+    width: 36px;
+    height: 40px;
+    forge-icon {
+      width: 25px;
+      height: 25px;
+    }
   }
   .intro h1 {
-    max-width: 260px;
-    font-size: 32px;
+    max-width: none;
+    font-size: 26px;
   }
   .intro-copy {
-    max-width: 265px;
-  }
-  .eyebrow {
-    font-size: 10px;
-    letter-spacing: 1.5px;
+    max-width: none;
   }
   .export-row {
     flex-direction: column;
