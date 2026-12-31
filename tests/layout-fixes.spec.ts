@@ -167,6 +167,28 @@ test('the workbench stacks through 960px and restores the two-column desktop lay
   expect(Math.abs(desktop.map.top - desktop.aside.top)).toBeLessThanOrEqual(1);
 });
 
+for (const width of [801, 900, 960]) {
+  test(`Generate reveals the map below sticky navigation at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const seed = `tablet-reveal-${width}`;
+    await page.getByLabel('World seed').fill(seed);
+    await page.getByRole('button', { name: 'Generate dungeon', exact: true }).click();
+
+    const title = page.locator('#map-title');
+    await expect(title).toBeFocused();
+    await expect(page.locator('#map-summary')).toContainText(seed);
+    await expect(page.locator('forge-preview .viewport')).toBeInViewport({ ratio: 0.8 });
+    const navigation = await page
+      .getByRole('navigation', { name: 'Workbench sections' })
+      .boundingBox();
+    const titleBox = await title.boundingBox();
+    if (!navigation || !titleBox) throw new Error('Missing navigation or map title');
+    expect(titleBox.y).toBeGreaterThanOrEqual(navigation.y + navigation.height);
+    await page.screenshot({ path: `artifacts/layout-fixes/generate-${width}.png` });
+  });
+}
+
 test('phone map controls follow DOM order visually and saved-card actions fit one row on desktop', async ({
   page,
 }) => {

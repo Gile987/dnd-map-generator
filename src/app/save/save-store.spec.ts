@@ -90,6 +90,72 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+describe('explicit library recovery', () => {
+  test.each(['partial', 'duplicates', 'invalid'] as const)(
+    'recovers %s data only on explicit request and retains readable maps',
+    async (kind) => {
+      const raw =
+        kind === 'invalid'
+          ? '{broken'
+          : JSON.stringify([original, kind === 'duplicates' ? original : null]);
+      const storage = stubStorage(raw);
+      const store = createStore();
+      expect(store.canWrite()).toBe(false);
+      const lock = vi.spyOn(navigator.locks, 'request');
+      await store.recoverLibrary(raw);
+      const expected = kind === 'invalid' ? [] : [original];
+      expect(JSON.parse(storage.values.get(SAVE_STORAGE_KEY)!)).toEqual(expected);
+      expect(store.saved()).toEqual(expected);
+      expect(store.canWrite()).toBe(true);
+      expect(store.recoveryData()).toBeNull();
+      expect(lock).toHaveBeenCalledWith(`${SAVE_STORAGE_KEY}.write`, expect.any(Function));
+      await store.add(incoming.map, 'New map', thumbnail);
+      expect(store.saved()).toHaveLength(expected.length + 1);
+    },
+  );
+
+  test('a failed recovery write preserves stored and visible data and permits retry', async () => {
+    const raw = JSON.stringify([original, null]);
+    const storage = stubStorage(raw);
+    const store = createStore();
+    storage.setItem.mockImplementationOnce(() => {
+      throw new Error('Full');
+    });
+    await expect(store.recoverLibrary(raw)).rejects.toThrow('original library is unchanged');
+    expect(storage.values.get(SAVE_STORAGE_KEY)).toBe(raw);
+    expect(store.saved()).toEqual([original]);
+    expect(store.recoveryData()).toBe(raw);
+    expect(store.canWrite()).toBe(false);
+    await store.recoverLibrary(raw);
+    expect(store.canWrite()).toBe(true);
+  });
+
+  test('rechecks the downloaded snapshot inside the shared lock and refuses stale recovery', async () => {
+    const raw = JSON.stringify([original, null]);
+    const storage = stubStorage(raw);
+    const store = createStore();
+    let release!: () => void;
+    const held = navigator.locks.request(
+      `${SAVE_STORAGE_KEY}.write`,
+      () =>
+        new Promise<void>((resolve) => {
+          release = resolve;
+        }),
+    );
+    await Promise.resolve();
+    const pending = store.recoverLibrary(raw);
+    const latest = JSON.stringify([incoming, null]);
+    storage.values.set(SAVE_STORAGE_KEY, latest);
+    release();
+    await held;
+    await expect(pending).rejects.toThrow('library changed');
+    expect(storage.setItem).not.toHaveBeenCalled();
+    expect(storage.values.get(SAVE_STORAGE_KEY)).toBe(latest);
+    expect(store.saved()).toEqual([incoming]);
+    expect(store.recoveryData()).toBe(latest);
+  });
+});
+
 describe('single-map export', () => {
   test('exports only the latest selected snapshot without writing or acquiring a write lock', () => {
     const storage = stubStorage();

@@ -152,7 +152,7 @@ export class MapPanel {
   focusMap(): void {
     const title = this.mapTitle().nativeElement;
     title.focus({ preventScroll: true });
-    if (window.matchMedia('(max-width: 800px)').matches)
+    if (window.matchMedia('(max-width: 960px)').matches)
       this.host.nativeElement.scrollIntoView({ block: 'start', behavior: 'instant' });
   }
 

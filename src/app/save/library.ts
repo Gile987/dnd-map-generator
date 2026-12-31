@@ -61,6 +61,29 @@ export class Library {
   protected readonly writeBlocked = computed(() => this.blocked() || !this.store.canWrite());
   protected readonly libraryProblem = this.store.problem;
   protected readonly recoveryData = this.store.recoveryData;
+  private readonly downloadedRecovery = signal<string | null>(null);
+  protected readonly confirmingRecovery = signal(false);
+  protected readonly recoveryError = signal('');
+  protected readonly recoveryDownloaded = computed(
+    () => this.recoveryData() !== null && this.downloadedRecovery() === this.recoveryData(),
+  );
+  protected readonly canRecover = this.store.canRecover;
+
+  protected async recoverLibrary(): Promise<void> {
+    if (this.blocked()) return;
+    const raw = this.downloadedRecovery();
+    if (!this.confirmingRecovery() || !this.recoveryDownloaded() || raw === null) return;
+    this.recoveryError.set('');
+    await this.runStore(async () => {
+      await this.store.recoverLibrary(raw);
+      this.confirmingRecovery.set(false);
+      this.downloadedRecovery.set(null);
+      return 'Saving is enabled. Readable maps were kept. Keep your downloaded recovery file for the removed entries.';
+    }, this.recoveryError);
+    if (this.store.canWrite())
+      afterNextRender(() => this.saveName().nativeElement.focus(), { injector: this.injector });
+    if (this.recoveryError() && this.recoveryData() === null) this.error.set(this.recoveryError());
+  }
 
   protected readonly saved = this.store.saved;
   protected readonly lastDeleted = this.store.lastDeleted;
@@ -241,11 +264,15 @@ export class Library {
     if (this.blocked() || raw === null) return;
     try {
       downloadBlob(new Blob([raw], { type: 'text/plain' }), 'encounter-map-forge-recovery.txt');
+      this.downloadedRecovery.set(raw);
+      this.confirmingRecovery.set(false);
+      this.recoveryError.set('');
       this.error.set('');
       this.notice.set('Original library data downloaded.');
     } catch {
       this.notice.set('');
       this.error.set('The recovery data could not be downloaded. Please try again.');
+      this.downloadedRecovery.set(null);
     }
   }
 

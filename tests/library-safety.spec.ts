@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { SAVE_STORAGE_KEY, SAVE_FORMAT_VERSION } from '../src/app/save/save-format';
@@ -36,6 +37,108 @@ async function seedStorage(page: Page, raw: string): Promise<void> {
     },
     { key: SAVE_STORAGE_KEY, raw },
   );
+}
+
+test('failed recovery downloads and writes retain data, guards and keyboard recovery', async ({
+  page,
+}) => {
+  const raw = JSON.stringify([fixtureRecord(), null]);
+  await seedStorage(page, raw);
+  await page.goto('/');
+  const enable = page.getByRole('button', { name: 'Enable saving', exact: true });
+  await page.evaluate(() => {
+    const create = URL.createObjectURL;
+    URL.createObjectURL = () => {
+      throw new Error('Download failed');
+    };
+    document.addEventListener(
+      'restore-download',
+      () => {
+        URL.createObjectURL = create;
+      },
+      { once: true },
+    );
+  });
+  await page.getByRole('button', { name: 'Download recovery data', exact: true }).click();
+  await expect(page.locator('.library-message .error')).toContainText('could not be downloaded');
+  await expect(enable).toBeDisabled();
+  await page.evaluate(() => document.dispatchEvent(new Event('restore-download')));
+  const downloaded = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download recovery data', exact: true }).click();
+  await downloaded;
+  await enable.focus();
+  await page.keyboard.press('Enter');
+  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(enable).toBeFocused();
+  await page.keyboard.press('Enter');
+  await page.evaluate((key) => {
+    const set = Storage.prototype.setItem;
+    let fail = true;
+    Storage.prototype.setItem = function (name, value) {
+      if (name === key && fail) throw new Error('Storage full');
+      return set.call(this, name, value);
+    };
+    document.addEventListener(
+      'restore-write',
+      () => {
+        fail = false;
+      },
+      { once: true },
+    );
+  }, SAVE_STORAGE_KEY);
+  const confirm = page.getByRole('button', { name: 'Confirm and enable saving', exact: true });
+  await confirm.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.recovery-error')).toContainText('original library is unchanged');
+  await expect(confirm).toBeFocused();
+  expect(await page.evaluate((key) => localStorage.getItem(key), SAVE_STORAGE_KEY)).toBe(raw);
+  await page.evaluate(() => document.dispatchEvent(new Event('restore-write')));
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.library-recovery')).toHaveCount(0);
+  await expect(page.locator('#save-name')).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Save map', exact: true })).toBeEnabled();
+});
+
+for (const width of [1440, 320]) {
+  for (const kind of ['partial', 'duplicates', 'invalid']) {
+    test(`explicit ${kind} recovery restores saving at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      const record = fixtureRecord();
+      const raw =
+        kind === 'invalid'
+          ? '{broken library'
+          : JSON.stringify([record, kind === 'duplicates' ? record : null]);
+      await seedStorage(page, raw);
+      await page.goto('/');
+      const enable = page.getByRole('button', { name: 'Enable saving', exact: true });
+      await expect(enable).toBeDisabled();
+      await expect(page.getByRole('button', { name: 'Save map', exact: true })).toBeDisabled();
+      const downloadEvent = page.waitForEvent('download');
+      await page.getByRole('button', { name: 'Download recovery data', exact: true }).click();
+      const download = await downloadEvent;
+      expect(await readFile((await download.path())!, 'utf8')).toBe(raw);
+      await enable.click();
+      await expect(page.getByRole('group', { name: 'Confirm library recovery' })).toContainText(
+        kind === 'invalid' ? 'keep 0 readable maps' : 'keep 1 readable map',
+      );
+      await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+      expect(await page.evaluate((key) => localStorage.getItem(key), SAVE_STORAGE_KEY)).toBe(raw);
+      await enable.click();
+      await page
+        .locator('.library-recovery')
+        .screenshot({ path: `artifacts/library-recovery/${kind}-${width}.png` });
+      await page.getByRole('button', { name: 'Confirm and enable saving', exact: true }).click();
+      await expect(page.locator('.library-recovery')).toHaveCount(0);
+      await expect(page.locator('#save-name')).toBeFocused();
+      await expect(page.locator('.saved-item')).toHaveCount(kind === 'invalid' ? 0 : 1);
+      await page.locator('#save-name').fill('Recovered saving');
+      await page.getByRole('button', { name: 'Save map', exact: true }).click();
+      await expect(page.locator('.saved-item')).toHaveCount(kind === 'invalid' ? 1 : 2);
+      await page.reload();
+      await expect(page.locator('.library-recovery')).toHaveCount(0);
+      await expect(page.locator('.saved-item')).toHaveCount(kind === 'invalid' ? 1 : 2);
+    });
+  }
 }
 
 test('queued saves from two tabs commit under one lock and survive refresh', async ({

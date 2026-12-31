@@ -133,7 +133,7 @@ Library changes use an exclusive [Web Lock](https://www.w3.org/TR/web-locks/) sh
 
 `SaveStore` captures the complete record returned by a successful deletion inside that same write lock. Its readonly `lastDeleted` signal is separate from persisted records; deleting and undoing update it only after storage succeeds. Undo reads the current snapshot and latest library inside the lock and refuses an occupied ID before writing. Concurrent Undo requests can restore only once. Reloading library data preserves the in-memory snapshot, including through storage recovery; a new page session starts without one. The library's Undo button uses a guarded `aria-disabled` state to retain focus while a write waits or fails, with restore errors displayed beside the action. Generator and save-format versions are unchanged.
 
-If stored entries cannot be read, IDs repeat, or storage access fails, the library pauses changes and explains the problem. Readable maps can still be opened and exported. **Download recovery data** preserves the exact original stored text, including unsupported, malformed, or repeated entries; its `.txt` file is recovery material, not a normal backup bundle for Import backup. **Download backup** exports only the readable maps in the usual supported JSON format. After browser access or the stored data has been repaired, **Retry library** checks it again. Recovery does not clear or automatically rewrite the stored library.
+If stored entries cannot be read, IDs repeat, or storage access fails, the library pauses changes to avoid discarding data. Readable maps can still be opened and exported. **Download recovery data** downloads the exact original stored text, including unsupported, malformed, or repeated entries; its `.txt` file is recovery material, not a normal backup bundle for Import backup. **Download backup** exports only readable maps as supported JSON. To restore saving, first download recovery data and check that the file is saved, then choose **Enable saving** and review the readable-map count. **Confirm and enable saving** keeps those maps and removes unreadable entries and extra duplicate IDs from the active browser library; wholly unreadable data becomes an empty library. Cancel leaves storage unchanged. The downloaded recovery file is the retained copy of removed data; the app cannot repair or convert unsupported older formats. Recovery refuses changes made in another tab since the download and leaves the original library intact after a failed write. **Retry library** only rereads storage, for example after browser access returns; it does not repair data.
 
 Dungeons use stairs for the entrance and a circular stone dais for the objective. These are architectural landmarks, with no encounters, hidden information or game mechanics. Forest paths continue off two map edges; their endpoints are unmarked. A suggested scale is 5 feet per square; the exported image has no VTT metadata.
 
@@ -557,8 +557,9 @@ this project does not promise historical compatibility while under private devel
 
 Unsupported browser-library entries follow the existing recovery path. Readable
 maps remain available, writes pause, and **Download recovery data** exports the
-original stored bytes. The app does not delete, migrate, or overwrite unreadable
-entries. Import rejection leaves the existing library and accepted map unchanged.
+original stored text. Ordinary writes never discard unreadable entries. Only the
+explicit recovery confirmation removes them after a recovery download; it does
+not migrate old formats. Import rejection leaves the existing library and accepted map unchanged.
 Library changes still run under the shared Web Lock, reading the latest storage,
 persisting successfully, and only then publishing state.
 
@@ -1029,6 +1030,12 @@ Reset, validation reveal and horizontal overflow. Screenshots are in
 `artifacts/compact-settings/`. Focused picker, pending-change and short-screen map
 control regressions also cover the new control locations. Generator and save formats
 are unchanged by this presentation update.
+
+`tests/layout-fixes.spec.ts` checks the compact masthead, stretched canvas, shared
+content alignment, empty-library controls, map toolbar order and saved-card layout.
+Generate reveal cases at 801, 900 and 960 px verify that the accepted result's
+canvas is visible and its focused heading clears the sticky navigation throughout
+the stacked layout. Screenshots are in `artifacts/layout-fixes/`.
 
 `workbench/map-extension-contract.spec.ts` checks type-union agreement and each
 `ALL_MAP_TYPES` entry through initial state, drawing, rejected placement, exact save
