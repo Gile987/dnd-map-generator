@@ -21,6 +21,9 @@
           (change)="changeFloor($event)"
           aria-describedby="export-floor-hint"
         >
+          <button type="button" inert aria-hidden="true">
+            <selectedcontent></selectedcontent>
+          </button>
           <option value="whole" [selected]="floor() === undefined">Whole tower</option>
           @for (option of floors(); track option.number) {
           <option [value]="option.number" [selected]="option.number === floor()">
@@ -41,6 +44,9 @@
           (change)="changePreset($event)"
           aria-describedby="preset-guidance export-scale"
         >
+          <button type="button" inert aria-hidden="true">
+            <selectedcontent></selectedcontent>
+          </button>
           @for (option of presets; track option.id) {
           <option [value]="option.id" [selected]="option.id === preset().id">
             {{ option.label }}

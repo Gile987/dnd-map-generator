@@ -13,6 +13,8 @@ async function measureTargets(page: Page, selectors: readonly string[]) {
     }[] = [];
     for (const selector of selectors) {
       for (const element of document.querySelectorAll<HTMLElement>(selector)) {
+        // The select's native value button is inert; its outer select is the hit target.
+        if (element.matches('select > button')) continue;
         if (element.matches('input[type="checkbox"], input[type="radio"], input[type="file"]'))
           continue;
         const style = getComputedStyle(element);

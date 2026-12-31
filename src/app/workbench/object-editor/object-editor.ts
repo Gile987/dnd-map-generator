@@ -2,6 +2,7 @@ import type { RoomLockRequest } from '../../engine/object-editor/room-locks';
 import { RoomPurposeEditor } from '../room-purpose-editor/room-purpose-editor';
 import type { RoomPurposeRequest } from '../../engine/object-editor/room-purpose-command';
 import { contains } from '../../engine/model';
+import { NativeSelect } from '../../native-select';
 import {
   withObjectRotation,
   objectRotation,
@@ -73,7 +74,7 @@ interface Placement {
 
 @Component({
   selector: 'forge-object-editor',
-  imports: [Preview, ObjectArtwork, RoomPurposeEditor],
+  imports: [Preview, ObjectArtwork, RoomPurposeEditor, NativeSelect],
   templateUrl: './object-editor.html',
   styleUrl: './object-editor.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

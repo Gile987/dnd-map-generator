@@ -107,6 +107,9 @@
             (change)="editFloors($event)"
             aria-describedby="tower-floor-hint"
           >
+            <button type="button" inert aria-hidden="true">
+              <selectedcontent></selectedcontent>
+            </button>
             @for(count of floorCounts;track count){
             <option [value]="count" [selected]="activeDraft.floors === count.toString()">
               {{ count }} floors
@@ -124,6 +127,9 @@
             (change)="editStairStyle($event)"
             aria-describedby="tower-stair-hint"
           >
+            <button type="button" inert aria-hidden="true">
+              <selectedcontent></selectedcontent>
+            </button>
             @for(style of stairStyles;track style){
             <option [value]="style" [selected]="(activeDraft.stairStyle ?? 'spiral')===style">
               {{ stairLabels[style] }}
@@ -143,6 +149,9 @@
             (change)="editPortal($event)"
             aria-describedby="tower-portal-hint"
           >
+            <button type="button" inert aria-hidden="true">
+              <selectedcontent></selectedcontent>
+            </button>
             <option value="none" [selected]="activeDraft.portalFloor === 'none'">
               None — stairs connect every floor
             </option>
@@ -223,6 +232,9 @@
             (change)="editLaboratory($event)"
             aria-describedby="tower-laboratory-hint"
           >
+            <button type="button" inert aria-hidden="true">
+              <selectedcontent></selectedcontent>
+            </button>
             @for(source of additionFloors();track source){
             <option
               [value]="source"
@@ -247,6 +259,9 @@
             (change)="editObservatory($event)"
             aria-describedby="tower-observatory-hint"
           >
+            <button type="button" inert aria-hidden="true">
+              <selectedcontent></selectedcontent>
+            </button>
             @for (source of additionFloors(); track source) {
             <option
               [value]="source"
@@ -270,6 +285,9 @@
             (change)="editRoomTheme($event)"
             aria-describedby="room-theme-hint"
           >
+            <button type="button" inert aria-hidden="true">
+              <selectedcontent></selectedcontent>
+            </button>
             @for (theme of roomThemes; track theme) {
             <option
               [value]="theme"

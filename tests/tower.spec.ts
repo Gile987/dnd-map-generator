@@ -129,6 +129,7 @@ test('tower controls support small screens, keyboard selection and portal correc
   await selectTower(page);
   const floors = page.getByLabel(/^Floors/);
   await floors.focus();
+  await page.keyboard.press('Space');
   await page.keyboard.press('End');
   await page.keyboard.press('Enter');
   await expect(floors).toHaveValue('8');
@@ -295,6 +296,7 @@ test('staircase style is a pending choice and both drawings survive saves, histo
   const spiral = await png(page);
   expect(spiral.name).toContain('-spiral-');
   await style.focus();
+  await page.keyboard.press('Space');
   await page.keyboard.press('Home');
   await page.keyboard.press('Enter');
   await expect(style).toHaveValue('separate');
