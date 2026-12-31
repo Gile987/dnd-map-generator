@@ -1,16 +1,47 @@
 :root {
-  --text-muted: #5f6b59;
-  --text-accent: #846735;
-  --focus-ring-color: #a17e3c;
-  --map-focus-ring-color: #d6bc7d;
+  /* Warm lamplit parchment for the workbench, with forest chrome and brass accents. */
+  --page-bg: #f3ecdb;
+  --surface: #fcf9f0;
+  --surface-raised: #fffdf7;
+  --surface-sunken: #eee7d5;
+  --border: #d8d0b9;
+  --border-soft: #e5deca;
+  --border-strong: #bfb59d;
+  --ink: #22392f;
+  --ink-soft: #3f5445;
+  --text-muted: #566050;
+  --text-accent: #7a5316;
+  --accent: #8a5f1b;
+  --accent-soft: #f5e9cd;
+  --accent-border: #c6a052;
+  --focus-ring-color: #9a7028;
+  --map-focus-ring-color: #e6c67d;
+  --action: #2a573c;
+  --action-hover: #1e4330;
+  --action-ink: #fff8e3;
+  --action-border: #214736;
+  --action-tint: #e9f0dd;
+  --action-tint-hover: #dde8cc;
+  --action-border-soft: #a9c09a;
+  --success: #3f6a47;
+  --success-ink: #3f5a45;
+  --danger: #93442f;
+  --danger-bg: #fbeae0;
+  --danger-border: #e2b6a5;
+  --chrome-bg: #1f3b32;
+  --chrome-surface: #284a3d;
+  --chrome-ink: #f6f0dd;
+  --chrome-muted: #c7d5c2;
+  --chrome-border: #486654;
+  --chrome-gold: #e4c98f;
   color-scheme: light;
   font-family:
     'Segoe UI',
     -apple-system,
     BlinkMacSystemFont,
     sans-serif;
-  color: #263b33;
-  background: #f5f3ec;
+  color: var(--ink);
+  background: var(--page-bg);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -42,6 +73,10 @@ button:disabled {
   cursor: wait;
   opacity: 0.5;
 }
+::selection {
+  background: #d9c58f;
+  color: #1b332a;
+}
 button:focus-visible,
 a:focus-visible,
 input:focus-visible {
@@ -69,6 +104,7 @@ fieldset {
 }
 input {
   min-width: 0;
+  caret-color: var(--accent);
 }
 .sr-only {
   position: absolute;
